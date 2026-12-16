@@ -1,4 +1,4 @@
-# Build decisions (D1-D30)
+# Build decisions (D1-D35)
 
 Answers to the ambiguities found when turning `canvas.md` into `CLAUDE.md` (December 2026).
 The canvas has been updated to match. This file records **why** each thing is the way it is.
@@ -163,4 +163,31 @@ Format: **Decision** / **Why** / **Affects**.
 - D30.3 (A6-3): use the holiday list for `place_of_presentation` only.
 - D30.4 (A6-4): examine against the latest checklist whose amendments are accepted (`amendment_accepted` flag). An unaccepted MT707 is ignored for checking and shown as EXAMINER_TO_CHECK, reason `AMENDMENT_NOT_ACCEPTED`.
 - D30.5 (A6-5): hosting is a production item, out of build scope.
-- D30.6 (A6-6): Trade Ops policy owns `rules/`. Changes need the owner's OK (also a CLAUDE.md rule).
+- D30.6 (A6-6): during the build the product owner approves every change to `rules/`; in production Trade Ops policy owns `rules/` (D35). Ask first before changing it (also a CLAUDE.md rule).
+
+## Roster decisions (December 2026, from `docs/roster.md` gaps G1-G5)
+
+**D31. Gate overrides instead of rewriting checks (G1).**
+- Decision: the Coordinator writes `gate_overrides[]`, each `{check_id, new_status, reason}`. The Examiner's `checks[].status` is never changed by anyone else. The final output shows `examiner_status` and `effective_status` per check (effective = override if one exists, else examiner status). Per-agent evals score `examiner_status`.
+- Why: canvas §12 downgrades (bad rule ref, no page + lines, OCR < 0.90, dual-read mismatch, still disputed after rework) would otherwise make the Coordinator a second writer of an Examiner field (§11b). Keeping both statuses also keeps the Examiner's own accuracy measurable.
+- Affects: coordinator, schemas (A4), evals, canvas §11b, §12.
+
+**D32. Coordinator waits for the risk branch (G2).**
+- Decision: the Coordinator writes the case to `review_queue.json` only after the risk branch has finished (result or failure, D33). Trade-side work still runs in parallel with it.
+- Why: a case must never appear as READY and then flip to ON_HOLD in front of ops; the flip itself would tip off.
+- Affects: coordinator, canvas §10.
+
+**D33. Risk Reviewer failure = hold (G3).**
+- Decision: if the Risk Reviewer fails 3 times (D10), `get_hold` returns true: the case goes ON_HOLD with no reason shown, identical to a real hold. An alert is written to `aml_store/` for an AML analyst to screen the case manually. Release is the same `aml-release` step (D15). Never NEEDS_MANUAL.
+- Why: ops could work and clear a NEEDS_MANUAL case that was never screened. Fail closed, and look the same as a real hold so the failure says nothing.
+- Affects: AML gate, Risk Reviewer runner, coordinator, canvas §12.
+
+**D34. One AML gate, test-enforced (G4).**
+- Decision: `aml.gate.get_hold(case_id) -> bool`, on the AML side, is the Coordinator's only access to AML. It returns true/false only. All AML-side code (gate, Risk Reviewer runner, AML store writers) lives under `aml/`. `tests/test_aml_barrier.py` fails if any trade-side Python file names `aml_store` or imports anything from `aml` other than `aml.gate.get_hold`.
+- Why: the information barrier must be checked by code, not by convention.
+- Affects: `aml/`, coordinator, tests.
+
+**D35. Spec alignment (G5).**
+- Decision: (1) canvas §9 says text pages, not page images (see D22). (2) The canvas diagram shows the Coordinator starting the Risk Reviewer (so the 3-run cap is counted in one place). (3) Rule changes: during the build the product owner approves; in production Trade Ops policy owns `rules/`. A6-6 and D30.6 now say the same.
+- Why: the three files disagreed with each other.
+- Affects: canvas §9, §10, A6; D30.6; CLAUDE.md.

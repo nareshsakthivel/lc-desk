@@ -86,10 +86,10 @@ Always done by a person: decision, waiver, refusal, payment, clearing screening 
 |---|---|---|---|
 | Intake (code only, D1) | mock document text and per-field metadata in `sample_data/` | validated, classified documents and key-field flags to state | anything else, any model |
 | Terms Interpreter (LLM step) | LC + amendments, rules library | draft checklist | presentation data |
-| Document Examiner (agent) | checklist, extracted fields, page images, rules library, date/tolerance calculators | examiner output in state: `checks[]` + `draft_discrepancies[]` (D19) | screening, vessel, client profile, AML store |
-| Discrepancy Verifier (agent) | checklist, Examiner's checks (no reasoning text), page images, rules library, calculators | verifier results | Examiner reasoning, AML store, any write to the discrepancy list |
+| Document Examiner (agent) | checklist, extracted fields, document text pages (D22, D35), rules library, date/tolerance calculators | examiner output in state: `checks[]` + `draft_discrepancies[]` (D19) | screening, vessel, client profile, AML store |
+| Discrepancy Verifier (agent) | checklist, Examiner's checks (no reasoning text), document text pages (D22, D35), rules library, calculators | verifier results | Examiner reasoning, AML store, any write to the discrepancy list |
 | Trade Risk Reviewer (agent) | extracted fields, screening, vessel and price data, dual-use list, client profile | AML referral in the AML store | trade state write access, case file |
-| Case Coordinator (code) | state, `aml_hold` true/false | routing, queues, alerts | red-flag detail |
+| Case Coordinator (code) | state, `aml_hold` true/false via `get_hold` only (D34) | routing, queues, alerts, `gate_overrides[]` (D31) | red-flag detail, direct reads of the AML store |
 
 **No component has:** taking decisions, sending SWIFT messages (MT734, MT750 etc.), contacting anyone, waiving, amending the LC, clearing hits, filing STR, or telling anyone about a red flag. These tools do not exist in the system, so no prompt can unlock them.
 
@@ -101,11 +101,11 @@ Three agents, one LLM step, one code supervisor, one code intake.
 - **Terms Interpreter (one LLM call):** turns MT700/MT707 into the credit checklist. A senior examiner signs it off once per LC/amendment before examination starts.
 - **Document Examiner (agent, owned by Trade Ops):** checks documents against the checklist, UCP 600, ISBP 821 and house practice. The only component that writes discrepancy wording.
 - **Discrepancy Verifier (agent, owned by Trade Ops) – new in v2:** the reflection step. It re-checks every DISCREPANT finding and re-checks the key terms blind (amount, dates, goods description, transport document clauses, insurance), without seeing the Examiner's reasoning. It can agree, disagree or add a new finding. It cannot rewrite or remove anything. Disagreements and new findings go to the examiner as "examiner to check". I keep it only if the collapse test shows recall or precision drops without it.
-- **Trade Risk Reviewer (agent, owned by AML):** checks for TBML red flags, runs in parallel to examination.
+- **Trade Risk Reviewer (agent, owned by AML):** checks for TBML red flags, runs in parallel to examination. The Coordinator starts it and waits for it before writing the case to the review queue (D32). If it fails 3 times the case goes ON_HOLD with no reason and the AML team is alerted to screen it manually (D33).
 
 **Why separate agents:** owners and knowledge are different; the Verifier needs a clean context to judge independently; and red-flag details must never go into a refusal notice (tipping off).
 
-**Information barrier:** the Risk Reviewer writes only to the AML store. The coordinator gets one value from it: `aml_hold` true/false. Trade state, traces, the review queue and the discrepancy list never hold red-flag detail.
+**Information barrier:** the Risk Reviewer writes only to the AML store. The coordinator gets one value from it: `aml_hold` true/false, through one AML-side function `get_hold(case_id)`; no other trade code reads the AML store, and a test enforces this (D34). Trade state, traces, the review queue and the discrepancy list never hold red-flag detail.
 
 **Patterns used:** pipeline, parallel agents, tool use, reflection, human sign-off gate.
 
@@ -126,7 +126,7 @@ flowchart LR
   DV --> CC
   CC --> RQ["Review queue"]
   RQ --> PEOPLE["Examiner then Authoriser<br/>PEOPLE DECIDE<br/>send MT734 or pay"]
-  IN --> TR
+  CC -- "starts, case_id + documents" --> TR
   TR --> AMLS
   AMLS --> AN
   AMLS -- "aml_hold true/false only" --> CC
@@ -145,11 +145,12 @@ For every check: term, document, field, value found, value expected, status (COM
 | `checklist_signed_off`, `signed_off_by` | Coordinator, from the senior examiner's action | Examiner |
 | `checks[]`, `draft_discrepancies[]`, `unreadable_items[]` | Document Examiner | Verifier, Coordinator |
 | `verifier_results[]` | Discrepancy Verifier | Coordinator, Examiner (one rework) |
+| `gate_overrides[]` (check_id, new_status, reason) | Coordinator (guardrail code), D31 | review queue (as `effective_status`) |
 | `injection_detected`, `guardrail_events[]` | Coordinator (guardrail code) | review queue |
-| `aml_hold` | Coordinator, from the AML store | review queue (shown only as "on hold") |
+| `aml_hold` | Coordinator, from `get_hold` only (D34) | review queue (shown only as "on hold") |
 | red flags, screening refs, referral | Trade Risk Reviewer, **in the AML store only** | AML analyst |
 
-A handoff that writes a field it doesn't own, or misses a required field, is rejected.
+A handoff that writes a field it doesn't own, or misses a required field, is rejected. Downgrades in §12 never edit `checks[].status`; they are written as `gate_overrides[]` and the output shows `examiner_status` and `effective_status` per check (D31).
 
 ---
 
@@ -172,6 +173,7 @@ Every presentation is checked by a person before anything goes out. Maker-checke
 | Injection detected | any | text ignored, `injection_detected=true`, examiner told | documents are untrusted input |
 | Fraud, stop-payment or court-order wording | any | LEGAL_HOLD, no more model calls | fraud exception is a legal call, not an examination call |
 | `aml_hold` true | any | ON_HOLD, ops see no reason | no tipping off |
+| Risk Reviewer fails 3 times | 3 runs | ON_HOLD, no reason (same as a real hold); alert in AML store for manual screening (D33) | NEEDS_MANUAL would let ops clear an unscreened case |
 | System or model down / kill switch on | any | everything goes NEEDS_MANUAL; team works manually | business continuity |
 
 Loop limits: maximum 7 handoffs per case on the trade side, 3 on the risk side. The same agent twice in a row with no change in state → stop, NEEDS_MANUAL. The Examiner gets at most one rework after the Verifier.
@@ -293,8 +295,8 @@ Document `type` enum: DRAFT, COMMERCIAL_INVOICE, PACKING_LIST, BILL_OF_LADING, A
 `{ check_id | null, verdict: AGREE | DISAGREE | NEW_FINDING, discrepancy_code, rule_ref, evidence{page, line_start, line_end}, basis }`
 
 ### A4. Case output to the review queue (draft)
-`{ case_id, as_of, case_status: READY_FOR_EXAMINER | URGENT | SENIOR_REVIEW | ON_HOLD | LEGAL_HOLD | NEEDS_MANUAL, priority_flags[URGENT | SENIOR_REVIEW], aml_hold: true | false, deadline, banking_days_left, senior_takeover_due, checks[], checks_to_see_first[], draft_discrepancies[], unreadable_items[], verifier_disagreements[], injection_detected, guardrail_events[], versions{} }`
-ON_HOLD shows no reason to trade ops. Status precedence: LEGAL_HOLD > ON_HOLD > NEEDS_MANUAL > URGENT > SENIOR_REVIEW > READY_FOR_EXAMINER; `priority_flags[]` keeps urgency visible on a held case and never carries an AML reason (D7).
+`{ case_id, as_of, case_status: READY_FOR_EXAMINER | URGENT | SENIOR_REVIEW | ON_HOLD | LEGAL_HOLD | NEEDS_MANUAL, priority_flags[URGENT | SENIOR_REVIEW], aml_hold: true | false, deadline, banking_days_left, senior_takeover_due, checks[] (each with examiner_status and effective_status, D31), gate_overrides[{check_id, new_status, reason}], checks_to_see_first[], draft_discrepancies[], unreadable_items[], verifier_disagreements[], injection_detected, guardrail_events[], versions{} }`
+ON_HOLD shows no reason to trade ops. The case is written only after the risk branch finishes (D32). Status precedence: LEGAL_HOLD > ON_HOLD > NEEDS_MANUAL > URGENT > SENIOR_REVIEW > READY_FOR_EXAMINER; `priority_flags[]` keeps urgency visible on a held case and never carries an AML reason (D7).
 
 ### A5. Risk output (AML store only)
 `{ case_id, red_flags[{code, evidence, source, severity: LOW | MEDIUM | HIGH}], screening_refs[], refer: true | false, versions{} }`
@@ -307,4 +309,4 @@ ON_HOLD shows no reason to trade ops. Status precedence: LEGAL_HOLD > ON_HOLD > 
 3. Which holiday calendar applies when the place of presentation and our processing centre differ? **Resolved (D30.3):** place of presentation only.
 4. An MT707 arrives after documents are presented and the beneficiary hasn't accepted it yet: which checklist version do we examine against? (Art 10) **Resolved (D30.4):** the latest checklist whose amendments are accepted; an unaccepted MT707 is shown as EXAMINER_TO_CHECK (`AMENDMENT_NOT_ACCEPTED`).
 5. Where will the model be hosted for production, and does that meet the bank's data policy? **Resolved (D30.5):** production item, out of build scope.
-6. Who owns rules-library updates when ICC publishes new opinions? **Resolved (D30.6):** Trade Ops policy owns `rules/`; changes need the product owner's OK.
+6. Who owns rules-library updates when ICC publishes new opinions? **Resolved (D30.6, D35):** during the build the product owner approves every change to `rules/`; in production Trade Ops policy owns `rules/`.
