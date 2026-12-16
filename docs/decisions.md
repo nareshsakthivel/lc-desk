@@ -184,6 +184,7 @@ Format: **Decision** / **Why** / **Affects**.
 
 **D34. One AML gate, test-enforced (G4).**
 - Decision: `aml.gate.get_hold(case_id) -> bool`, on the AML side, is the Coordinator's only access to AML. It returns true/false only. All AML-side code (gate, Risk Reviewer runner, AML store writers) lives under `aml/`. `tests/test_aml_barrier.py` fails if any trade-side Python file names `aml_store` or imports anything from `aml` other than `aml.gate.get_hold`.
+- P4 rule: risk tools live in `aml/`; the MCP server imports them only when started with `--role risk`. The test scans `mcp-server/` too and allows `aml` imports there only inside `register_risk_tools`, called only under a `risk` role check; `aml_store` may not appear in `mcp-server/` at all.
 - Why: the information barrier must be checked by code, not by convention.
 - Affects: `aml/`, coordinator, tests.
 
