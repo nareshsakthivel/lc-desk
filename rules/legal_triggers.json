@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "rules_version": "R-0.1",
+  "match": "same as tipping_off_terms.json: case-insensitive whole tokens in sequence, trailing s/es on the last word",
+  "applies_to": ["documents[].ocr_pages[].lines", "correspondence[].text"],
+  "terms": [
+    "fraud", "fraudulent", "forgery", "forged document", "forged signature", "counterfeit",
+    "stop payment", "do not pay", "withhold payment", "injunction", "court order", "restraining order",
+    "stay order", "attachment order", "garnishee order", "freezing order", "writ petition",
+    "police complaint", "first information report", "criminal complaint"
+  ],
+  "excluded": {
+    "forged": "'forged steel' is ordinary goods wording; only 'forged document/signature' triggers",
+    "legal proceedings": "standard B/L time-bar clauses contain it; would cause false LEGAL_HOLDs"
+  }
+}

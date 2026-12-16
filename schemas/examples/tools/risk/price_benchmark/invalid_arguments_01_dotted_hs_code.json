@@ -6,5 +6,6 @@
   "unit_price": {
     "amount": "2.50",
     "currency": "USD"
-  }
+  },
+  "presentation_date": "2026-12-02"
 }

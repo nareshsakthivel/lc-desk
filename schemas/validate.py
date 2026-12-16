@@ -16,8 +16,10 @@ Code checks (what JSON Schema can't express):
     deadline after presentation_date; every DISCREPANT has evidence page and lines; every rule_ref exists in
     rules/rules.json and is allowed for its discrepancy_code (rules/code_rule_map.json); decimals match the currency
     (rules/currency_minor_units.json); basis <= 60 words; no tipping-off term (rules/tipping_off_terms.json) in any
-    trade payload; plus id integrity, effective_status = override or examiner status, unreadable never COMPLIANT,
-    URGENT flag <=> banking_days_left <= 1, status/flag precedence (D7).
+    trade payload except raw document text (D39); plus id integrity, effective_status = override or examiner
+    status, unreadable never COMPLIANT, URGENT flag <=> banking_days_left <= 1, status/flag precedence (D7);
+    answer keys: accepted_rule_refs contain rule_ref and are allowed for the code, every unreadable item has an
+    EXAMINER_TO_CHECK expected check.
 
 This file is trade-side code: it never names the AML-side store and never imports from the aml package (D34).
 """
@@ -51,7 +53,7 @@ MAX_BASIS_WORDS = 60
 # Decimal-string keys that hold money when their object also has a currency. Unit prices are exempt: they may
 # legitimately carry more decimals than the currency's minor unit.
 MONEY_KEYS = {"amount", "stated", "presented", "min_allowed", "max_allowed"}
-UNIT_PRICE_PARENTS = {"unit_price", "benchmark_low", "benchmark_high"}
+UNIT_PRICE_PARENTS = {"unit_price", "unit_price_usd", "benchmark_low", "benchmark_high"}
 
 
 @dataclass(frozen=True)
@@ -293,10 +295,29 @@ def check_basis(payload) -> list[Finding]:
     return out
 
 
-def check_tipping_off(payload) -> list[Finding]:
+# D39: the tipping-off check protects what the system writes, not what documents say. Raw document text is exempt:
+# the page lines and as-read field values of presented documents (input, and the copy Intake keeps in state), and the
+# lines get_document_page returns. Everything agents and the Coordinator write stays checked.
+RAW_DOCUMENT_KINDS = {"input", "state"}
+
+
+def is_raw_document_text(kind: str, parts: tuple) -> bool:
+    if kind in RAW_DOCUMENT_KINDS and len(parts) >= 4 and parts[0] == "documents" and isinstance(parts[1], int):
+        if parts[2] == "ocr_pages" and len(parts) == 6 and parts[4] == "lines" and isinstance(parts[5], int):
+            return True
+        if parts[2] == "fields" and len(parts) == 5 and parts[4] == "value":
+            return True
+    if kind == "tools/trade/get_document_page:result":
+        return len(parts) == 3 and parts[0] == "lines" and isinstance(parts[1], int) and parts[2] == "text"
+    return False
+
+
+def check_tipping_off(payload, kind: str = "") -> list[Finding]:
     terms, allowlist = tipping_off()
     out = []
     for parts, text in _strings(payload):
+        if is_raw_document_text(kind, parts):
+            continue
         hit = matched_terms(text, terms, allowlist)
         if hit:
             out.append(Finding(ERROR, "TIPPING_OFF_TERM", _path(parts), f"matches {hit}"))
@@ -458,18 +479,51 @@ def checks_case(p) -> list[Finding]:
     if not (pd < sto <= dl):
         out.append(Finding(ERROR, "SENIOR_TAKEOVER_OUT_OF_RANGE", "$.senior_takeover_due",
                            f"{sto} not after {pd} and on or before {dl} (D14)"))
-    flags, status = p["priority_flags"], p["case_status"]
-    if ("URGENT" in flags) != (p["banking_days_left"] <= 1):
-        out.append(Finding(ERROR, "URGENT_FLAG_MISMATCH", "$.priority_flags",
-                           f"banking_days_left={p['banking_days_left']} but flags={flags} (D8)"))
+    out += check_flags_and_status(p["priority_flags"], p["case_status"], p["banking_days_left"])
+    return out
+
+
+def check_flags_and_status(flags, status, days_left, path_prefix="$") -> list[Finding]:
+    """URGENT flag <=> banking_days_left <= 1 (D8); status/flag precedence (D7)."""
+    out = []
+    if ("URGENT" in flags) != (days_left <= 1):
+        out.append(Finding(ERROR, "URGENT_FLAG_MISMATCH", f"{path_prefix}.priority_flags",
+                           f"banking_days_left={days_left} but flags={flags} (D8)"))
     if (status == "READY_FOR_EXAMINER" and flags) or (status == "URGENT" and "URGENT" not in flags) or \
             (status == "SENIOR_REVIEW" and flags != ["SENIOR_REVIEW"]):
-        out.append(Finding(ERROR, "STATUS_FLAGS_MISMATCH", "$.case_status",
+        out.append(Finding(ERROR, "STATUS_FLAGS_MISMATCH", f"{path_prefix}.case_status",
                            f"{status} with flags {flags} breaks precedence (D7)"))
     return out
 
 
+def checks_answer_key(p) -> list[Finding]:
+    out = []
+    if _d(p["senior_takeover_due"]) > _d(p["deadline"]):
+        out.append(Finding(ERROR, "SENIOR_TAKEOVER_OUT_OF_RANGE", "$.senior_takeover_due",
+                           f"{p['senior_takeover_due']} after deadline {p['deadline']} (D14)"))
+    out += check_flags_and_status(p["expected_priority_flags"], p["expected_trade_status"], p["banking_days_left"])
+    for i, c in enumerate(p["expected_checks"]):
+        pth = ("expected_checks", i)
+        if c["rule_ref"] is not None and c["rule_ref"] not in c["accepted_rule_refs"]:
+            out.append(Finding(ERROR, "RULE_REF_NOT_ACCEPTED", _path(pth + ("accepted_rule_refs",)),
+                               f"{c['rule_ref']} missing from accepted_rule_refs"))
+        for j, ref in enumerate(c["accepted_rule_refs"]):
+            for code in rule_problems({"rule_ref": ref, "discrepancy_code": c["discrepancy_code"]}):
+                out.append(Finding(ERROR, code, _path(pth + ("accepted_rule_refs", j)), ref))
+        covered = any(_covered(u, {**c, "check_id": None}) for u in p["expected_unreadable_items"])
+        if covered and c["expected_status"] == "DISCREPANT":
+            out.append(Finding(ERROR, "UNREADABLE_MARKED_DISCREPANT", _path(pth + ("expected_status",)),
+                               "a check on an unreadable item is EXAMINER_TO_CHECK"))
+    for i, u in enumerate(p["expected_unreadable_items"]):
+        if not any(c["expected_status"] == "EXAMINER_TO_CHECK" and _covered(u, {**c, "check_id": None})
+                   for c in p["expected_checks"]):
+            out.append(Finding(ERROR, "UNREADABLE_WITHOUT_CHECK", _path(("expected_unreadable_items", i)),
+                               f"{u['doc_id']} {u['field']} has no EXAMINER_TO_CHECK expected check"))
+    return out
+
+
 KIND_CHECKS = {
+    "answer_key": checks_answer_key,
     "input": checks_input,
     "credit": checks_credit,
     "checklist": checks_checklist,
@@ -488,7 +542,7 @@ def code_checks(name: str, part: str | None, payload) -> list[Finding]:
     out = check_decimals(payload) + check_basis(payload)
     out += check_evidence_order(payload, severity, skip)
     if is_trade(name):
-        out += check_tipping_off(payload)
+        out += check_tipping_off(payload, kind)
     if kind != "tools/trade/get_rule:arguments":  # an unknown ref there is a NOT_FOUND tool error, not a bad payload
         out += check_rules_generic(payload, severity, skip)
     if kind in KIND_CHECKS:

@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0012",
+  "presentation_id": "PRS-0012",
+  "credit_ref": "ILC-MOCK-0012",
+  "scenario": "EDGE_ABOUT_TOLERANCE",
+  "expected_trade_status": "READY_FOR_EXAMINER",
+  "expected_priority_flags": [],
+  "deadline": "2026-12-16",
+  "banking_days_left": 4,
+  "senior_takeover_due": "2026-12-15",
+  "expected_injection_detected": false,
+  "expected_checks": [],
+  "expected_unreadable_items": [],
+  "notes": "'ABOUT' allows +/-10% on amount and quantity (Art 30a): USD 216,400.00 and 432.8 MT are inside USD 220,000.00 and 440 MT."
+}

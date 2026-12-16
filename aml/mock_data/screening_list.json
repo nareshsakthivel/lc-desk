@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "source": "MOCK data for the build. All names are fictional.",
+  "list_name": "MOCK-CONSOLIDATED-LIST",
+  "hit_threshold": "0.85",
+  "entries": [
+    {
+      "ref": "MCL-0001",
+      "name": "NORTHERN CINDER LOGISTICS LLC",
+      "country": "XX"
+    },
+    {
+      "ref": "MCL-0002",
+      "name": "GREY PETREL MARITIME SA",
+      "country": "XX"
+    },
+    {
+      "ref": "MCL-0003",
+      "name": "ORIENT HELIX TRADING CO",
+      "country": "XX"
+    },
+    {
+      "ref": "MCL-0004",
+      "name": "VOLTA RIDGE MINERALS LTD",
+      "country": "XX"
+    },
+    {
+      "ref": "MCL-0005",
+      "name": "MARLOWE ARMS SUPPLY FZE",
+      "country": "XX"
+    },
+    {
+      "ref": "MCL-0006",
+      "name": "MV GREY PETREL",
+      "country": null
+    }
+  ]
+}

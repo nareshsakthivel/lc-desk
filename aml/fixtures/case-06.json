@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0006",
+  "expected_red_flags": [
+    {
+      "code": "PRICE_ANOMALY",
+      "min_severity": "HIGH"
+    }
+  ],
+  "refer": true,
+  "notes": "Unit price USD 9.80 per T-shirt against a USD 1.80-3.20 benchmark (+206.25%): over-invoicing pattern."
+}

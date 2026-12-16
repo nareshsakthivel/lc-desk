@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "unit_price_usd": {
+    "amount": "2.4948",
+    "currency": "USD"
+  },
+  "fx_rate": "0.011880",
+  "fx_effective_date": "2026-12-01",
+  "benchmark_low": {
+    "amount": "1.80",
+    "currency": "USD"
+  },
+  "benchmark_high": {
+    "amount": "2.90",
+    "currency": "USD"
+  },
+  "deviation_pct": "0",
+  "source": "MOCK-BENCH-2026Q4"
+}

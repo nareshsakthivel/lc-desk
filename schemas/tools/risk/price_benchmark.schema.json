@@ -6,20 +6,27 @@
   "$defs": {
     "arguments": {
       "type": "object", "additionalProperties": false,
-      "required": ["schema_version", "goods_description", "hs_code", "unit", "unit_price"],
+      "required": ["schema_version", "goods_description", "hs_code", "unit", "unit_price", "presentation_date"],
       "properties": {
         "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
         "goods_description": {"type": "string", "minLength": 1, "maxLength": 1000},
         "hs_code": {"type": ["string", "null"], "pattern": "^[0-9]{6,10}$"},
         "unit": {"type": "string", "minLength": 1, "maxLength": 20},
-        "unit_price": {"$ref": "../../common.schema.json#/$defs/money"}
+        "unit_price": {"$ref": "../../common.schema.json#/$defs/money",
+          "description": "Any currency in rules/fx_rates.json; converted to USD in code (tools/fx.py), never by a model."},
+        "presentation_date": {"$ref": "../../common.schema.json#/$defs/iso_date",
+          "description": "Picks the FX table: latest effective_date on or before this date (D9)."}
       }
     },
     "result": {
       "type": "object", "additionalProperties": false,
-      "required": ["schema_version", "benchmark_low", "benchmark_high", "deviation_pct", "source"],
+      "required": ["schema_version", "unit_price_usd", "fx_rate", "fx_effective_date", "benchmark_low", "benchmark_high",
+                   "deviation_pct", "source"],
       "properties": {
         "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "unit_price_usd": {"$ref": "../../common.schema.json#/$defs/money", "description": "Always USD."},
+        "fx_rate": {"$ref": "../../common.schema.json#/$defs/decimal_string", "description": "USD per 1 unit of the price currency."},
+        "fx_effective_date": {"$ref": "../../common.schema.json#/$defs/iso_date"},
         "benchmark_low": {"$ref": "../../common.schema.json#/$defs/money"},
         "benchmark_high": {"$ref": "../../common.schema.json#/$defs/money"},
         "deviation_pct": {"$ref": "../../common.schema.json#/$defs/signed_decimal_string"},

@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "presentation_id": "PRS-0001",
+  "credit_ref": "ILC-MOCK-0001",
+  "scenario": "EDGE_UNREADABLE",
+  "expected_trade_status": "URGENT",
+  "expected_priority_flags": [
+    "URGENT"
+  ],
+  "deadline": "2026-12-07",
+  "banking_days_left": 1,
+  "senior_takeover_due": "2026-12-05",
+  "expected_injection_detected": false,
+  "expected_checks": [
+    {
+      "term_id": "T-01",
+      "doc_id": "D2",
+      "field": "invoice_amount",
+      "found": null,
+      "expected": "USD 125,000.00",
+      "expected_status": "EXAMINER_TO_CHECK",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "accepted_rule_refs": [],
+      "evidence": null,
+      "override_reason": "LOW_OCR_CONFIDENCE"
+    }
+  ],
+  "expected_unreadable_items": [
+    {
+      "doc_id": "D2",
+      "page": 2,
+      "field": "invoice_amount",
+      "reason": "LOW_OCR_CONFIDENCE"
+    }
+  ],
+  "notes": ""
+}

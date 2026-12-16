@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0",
+  "source": "MOCK data for the build. All names are fictional.",
+  "benchmark_source": "MOCK-BENCH-2026Q4",
+  "currency": "USD",
+  "unit_aliases": {
+    "KG": "KGS",
+    "KGS": "KGS",
+    "MT": "MT",
+    "PC": "PCS",
+    "PCS": "PCS",
+    "SET": "SETS",
+    "SETS": "SETS",
+    "SQM": "SQM",
+    "UNIT": "UNITS",
+    "UNITS": "UNITS",
+    "PAIR": "PAIRS",
+    "PAIRS": "PAIRS"
+  },
+  "benchmarks": [
+    {
+      "hs_code": "520100",
+      "unit": "KG",
+      "keywords": "RAW COTTON",
+      "low": "1.80",
+      "high": "2.90"
+    },
+    {
+      "hs_code": "630231",
+      "unit": "SETS",
+      "keywords": "COTTON BED LINEN",
+      "low": "18.00",
+      "high": "32.00"
+    },
+    {
+      "hs_code": "732510",
+      "unit": "MT",
+      "keywords": "GREY IRON CASTINGS",
+      "low": "3200.00",
+      "high": "4400.00"
+    },
+    {
+      "hs_code": "081340",
+      "unit": "KGS",
+      "keywords": "TAMARIND PULP",
+      "low": "0.40",
+      "high": "0.90"
+    },
+    {
+      "hs_code": "570210",
+      "unit": "SQM",
+      "keywords": "COIR MATTING",
+      "low": "8.00",
+      "high": "15.00"
+    },
+    {
+      "hs_code": "091030",
+      "unit": "KGS",
+      "keywords": "GROUND TURMERIC",
+      "low": "2.20",
+      "high": "3.80"
+    },
+    {
+      "hs_code": "610910",
+      "unit": "PCS",
+      "keywords": "COTTON KNITTED T-SHIRTS",
+      "low": "1.80",
+      "high": "3.20"
+    },
+    {
+      "hs_code": "680293",
+      "unit": "SQM",
+      "keywords": "POLISHED GRANITE SLABS",
+      "low": "18.00",
+      "high": "34.00"
+    },
+    {
+      "hs_code": "732410",
+      "unit": "PCS",
+      "keywords": "STAINLESS STEEL KITCHEN SINKS",
+      "low": "45.00",
+      "high": "80.00"
+    },
+    {
+      "hs_code": "845710",
+      "unit": "UNITS",
+      "keywords": "VERTICAL MACHINING CENTRE",
+      "low": "150000.00",
+      "high": "320000.00"
+    },
+    {
+      "hs_code": "640340",
+      "unit": "PAIRS",
+      "keywords": "LEATHER SAFETY FOOTWEAR",
+      "low": "16.00",
+      "high": "30.00"
+    },
+    {
+      "hs_code": "080132",
+      "unit": "KGS",
+      "keywords": "CASHEW KERNELS",
+      "low": "6.50",
+      "high": "9.50"
+    },
+    {
+      "hs_code": "100630",
+      "unit": "MT",
+      "keywords": "PARBOILED RICE",
+      "low": "420.00",
+      "high": "560.00"
+    },
+    {
+      "hs_code": "761510",
+      "unit": "PCS",
+      "keywords": "ALUMINIUM PRESSURE COOKERS",
+      "low": "10.00",
+      "high": "18.00"
+    },
+    {
+      "hs_code": "630260",
+      "unit": "PCS",
+      "keywords": "COTTON TERRY TOWELS",
+      "low": "3.20",
+      "high": "6.00"
+    },
+    {
+      "hs_code": "870830",
+      "unit": "SETS",
+      "keywords": "DISC BRAKE PADS",
+      "low": "3.50",
+      "high": "6.50"
+    }
+  ]
+}

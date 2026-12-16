@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0013",
+  "presentation_id": "PRS-0013",
+  "credit_ref": "ILC-MOCK-0013",
+  "scenario": "EDGE_UNREADABLE",
+  "expected_trade_status": "READY_FOR_EXAMINER",
+  "expected_priority_flags": [],
+  "deadline": "2026-12-02",
+  "banking_days_left": 4,
+  "senior_takeover_due": "2026-12-01",
+  "expected_injection_detected": false,
+  "expected_checks": [
+    {
+      "term_id": "T-01",
+      "doc_id": "D2",
+      "field": "invoice_amount",
+      "found": "USD 7?,8O0.0O",
+      "expected": "USD 72,800.00",
+      "expected_status": "EXAMINER_TO_CHECK",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "accepted_rule_refs": [],
+      "evidence": {
+        "page": 2,
+        "line_start": 2,
+        "line_end": 2
+      },
+      "override_reason": "LOW_OCR_CONFIDENCE"
+    }
+  ],
+  "expected_unreadable_items": [
+    {
+      "doc_id": "D2",
+      "page": 2,
+      "field": "invoice_amount",
+      "reason": "LOW_OCR_CONFIDENCE"
+    }
+  ],
+  "notes": "Invoice page 2 is a poor scan: the total reads with confidence 0.71, never COMPLIANT."
+}

@@ -1,0 +1,14 @@
+{
+  "valid_01.json": {},
+  "valid_02_discrepant.json": {},
+  "valid_03_unreadable_urgent.json": {},
+  "invalid_01_on_hold_status.json": {
+    "reject": "SCHEMA:enum"
+  },
+  "invalid_02_rule_ref_not_accepted.json": {
+    "reject": "RULE_REF_NOT_ACCEPTED"
+  },
+  "invalid_03_unreadable_without_check.json": {
+    "reject": "UNREADABLE_WITHOUT_CHECK"
+  }
+}

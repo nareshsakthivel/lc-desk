@@ -1,0 +1,398 @@
+{
+  "schema_version": "1.0",
+  "credit_ref": "ILC-MOCK-0004",
+  "checklist_version": "CL-ILC-MOCK-0004-v2",
+  "terms": [
+    {
+      "term_id": "T-01",
+      "swift_tag": "34B",
+      "category": "CREDIT_AMOUNT",
+      "text": "USD150000,00",
+      "value": "USD 150000.00",
+      "key_term": true,
+      "applies_to_docs": [
+        "DRAFT",
+        "COMMERCIAL_INVOICE"
+      ],
+      "source_message": "MT707",
+      "amendment_ref": "MT707-1",
+      "amendment_accepted": true,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-18b",
+        "UCP600-30a"
+      ]
+    },
+    {
+      "term_id": "T-02",
+      "swift_tag": "32B",
+      "category": "CURRENCY",
+      "text": "USD140000,00",
+      "value": "USD",
+      "key_term": true,
+      "applies_to_docs": [
+        "DRAFT",
+        "COMMERCIAL_INVOICE"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-18a",
+        "UCP600-28f-i"
+      ]
+    },
+    {
+      "term_id": "T-03",
+      "swift_tag": "31D",
+      "category": "EXPIRY",
+      "text": "261231CHENNAI",
+      "value": "2026-12-31",
+      "key_term": true,
+      "applies_to_docs": [],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-6e",
+        "UCP600-29a"
+      ]
+    },
+    {
+      "term_id": "T-04",
+      "swift_tag": "31D",
+      "category": "PLACE_OF_EXPIRY",
+      "text": "261231CHENNAI",
+      "value": "CHENNAI",
+      "key_term": false,
+      "applies_to_docs": [],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-6e"
+      ]
+    },
+    {
+      "term_id": "T-05",
+      "swift_tag": "44C",
+      "category": "LATEST_SHIPMENT",
+      "text": "261130",
+      "value": "2026-11-30",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT707",
+      "amendment_ref": "MT707-1",
+      "amendment_accepted": true,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20a-ii",
+        "UCP600-29c"
+      ]
+    },
+    {
+      "term_id": "T-06",
+      "swift_tag": "48",
+      "category": "PRESENTATION_PERIOD",
+      "text": "NOT STATED",
+      "value": "21 DAYS AFTER SHIPMENT (DEFAULT, ART 14C)",
+      "key_term": true,
+      "applies_to_docs": [],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14c",
+        "UCP600-29a"
+      ]
+    },
+    {
+      "term_id": "T-07",
+      "swift_tag": "44E",
+      "category": "PORT_OF_LOADING",
+      "text": "CHENNAI",
+      "value": "CHENNAI",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20a-iii"
+      ]
+    },
+    {
+      "term_id": "T-08",
+      "swift_tag": "44F",
+      "category": "PORT_OF_DISCHARGE",
+      "text": "JEBEL ALI",
+      "value": "JEBEL ALI",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20a-iii"
+      ]
+    },
+    {
+      "term_id": "T-09",
+      "swift_tag": "43P",
+      "category": "PARTIAL_SHIPMENT",
+      "text": "NOT ALLOWED",
+      "value": "NOT ALLOWED",
+      "key_term": false,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-31a"
+      ]
+    },
+    {
+      "term_id": "T-10",
+      "swift_tag": "43T",
+      "category": "TRANSHIPMENT",
+      "text": "NOT ALLOWED",
+      "value": "NOT ALLOWED",
+      "key_term": false,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20c"
+      ]
+    },
+    {
+      "term_id": "T-11",
+      "swift_tag": "45A",
+      "category": "GOODS_DESCRIPTION",
+      "text": "13000 SQM COIR MATTING ROLLS, CFR JEBEL ALI INCOTERMS 2020",
+      "value": "13000 SQM COIR MATTING ROLLS",
+      "key_term": true,
+      "applies_to_docs": [
+        "COMMERCIAL_INVOICE",
+        "PACKING_LIST",
+        "BILL_OF_LADING",
+        "CERTIFICATE_OF_ORIGIN"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-18c",
+        "UCP600-14e"
+      ]
+    },
+    {
+      "term_id": "T-12",
+      "swift_tag": "45A",
+      "category": "INCOTERM",
+      "text": "13000 SQM COIR MATTING ROLLS, CFR JEBEL ALI INCOTERMS 2020",
+      "value": "CFR",
+      "key_term": false,
+      "applies_to_docs": [
+        "COMMERCIAL_INVOICE"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14d"
+      ]
+    },
+    {
+      "term_id": "T-13",
+      "swift_tag": "42C",
+      "category": "DRAFT",
+      "text": "AT SIGHT DRAWN ON EMIRATES SANDBAR BANK PJSC, DUBAI",
+      "value": "AT SIGHT ON ISSUING BANK",
+      "key_term": true,
+      "applies_to_docs": [
+        "DRAFT"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-6c",
+        "ISBP821-B"
+      ]
+    },
+    {
+      "term_id": "T-14",
+      "swift_tag": "46A",
+      "category": "DOCUMENT_REQUIRED",
+      "text": "+SIGNED COMMERCIAL INVOICE IN 3 FOLDS",
+      "value": "COMMERCIAL_INVOICE",
+      "key_term": false,
+      "applies_to_docs": [
+        "COMMERCIAL_INVOICE"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-18a",
+        "ISBP821-C"
+      ]
+    },
+    {
+      "term_id": "T-15",
+      "swift_tag": "46A",
+      "category": "DOCUMENT_REQUIRED",
+      "text": "+PACKING LIST IN 3 FOLDS",
+      "value": "PACKING_LIST",
+      "key_term": false,
+      "applies_to_docs": [
+        "PACKING_LIST"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14f",
+        "ISBP821-M"
+      ]
+    },
+    {
+      "term_id": "T-16",
+      "swift_tag": "46A",
+      "category": "DOCUMENT_REQUIRED",
+      "text": "+FULL SET CLEAN ON BOARD OCEAN BILLS OF LADING MADE OUT TO THE ORDER OF EMIRATES SANDBAR BANK PJSC, DUBAI, MARKED FREIGHT PREPAID, NOTIFY APPLICANT GULF CREST TRADING LLC, WAREHOUSE 17, AL QUOZ, DUBAI, UAE",
+      "value": "BILL_OF_LADING",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20a-i",
+        "UCP600-20a-iv",
+        "UCP600-27",
+        "ISBP821-E"
+      ]
+    },
+    {
+      "term_id": "T-17",
+      "swift_tag": "46A",
+      "category": "DOCUMENT_REQUIRED",
+      "text": "+CERTIFICATE OF ORIGIN ISSUED BY MADRAS EXPORTERS CHAMBER (MOCK)",
+      "value": "CERTIFICATE_OF_ORIGIN",
+      "key_term": false,
+      "applies_to_docs": [
+        "CERTIFICATE_OF_ORIGIN"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14f",
+        "ISBP821-L"
+      ]
+    },
+    {
+      "term_id": "T-18",
+      "swift_tag": "47A",
+      "category": "ADDITIONAL_CONDITION",
+      "text": "+ALL DOCUMENTS MUST SHOW THIS CREDIT NUMBER",
+      "value": "CREDIT NUMBER ON ALL DOCUMENTS",
+      "key_term": false,
+      "applies_to_docs": [
+        "DRAFT",
+        "COMMERCIAL_INVOICE",
+        "PACKING_LIST",
+        "BILL_OF_LADING",
+        "CERTIFICATE_OF_ORIGIN"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14d"
+      ]
+    },
+    {
+      "term_id": "T-19",
+      "swift_tag": "50",
+      "category": "APPLICANT",
+      "text": "GULF CREST TRADING LLC\nWAREHOUSE 17, AL QUOZ, DUBAI, UAE",
+      "value": "GULF CREST TRADING LLC",
+      "key_term": true,
+      "applies_to_docs": [
+        "COMMERCIAL_INVOICE",
+        "PACKING_LIST",
+        "BILL_OF_LADING",
+        "CERTIFICATE_OF_ORIGIN"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14j"
+      ]
+    },
+    {
+      "term_id": "T-20",
+      "swift_tag": "59",
+      "category": "BENEFICIARY",
+      "text": "MARINA COIR WORKS\n5 BEACH ROAD, ALAPPUZHA 688012, INDIA",
+      "value": "MARINA COIR WORKS",
+      "key_term": true,
+      "applies_to_docs": [
+        "DRAFT",
+        "COMMERCIAL_INVOICE",
+        "PACKING_LIST",
+        "BILL_OF_LADING",
+        "CERTIFICATE_OF_ORIGIN"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14j",
+        "UCP600-18a"
+      ]
+    }
+  ],
+  "versions": {
+    "model": "code",
+    "prompt": "",
+    "checklist": "CL-ILC-MOCK-0004-v2",
+    "rules": "R-0.1",
+    "schema": "1.0"
+  }
+}

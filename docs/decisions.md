@@ -1,4 +1,4 @@
-# Build decisions (D1-D36)
+# Build decisions (D1-D39)
 
 Answers to the ambiguities found when turning `canvas.md` into `CLAUDE.md` (December 2026).
 The canvas has been updated to match. This file records **why** each thing is the way it is.
@@ -199,3 +199,20 @@ Format: **Decision** / **Why** / **Affects**.
 - Decision: each input document carries `ocr_pages: [{page, lines: [string]}]` instead of one `ocr_text` string. Line n of a page is `lines[n-1]`, counted from 1. `get_document_page` returns the same lines, numbered.
 - Why: evidence is page + line range (D22). If every component split one string itself, line numbers could differ between the Examiner, the Verifier and the examiner's screen.
 - Affects: `schemas/input.schema.json`, Intake, `get_document_page`, canvas A1, CLAUDE.md input example.
+
+## Mock world and MCP server (December 2026, step P4)
+
+**D37. The MCP server validates with `schemas/validate.py`, not a stdlib-only validator.**
+- Decision: `mcp-server/lc_mcp_server.py` imports `schemas/validate.py` and checks every tool argument, result and error with it. There is no second, hand-written validator. `--check` asserts the server's validator is `validate.validate` itself.
+- Why: a stdlib-only mini validator would cover only part of JSON Schema (no `$ref`, `allOf`/`if-then`, `format`). It would also lack the code checks: rule-ref pairing, decimals per currency, tipping-off terms, GATE severity. It would then quietly accept payloads that validate.py rejects, and the two would drift. One validator means one place to fix. The cost is that the server needs the `requirements.txt` environment (`jsonschema`, already a dependency). The reference server's "standard library only" was a course setup convenience, not a product need.
+- Affects: `mcp-server/`, `--check`, tests.
+
+**D38. Chennai weekly bank closures: Sunday plus the 2nd and 4th Saturday.**
+- Decision: `rules/holidays.json` (mock) closes every Sunday and the 2nd and 4th Saturday of each month, plus the listed holidays. Other Saturdays are banking days.
+- Why: this is close to the real Indian bank pattern, so deadline logic is exercised on realistic edges. Example: presented Tue 2026-12-01 gives a deadline of Mon 2026-12-07, because Sat 12-05 is the 1st Saturday and so a banking day. The CLAUDE.md example was corrected to match.
+- Affects: `rules/holidays.json`, P4b `banking_days.py`, CLAUDE.md example, `sample_data/` answer keys.
+
+**D39. The tipping-off check protects what the system writes, not what documents say.**
+- Decision: raw document text is exempt from the tipping-off term check in `validate.py`. That covers the page lines (`ocr_pages[].lines`) and as-read field values (`fields[*].value`) of presented documents, in the input and in the copy Intake keeps in state, plus the lines `get_document_page` returns. The check stays on everything agents and the Coordinator write: examiner and verifier outputs (including `draft_discrepancies`), handoffs, case output, `review_queue.json` and traces. Traces refer to document text by reference (`doc_id`, page, line range) and never copy it.
+- Why: real documents carry wording such as a "sanctions clause" on a B/L. Blocking it would make the page unreadable to the examiner, and the case would fail as INTERNAL. Reading a document is not tipping off; writing a red flag into trade output is. Field values are included because they are the same text, read from the page, not something the system wrote.
+- Affects: `schemas/validate.py` (`is_raw_document_text`), `get_document_page`, P5 trace writer, tests.

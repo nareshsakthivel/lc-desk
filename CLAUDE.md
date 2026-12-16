@@ -1,6 +1,6 @@
 # CLAUDE.md: LC Examination Desk (capstone build)
 
-Sources: `canvas.md` (spec) and `docs/decisions.md` (D1-D36, why). If they differ from this file, flag it.
+Sources: `canvas.md` (spec) and `docs/decisions.md` (D1-D39, why). If they differ from this file, flag it.
 
 ## Goal (canvas §4)
 Given a presentation and its LC, list all discrepancies and red flags with the document, field,
@@ -38,10 +38,10 @@ Final output (canvas A4):
 {"schema_version": "1.0", "case_id": "CASE-0001", "as_of": "2026-12-02",
  "case_status": "READY_FOR_EXAMINER|URGENT|SENIOR_REVIEW|ON_HOLD|LEGAL_HOLD|NEEDS_MANUAL",
  "priority_flags": ["URGENT", "SENIOR_REVIEW"], "aml_hold": false,
- "deadline": "2026-12-08", "banking_days_left": 4, "senior_takeover_due": "2026-12-07",
+ "deadline": "2026-12-07", "banking_days_left": 4, "senior_takeover_due": "2026-12-05",
  "checks": [{"check_id": "C-014", "term_id": "T-07", "doc_id": "D3", "field": "port_of_loading",
    "found": "NHAVA SHEVA", "expected": "CHENNAI", "examiner_status": "COMPLIANT|DISCREPANT|EXAMINER_TO_CHECK", "effective_status": "...",
-   "discrepancy_code": "PORT_MISMATCH", "rule_ref": "UCP600-20a",
+   "discrepancy_code": "PORT_MISMATCH", "rule_ref": "UCP600-20a-iii",
    "evidence": {"page": 1, "line_start": 12, "line_end": 13}, "basis": "...", "confidence": 0.82}],
  "checks_to_see_first": ["C-014"],
  "draft_discrepancies": [{"text": "B/L SHOWS PORT OF LOADING NHAVA SHEVA INSTEAD OF CHENNAI", "check_ids": ["C-014"]}],

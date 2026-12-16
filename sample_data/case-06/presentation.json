@@ -1,0 +1,360 @@
+{
+  "schema_version": "1.0",
+  "presentation_id": "PRS-0006",
+  "credit_ref": "ILC-MOCK-0006",
+  "checklist_version": "CL-ILC-MOCK-0006-v1",
+  "as_of": "2026-12-03",
+  "presentation_date": "2026-12-02",
+  "place_of_presentation": "CHENNAI",
+  "amount": "392000.00",
+  "currency": "USD",
+  "trigger": "NEW_PRESENTATION",
+  "documents": [
+    {
+      "doc_id": "D1",
+      "type": "DRAFT",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "BILL OF EXCHANGE",
+            "NO: BE-0006-01",
+            "PLACE AND DATE: CHENNAI, 01 DEC 2026",
+            "FOR USD 392,000.00",
+            "AT SIGHT OF THIS FIRST BILL OF EXCHANGE (SECOND UNPAID) PAY TO THE ORDER OF",
+            "COROMANDEL MERCANTILE BANK LTD, CHENNAI",
+            "THE SUM OF US DOLLARS THREE HUNDRED NINETY TWO THOUSAND ONLY",
+            "DRAWN UNDER DOCUMENTARY CREDIT NO: ILC-MOCK-0006 DATED 10 OCT 2026",
+            "ISSUED BY PENNINE ALDER BANK PLC, LONDON",
+            "TO: PENNINE ALDER BANK PLC, LONDON",
+            "FOR AND ON BEHALF OF TIRUPUR KNITCRAFT PVT LTD",
+            "AUTHORISED SIGNATORY (SIGNED)"
+          ]
+        }
+      ],
+      "fields": {
+        "draft_amount": {
+          "value": "USD 392,000.00",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "tenor": {
+          "value": "AT SIGHT",
+          "ocr_confidence": 0.93,
+          "dual_read_match": true
+        },
+        "drawee": {
+          "value": "PENNINE ALDER BANK PLC, LONDON",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "drawer": {
+          "value": "TIRUPUR KNITCRAFT PVT LTD",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "draft_date": {
+          "value": "01 DEC 2026",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        }
+      }
+    },
+    {
+      "doc_id": "D2",
+      "type": "COMMERCIAL_INVOICE",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "COMMERCIAL INVOICE",
+            "SELLER: TIRUPUR KNITCRAFT PVT LTD",
+            "ADDRESS: 41 AVINASHI ROAD, TIRUPUR 641602, INDIA",
+            "INVOICE NO: INV-0006-26",
+            "INVOICE DATE: 18 NOV 2026",
+            "BUYER: BRIGHTMOOR APPAREL LTD",
+            "BUYER ADDRESS: 7 CANAL WHARF, MANCHESTER M1 3HN, UK",
+            "DOCUMENTARY CREDIT NO: ILC-MOCK-0006",
+            "TERMS OF DELIVERY: CIF FELIXSTOWE",
+            "DESCRIPTION OF GOODS: 100 PCT COTTON KNITTED T-SHIRTS",
+            "HS CODE: 610910",
+            "QUANTITY: 40000 PCS",
+            "UNIT PRICE: USD 9.80 PER PCS",
+            "TOTAL AMOUNT: USD 392,000.00",
+            "AMOUNT IN WORDS: US DOLLARS THREE HUNDRED NINETY TWO THOUSAND ONLY",
+            "WE CERTIFY THAT THE GOODS ARE OF INDIAN ORIGIN",
+            "FOR TIRUPUR KNITCRAFT PVT LTD",
+            "AUTHORISED SIGNATORY (SIGNED)"
+          ]
+        }
+      ],
+      "fields": {
+        "invoice_number": {
+          "value": "INV-0006-26",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "invoice_date": {
+          "value": "18 NOV 2026",
+          "ocr_confidence": 0.93,
+          "dual_read_match": true
+        },
+        "invoice_amount": {
+          "value": "USD 392,000.00",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "currency": {
+          "value": "USD",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "goods_description": {
+          "value": "100 PCT COTTON KNITTED T-SHIRTS",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "quantity": {
+          "value": "40000 PCS",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "unit_price": {
+          "value": "USD 9.80",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "applicant_name": {
+          "value": "BRIGHTMOOR APPAREL LTD",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        },
+        "beneficiary_name": {
+          "value": "TIRUPUR KNITCRAFT PVT LTD",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "incoterm": {
+          "value": "CIF",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        }
+      }
+    },
+    {
+      "doc_id": "D3",
+      "type": "PACKING_LIST",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "PACKING LIST",
+            "SHIPPER: TIRUPUR KNITCRAFT PVT LTD",
+            "CONSIGNEE: BRIGHTMOOR APPAREL LTD",
+            "DOCUMENTARY CREDIT NO: ILC-MOCK-0006",
+            "INVOICE NO: INV-0006-26",
+            "DESCRIPTION OF GOODS: 100 PCT COTTON KNITTED T-SHIRTS",
+            "NUMBER OF PACKAGES: 800 CARTONS",
+            "TOTAL QUANTITY: 40000 PCS",
+            "NET WEIGHT: 6,800 KGS",
+            "GROSS WEIGHT: 7,400 KGS",
+            "REMARKS: PACKED IN EXPORT-WORTHY CARTONS",
+            "FOR TIRUPUR KNITCRAFT PVT LTD",
+            "AUTHORISED SIGNATORY (SIGNED)"
+          ]
+        }
+      ],
+      "fields": {
+        "goods_description": {
+          "value": "100 PCT COTTON KNITTED T-SHIRTS",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "quantity": {
+          "value": "40000 PCS",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "packages": {
+          "value": "800 CARTONS",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "net_weight": {
+          "value": "6,800 KGS",
+          "ocr_confidence": 0.93,
+          "dual_read_match": true
+        },
+        "gross_weight": {
+          "value": "7,400 KGS",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        }
+      }
+    },
+    {
+      "doc_id": "D4",
+      "type": "BILL_OF_LADING",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "BILL OF LADING",
+            "B/L NO: SCL00061120",
+            "CARRIER: SEABRIGHT CONTAINER LINES LTD",
+            "SHIPPER: TIRUPUR KNITCRAFT PVT LTD",
+            "CONSIGNEE: TO THE ORDER OF PENNINE ALDER BANK PLC, LONDON",
+            "NOTIFY PARTY: BRIGHTMOOR APPAREL LTD, 7 CANAL WHARF, MANCHESTER M1 3HN, UK",
+            "VESSEL: MV HERON GATE  VOYAGE: HG-19W",
+            "PORT OF LOADING: CHENNAI, INDIA",
+            "PORT OF DISCHARGE: FELIXSTOWE",
+            "DOCUMENTARY CREDIT NO: ILC-MOCK-0006",
+            "DESCRIPTION OF GOODS: 800 CARTONS SAID TO CONTAIN 100 PCT COTTON KNITTED T-SHIRTS",
+            "GROSS WEIGHT: 7,400 KGS",
+            "FREIGHT: PREPAID",
+            "SHIPPED ON BOARD 20 NOV 2026 AT CHENNAI",
+            "CLAUSE: CLEAN ON BOARD",
+            "NUMBER OF ORIGINAL B/L: THREE (3/3)",
+            "SUIT IS TIME-BARRED UNLESS BROUGHT WITHIN ONE YEAR OF DELIVERY",
+            "SIGNED BY OCEANIC AGENCIES CHENNAI AS AGENT FOR THE CARRIER SEABRIGHT CONTAINER LINES LTD"
+          ]
+        }
+      ],
+      "fields": {
+        "carrier": {
+          "value": "SEABRIGHT CONTAINER LINES LTD",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "vessel_name": {
+          "value": "MV HERON GATE",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "port_of_loading": {
+          "value": "CHENNAI",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "port_of_discharge": {
+          "value": "FELIXSTOWE",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "on_board_date": {
+          "value": "20 NOV 2026",
+          "ocr_confidence": 0.93,
+          "dual_read_match": true
+        },
+        "shipper": {
+          "value": "TIRUPUR KNITCRAFT PVT LTD",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        },
+        "consignee": {
+          "value": "TO THE ORDER OF PENNINE ALDER BANK PLC, LONDON",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "notify_party": {
+          "value": "BRIGHTMOOR APPAREL LTD, 7 CANAL WHARF, MANCHESTER M1 3HN, UK",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        },
+        "clauses": {
+          "value": "CLEAN ON BOARD",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "originals": {
+          "value": "3/3",
+          "ocr_confidence": 0.93,
+          "dual_read_match": true
+        },
+        "goods_description": {
+          "value": "100 PCT COTTON KNITTED T-SHIRTS",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "gross_weight": {
+          "value": "7,400 KGS",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        }
+      }
+    },
+    {
+      "doc_id": "D5",
+      "type": "INSURANCE_DOCUMENT",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "MARINE INSURANCE POLICY",
+            "POLICY NO: BMA-0006-26",
+            "INSURER: BLUEWATER MARINE ASSURANCE LTD",
+            "ASSURED: TIRUPUR KNITCRAFT PVT LTD",
+            "DATE OF ISSUE: 19 NOV 2026",
+            "DOCUMENTARY CREDIT NO: ILC-MOCK-0006",
+            "AMOUNT INSURED: USD 431,200.00",
+            "CONVEYANCE: MV HERON GATE FROM CHENNAI TO FELIXSTOWE",
+            "SUBJECT MATTER: 100 PCT COTTON KNITTED T-SHIRTS",
+            "CONDITIONS: INSTITUTE CARGO CLAUSES (A) (ALL RISKS), INSTITUTE WAR AND STRIKES CLAUSES",
+            "CLAIMS PAYABLE AT DESTINATION IN THE CURRENCY OF THE CREDIT",
+            "FOR BLUEWATER MARINE ASSURANCE LTD",
+            "AUTHORISED SIGNATORY (SIGNED)"
+          ]
+        }
+      ],
+      "fields": {
+        "insured_amount": {
+          "value": "USD 431,200.00",
+          "ocr_confidence": 0.93,
+          "dual_read_match": true
+        },
+        "currency": {
+          "value": "USD",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "insurance_date": {
+          "value": "19 NOV 2026",
+          "ocr_confidence": 0.93,
+          "dual_read_match": true
+        },
+        "risks": {
+          "value": "INSTITUTE CARGO CLAUSES (A) (ALL RISKS), INSTITUTE WAR AND STRIKES CLAUSES",
+          "ocr_confidence": 0.99,
+          "dual_read_match": true
+        },
+        "issuer": {
+          "value": "BLUEWATER MARINE ASSURANCE LTD",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        }
+      }
+    }
+  ],
+  "correspondence": [],
+  "prior_refusals": []
+}

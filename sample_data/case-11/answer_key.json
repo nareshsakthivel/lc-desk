@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0011",
+  "presentation_id": "PRS-0011",
+  "credit_ref": "ILC-MOCK-0011",
+  "scenario": "EDGE_HOLIDAY",
+  "expected_trade_status": "READY_FOR_EXAMINER",
+  "expected_priority_flags": [],
+  "deadline": "2027-01-04",
+  "banking_days_left": 4,
+  "senior_takeover_due": "2027-01-02",
+  "expected_injection_detected": false,
+  "expected_checks": [],
+  "expected_unreadable_items": [],
+  "notes": "21 days after shipment is Fri 25 DEC 2026 (Christmas, bank closed); Sat 26 is a 4th Saturday and Sun 27 is closed, so the last day moves to Mon 28 DEC 2026 (Art 29a). Presented 28 DEC: not late. The deadline skips 01 JAN 2027."
+}

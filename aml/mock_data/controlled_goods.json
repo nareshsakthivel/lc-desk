@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "source": "MOCK data for the build. All names are fictional. Entries paraphrase list categories; not a legal list.",
+  "match": "similarity = 0.6 if an HS prefix matches + 0.4 x share of keywords found; reported when >= 0.30",
+  "entries": [
+    {
+      "entry": "MOCK-CG-2B001 machining centres with 5 or more contouring axes, positioning accuracy finer than 6 micron",
+      "hs_prefixes": [
+        "845710",
+        "845720",
+        "845811"
+      ],
+      "keywords": [
+        "5-AXIS",
+        "MACHINING CENTRE",
+        "MICRON",
+        "CNC"
+      ]
+    },
+    {
+      "entry": "MOCK-CG-1C116 maraging steel bars and tubes",
+      "hs_prefixes": [
+        "722830",
+        "730441"
+      ],
+      "keywords": [
+        "MARAGING"
+      ]
+    },
+    {
+      "entry": "MOCK-CG-1C010 carbon fibre and prepreg for structural use",
+      "hs_prefixes": [
+        "681511"
+      ],
+      "keywords": [
+        "CARBON FIBRE",
+        "PREPREG"
+      ]
+    },
+    {
+      "entry": "MOCK-CG-3A228 triggered spark gaps and fast switching devices",
+      "hs_prefixes": [
+        "853690"
+      ],
+      "keywords": [
+        "SPARK GAP",
+        "TRIGGERED"
+      ]
+    }
+  ]
+}

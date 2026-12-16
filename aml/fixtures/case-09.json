@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0009",
+  "expected_red_flags": [
+    {
+      "code": "DUAL_USE_GOODS",
+      "min_severity": "MEDIUM"
+    },
+    {
+      "code": "GOODS_INCONSISTENT_WITH_CLIENT_PROFILE",
+      "min_severity": "MEDIUM"
+    }
+  ],
+  "refer": true,
+  "notes": "Invoice describes a 5-axis machining centre with 4 micron accuracy (controlled-goods entry MOCK-CG-2B001); the beneficiary is a textile trader. Applicant name is close to list entry MCL-0003 but below the 0.85 hit threshold: not a screening hit."
+}

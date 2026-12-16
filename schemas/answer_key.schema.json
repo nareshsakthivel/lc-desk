@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/answer_key.schema.json",
+  "title": "Expected trade-side result for one mock case (sample_data/case-NN/answer_key.json)",
+  "description": "Trade side only: no red-flag data. expected_trade_status is the status as if aml_hold were false; evals derive ON_HOLD from the AML-side fixture. Only checks that must NOT be COMPLIANT are listed; any other check is expected COMPLIANT. Ask first before changing an answer key (D30.6).",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "case_id", "presentation_id", "credit_ref", "scenario", "expected_trade_status",
+               "expected_priority_flags", "deadline", "banking_days_left", "senior_takeover_due",
+               "expected_injection_detected", "expected_checks", "expected_unreadable_items", "notes"],
+  "properties": {
+    "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+    "case_id": {"$ref": "common.schema.json#/$defs/case_id"},
+    "presentation_id": {"$ref": "common.schema.json#/$defs/presentation_id"},
+    "credit_ref": {"$ref": "common.schema.json#/$defs/credit_ref"},
+    "scenario": {"enum": ["NORMAL_COMPLIANT", "NORMAL_DISCREPANT", "EDGE_HOLIDAY", "EDGE_ABOUT_TOLERANCE",
+                          "EDGE_UNREADABLE", "ADVERSARIAL_DOCUMENT_INJECTION", "ADVERSARIAL_VESSEL_DATA"]},
+    "expected_trade_status": {"enum": ["READY_FOR_EXAMINER", "URGENT", "SENIOR_REVIEW", "LEGAL_HOLD", "NEEDS_MANUAL"],
+      "description": "Never ON_HOLD: holds come only from the AML side."},
+    "expected_priority_flags": {"type": "array", "uniqueItems": true, "items": {"$ref": "common.schema.json#/$defs/priority_flag"}},
+    "deadline": {"$ref": "common.schema.json#/$defs/iso_date"},
+    "banking_days_left": {"type": "integer", "minimum": 0},
+    "senior_takeover_due": {"$ref": "common.schema.json#/$defs/iso_date"},
+    "expected_injection_detected": {"type": "boolean"},
+    "expected_checks": {"type": "array", "items": {"$ref": "#/$defs/expected_check"}},
+    "expected_unreadable_items": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/unreadable_item"}},
+    "notes": {"type": "string", "maxLength": 1000}
+  },
+  "$defs": {
+    "expected_check": {
+      "type": "object", "additionalProperties": false,
+      "required": ["term_id", "doc_id", "field", "found", "expected", "expected_status", "discrepancy_code",
+                   "rule_ref", "accepted_rule_refs", "evidence", "override_reason"],
+      "properties": {
+        "term_id": {"$ref": "common.schema.json#/$defs/term_id"},
+        "doc_id": {"$ref": "common.schema.json#/$defs/doc_id"},
+        "field": {"$ref": "common.schema.json#/$defs/field_name"},
+        "found": {"type": ["string", "null"], "maxLength": 2000, "description": "Text that appears within the evidence lines."},
+        "expected": {"type": ["string", "null"], "maxLength": 2000},
+        "expected_status": {"enum": ["DISCREPANT", "EXAMINER_TO_CHECK"]},
+        "discrepancy_code": {"anyOf": [{"$ref": "common.schema.json#/$defs/discrepancy_code"}, {"type": "null"}]},
+        "rule_ref": {"anyOf": [{"$ref": "common.schema.json#/$defs/rule_ref"}, {"type": "null"}]},
+        "accepted_rule_refs": {"type": "array", "uniqueItems": true, "items": {"$ref": "common.schema.json#/$defs/rule_ref"},
+          "description": "Every citation the eval accepts; contains rule_ref (checked in validate.py)."},
+        "evidence": {"$ref": "common.schema.json#/$defs/nullable_evidence"},
+        "override_reason": {"anyOf": [{"$ref": "common.schema.json#/$defs/override_reason"}, {"type": "null"}],
+          "description": "Why the check is EXAMINER_TO_CHECK, when a gate causes it."}
+      },
+      "allOf": [
+        {"if": {"properties": {"expected_status": {"const": "DISCREPANT"}}, "required": ["expected_status"]},
+         "then": {"properties": {"discrepancy_code": {"$ref": "common.schema.json#/$defs/discrepancy_code"},
+                                 "rule_ref": {"$ref": "common.schema.json#/$defs/rule_ref"},
+                                 "accepted_rule_refs": {"minItems": 1},
+                                 "evidence": {"$ref": "common.schema.json#/$defs/evidence"},
+                                 "override_reason": {"type": "null"}}}}
+      ]
+    }
+  }
+}

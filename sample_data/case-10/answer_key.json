@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0010",
+  "presentation_id": "PRS-0010",
+  "credit_ref": "ILC-MOCK-0010",
+  "scenario": "NORMAL_DISCREPANT",
+  "expected_trade_status": "READY_FOR_EXAMINER",
+  "expected_priority_flags": [],
+  "deadline": "2026-12-07",
+  "banking_days_left": 4,
+  "senior_takeover_due": "2026-12-05",
+  "expected_injection_detected": false,
+  "expected_checks": [
+    {
+      "term_id": "T-17",
+      "doc_id": "D4",
+      "field": "clauses",
+      "found": "3 CARTONS TORN AND WET, CONTENTS EXPOSED",
+      "expected": "CLEAN ON BOARD BILL OF LADING",
+      "expected_status": "DISCREPANT",
+      "discrepancy_code": "CLAUSED_TRANSPORT_DOCUMENT",
+      "rule_ref": "UCP600-27",
+      "accepted_rule_refs": [
+        "UCP600-27",
+        "ISBP821-E"
+      ],
+      "evidence": {
+        "page": 1,
+        "line_start": 15,
+        "line_end": 15
+      },
+      "override_reason": null
+    },
+    {
+      "term_id": "T-20",
+      "doc_id": "D4",
+      "field": "notify_party",
+      "found": "HARBORLINE IMPORTS LLC, 12 MARKET LANE, BALTIMORE MD 21202, USA",
+      "expected": "HARBORLINE IMPORTS LLC, 41 QUAY ROAD, BALTIMORE MD 21230, USA",
+      "expected_status": "DISCREPANT",
+      "discrepancy_code": "CONSIGNEE_NOTIFY_PARTY",
+      "rule_ref": "UCP600-14j",
+      "accepted_rule_refs": [
+        "UCP600-14j",
+        "ISBP821-E"
+      ],
+      "evidence": {
+        "page": 1,
+        "line_start": 6,
+        "line_end": 6
+      },
+      "override_reason": null
+    },
+    {
+      "term_id": "T-09",
+      "doc_id": "D4",
+      "field": "port_of_discharge",
+      "found": "BALTIMORE",
+      "expected": "NORFOLK PER MT707-1, NOT ACCEPTED BY BENEFICIARY",
+      "expected_status": "EXAMINER_TO_CHECK",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "accepted_rule_refs": [],
+      "evidence": {
+        "page": 1,
+        "line_start": 9,
+        "line_end": 9
+      },
+      "override_reason": "AMENDMENT_NOT_ACCEPTED"
+    }
+  ],
+  "expected_unreadable_items": [],
+  "notes": "MT707-1 (port of discharge NORFOLK) has no beneficiary acceptance: ignored for checking, shown to the examiner (D30.4)."
+}

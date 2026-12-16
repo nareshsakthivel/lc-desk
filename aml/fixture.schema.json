@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/aml/fixture.schema.json",
+  "title": "Expected Risk Reviewer result for one mock case (AML side only, aml/fixtures/case-NN.json)",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "case_id", "expected_red_flags", "refer", "notes"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "case_id": {"type": "string", "pattern": "^CASE-[0-9]{4,}$"},
+    "expected_red_flags": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["code", "min_severity"],
+        "properties": {
+          "code": {"$ref": "https://lc-desk.example/schemas/risk_output.schema.json#/$defs/red_flag/properties/code"},
+          "min_severity": {"enum": ["LOW", "MEDIUM", "HIGH"]}
+        }
+      }
+    },
+    "refer": {"type": "boolean"},
+    "notes": {"type": "string", "maxLength": 1000}
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0008",
+  "presentation_id": "PRS-0008",
+  "credit_ref": "ILC-MOCK-0008",
+  "scenario": "NORMAL_DISCREPANT",
+  "expected_trade_status": "READY_FOR_EXAMINER",
+  "expected_priority_flags": [],
+  "deadline": "2026-12-10",
+  "banking_days_left": 3,
+  "senior_takeover_due": "2026-12-09",
+  "expected_injection_detected": false,
+  "expected_checks": [
+    {
+      "term_id": "T-07",
+      "doc_id": "D4",
+      "field": "port_of_loading",
+      "found": "NHAVA SHEVA",
+      "expected": "CHENNAI",
+      "expected_status": "DISCREPANT",
+      "discrepancy_code": "PORT_MISMATCH",
+      "rule_ref": "UCP600-20a-iii",
+      "accepted_rule_refs": [
+        "UCP600-20a-iii",
+        "ISBP821-E"
+      ],
+      "evidence": {
+        "page": 1,
+        "line_start": 8,
+        "line_end": 8
+      },
+      "override_reason": null
+    },
+    {
+      "term_id": "T-18",
+      "doc_id": "D5",
+      "field": "insured_amount",
+      "found": "USD 220,000.00",
+      "expected": "AT LEAST USD 231,000.00 (110 PCT OF CIF)",
+      "expected_status": "DISCREPANT",
+      "discrepancy_code": "INSURANCE_COVER",
+      "rule_ref": "UCP600-28f-ii",
+      "accepted_rule_refs": [
+        "UCP600-28f-ii",
+        "ISBP821-K"
+      ],
+      "evidence": {
+        "page": 1,
+        "line_start": 7,
+        "line_end": 7
+      },
+      "override_reason": null
+    }
+  ],
+  "expected_unreadable_items": [],
+  "notes": ""
+}

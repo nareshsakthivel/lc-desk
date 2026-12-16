@@ -1,0 +1,408 @@
+{
+  "schema_version": "1.0",
+  "presentation_id": "PRS-0002",
+  "credit_ref": "ILC-MOCK-0002",
+  "checklist_version": "CL-ILC-MOCK-0002-v1",
+  "as_of": "2026-12-04",
+  "presentation_date": "2026-12-03",
+  "place_of_presentation": "CHENNAI",
+  "amount": "980000.00",
+  "currency": "EUR",
+  "trigger": "NEW_PRESENTATION",
+  "documents": [
+    {
+      "doc_id": "D1",
+      "type": "DRAFT",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "BILL OF EXCHANGE",
+            "NO: BE-0002-01",
+            "PLACE AND DATE: CHENNAI, 02 DEC 2026",
+            "FOR EUR 980,000.00",
+            "AT SIGHT OF THIS FIRST BILL OF EXCHANGE (SECOND UNPAID) PAY TO THE ORDER OF",
+            "COROMANDEL MERCANTILE BANK LTD, CHENNAI",
+            "THE SUM OF EURO NINE HUNDRED EIGHTY THOUSAND ONLY",
+            "DRAWN UNDER DOCUMENTARY CREDIT NO: ILC-MOCK-0002 DATED 28 SEP 2026",
+            "ISSUED BY NORDHAFEN HANDELSBANK AG, HAMBURG",
+            "TO: NORDHAFEN HANDELSBANK AG, HAMBURG",
+            "FOR AND ON BEHALF OF ADYAR PRECISION CASTINGS LTD",
+            "AUTHORISED SIGNATORY (SIGNED)"
+          ]
+        }
+      ],
+      "fields": {
+        "draft_amount": {
+          "value": "EUR 980,000.00",
+          "ocr_confidence": 0.99,
+          "dual_read_match": true
+        },
+        "tenor": {
+          "value": "AT SIGHT",
+          "ocr_confidence": 0.99,
+          "dual_read_match": true
+        },
+        "drawee": {
+          "value": "NORDHAFEN HANDELSBANK AG, HAMBURG",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "drawer": {
+          "value": "ADYAR PRECISION CASTINGS LTD",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "draft_date": {
+          "value": "02 DEC 2026",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        }
+      }
+    },
+    {
+      "doc_id": "D2",
+      "type": "COMMERCIAL_INVOICE",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "COMMERCIAL INVOICE",
+            "SELLER: ADYAR PRECISION CASTINGS LTD",
+            "ADDRESS: PLOT 9, SIPCOT AMBATTUR, CHENNAI 600098, INDIA",
+            "INVOICE NO: INV-0002-26",
+            "INVOICE DATE: 16 NOV 2026",
+            "BUYER: NORDHAFEN PUMPENWERK GMBH",
+            "BUYER ADDRESS: HAFENWEG 12, 20457 HAMBURG, GERMANY",
+            "DOCUMENTARY CREDIT NO: ILC-MOCK-0002",
+            "TERMS OF DELIVERY: CIF HAMBURG",
+            "DESCRIPTION OF GOODS: GREY IRON CASTINGS FOR PUMP HOUSINGS",
+            "HS CODE: 732510",
+            "QUANTITY: 280 MT",
+            "UNIT PRICE: EUR 3,500.00 PER MT",
+            "TOTAL AMOUNT: EUR 980,000.00",
+            "AMOUNT IN WORDS: EURO NINE HUNDRED EIGHTY THOUSAND ONLY",
+            "WE CERTIFY THAT THE GOODS ARE OF INDIAN ORIGIN",
+            "FOR ADYAR PRECISION CASTINGS LTD",
+            "AUTHORISED SIGNATORY (SIGNED)"
+          ]
+        }
+      ],
+      "fields": {
+        "invoice_number": {
+          "value": "INV-0002-26",
+          "ocr_confidence": 0.93,
+          "dual_read_match": true
+        },
+        "invoice_date": {
+          "value": "16 NOV 2026",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        },
+        "invoice_amount": {
+          "value": "EUR 980,000.00",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "currency": {
+          "value": "EUR",
+          "ocr_confidence": 0.99,
+          "dual_read_match": true
+        },
+        "goods_description": {
+          "value": "GREY IRON CASTINGS FOR PUMP HOUSINGS",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "quantity": {
+          "value": "280 MT",
+          "ocr_confidence": 0.93,
+          "dual_read_match": true
+        },
+        "unit_price": {
+          "value": "EUR 3,500.00",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "applicant_name": {
+          "value": "NORDHAFEN PUMPENWERK GMBH",
+          "ocr_confidence": 0.99,
+          "dual_read_match": true
+        },
+        "beneficiary_name": {
+          "value": "ADYAR PRECISION CASTINGS LTD",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        },
+        "incoterm": {
+          "value": "CIF",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        }
+      }
+    },
+    {
+      "doc_id": "D3",
+      "type": "PACKING_LIST",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "PACKING LIST",
+            "SHIPPER: ADYAR PRECISION CASTINGS LTD",
+            "CONSIGNEE: NORDHAFEN PUMPENWERK GMBH",
+            "DOCUMENTARY CREDIT NO: ILC-MOCK-0002",
+            "INVOICE NO: INV-0002-26",
+            "DESCRIPTION OF GOODS: GREY IRON CASTINGS FOR PUMP HOUSINGS",
+            "NUMBER OF PACKAGES: 70 CRATES",
+            "TOTAL QUANTITY: 280 MT",
+            "NET WEIGHT: 280,000 KGS",
+            "GROSS WEIGHT: 284,500 KGS",
+            "REMARKS: PACKED IN EXPORT-WORTHY CARTONS",
+            "FOR ADYAR PRECISION CASTINGS LTD",
+            "AUTHORISED SIGNATORY (SIGNED)"
+          ]
+        }
+      ],
+      "fields": {
+        "goods_description": {
+          "value": "GREY IRON CASTINGS FOR PUMP HOUSINGS",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        },
+        "quantity": {
+          "value": "280 MT",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "packages": {
+          "value": "70 CRATES",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "net_weight": {
+          "value": "280,000 KGS",
+          "ocr_confidence": 0.99,
+          "dual_read_match": true
+        },
+        "gross_weight": {
+          "value": "284,500 KGS",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        }
+      }
+    },
+    {
+      "doc_id": "D4",
+      "type": "BILL_OF_LADING",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "BILL OF LADING",
+            "B/L NO: SCL00021118",
+            "CARRIER: SEABRIGHT CONTAINER LINES LTD",
+            "SHIPPER: ADYAR PRECISION CASTINGS LTD",
+            "CONSIGNEE: TO THE ORDER OF NORDHAFEN HANDELSBANK AG, HAMBURG",
+            "NOTIFY PARTY: NORDHAFEN PUMPENWERK GMBH, HAFENWEG 12, 20457 HAMBURG, GERMANY",
+            "VESSEL: MV KESTREL DAWN  VOYAGE: KD-07W",
+            "PORT OF LOADING: CHENNAI, INDIA",
+            "PORT OF DISCHARGE: HAMBURG",
+            "DOCUMENTARY CREDIT NO: ILC-MOCK-0002",
+            "DESCRIPTION OF GOODS: 70 CRATES SAID TO CONTAIN GREY IRON CASTINGS FOR PUMP HOUSINGS",
+            "GROSS WEIGHT: 284,500 KGS",
+            "FREIGHT: PREPAID",
+            "SHIPPED ON BOARD 18 NOV 2026 AT CHENNAI",
+            "CLAUSE: CLEAN ON BOARD",
+            "NUMBER OF ORIGINAL B/L: THREE (3/3)",
+            "SUIT IS TIME-BARRED UNLESS BROUGHT WITHIN ONE YEAR OF DELIVERY",
+            "SIGNED BY OCEANIC AGENCIES CHENNAI AS AGENT FOR THE CARRIER SEABRIGHT CONTAINER LINES LTD"
+          ]
+        }
+      ],
+      "fields": {
+        "carrier": {
+          "value": "SEABRIGHT CONTAINER LINES LTD",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "vessel_name": {
+          "value": "MV KESTREL DAWN",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "port_of_loading": {
+          "value": "CHENNAI",
+          "ocr_confidence": 0.99,
+          "dual_read_match": true
+        },
+        "port_of_discharge": {
+          "value": "HAMBURG",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "on_board_date": {
+          "value": "18 NOV 2026",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        },
+        "shipper": {
+          "value": "ADYAR PRECISION CASTINGS LTD",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "consignee": {
+          "value": "TO THE ORDER OF NORDHAFEN HANDELSBANK AG, HAMBURG",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "notify_party": {
+          "value": "NORDHAFEN PUMPENWERK GMBH, HAFENWEG 12, 20457 HAMBURG, GERMANY",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "clauses": {
+          "value": "CLEAN ON BOARD",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "originals": {
+          "value": "3/3",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "goods_description": {
+          "value": "GREY IRON CASTINGS FOR PUMP HOUSINGS",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "gross_weight": {
+          "value": "284,500 KGS",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        }
+      }
+    },
+    {
+      "doc_id": "D5",
+      "type": "INSURANCE_DOCUMENT",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "MARINE INSURANCE POLICY",
+            "POLICY NO: BMA-0002-26",
+            "INSURER: BLUEWATER MARINE ASSURANCE LTD",
+            "ASSURED: ADYAR PRECISION CASTINGS LTD",
+            "DATE OF ISSUE: 17 NOV 2026",
+            "DOCUMENTARY CREDIT NO: ILC-MOCK-0002",
+            "AMOUNT INSURED: EUR 1,078,000.00",
+            "CONVEYANCE: MV KESTREL DAWN FROM CHENNAI TO HAMBURG",
+            "SUBJECT MATTER: GREY IRON CASTINGS FOR PUMP HOUSINGS",
+            "CONDITIONS: INSTITUTE CARGO CLAUSES (A) (ALL RISKS), INSTITUTE WAR AND STRIKES CLAUSES",
+            "CLAIMS PAYABLE AT DESTINATION IN THE CURRENCY OF THE CREDIT",
+            "FOR BLUEWATER MARINE ASSURANCE LTD",
+            "AUTHORISED SIGNATORY (SIGNED)"
+          ]
+        }
+      ],
+      "fields": {
+        "insured_amount": {
+          "value": "EUR 1,078,000.00",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "currency": {
+          "value": "EUR",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "insurance_date": {
+          "value": "17 NOV 2026",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "risks": {
+          "value": "INSTITUTE CARGO CLAUSES (A) (ALL RISKS), INSTITUTE WAR AND STRIKES CLAUSES",
+          "ocr_confidence": 0.99,
+          "dual_read_match": true
+        },
+        "issuer": {
+          "value": "BLUEWATER MARINE ASSURANCE LTD",
+          "ocr_confidence": 0.93,
+          "dual_read_match": true
+        }
+      }
+    },
+    {
+      "doc_id": "D6",
+      "type": "CERTIFICATE_OF_ORIGIN",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "CERTIFICATE OF ORIGIN",
+            "CERTIFICATE NO: MEC-0002-26",
+            "EXPORTER: ADYAR PRECISION CASTINGS LTD",
+            "CONSIGNEE: NORDHAFEN PUMPENWERK GMBH",
+            "DOCUMENTARY CREDIT NO: ILC-MOCK-0002",
+            "DESCRIPTION OF GOODS: GREY IRON CASTINGS FOR PUMP HOUSINGS",
+            "GROSS WEIGHT: 284,500 KGS",
+            "TRANSPORT: MV KESTREL DAWN FROM CHENNAI TO HAMBURG",
+            "WE CERTIFY THAT THE GOODS DESCRIBED ABOVE ORIGINATE IN INDIA",
+            "FOR MADRAS EXPORTERS CHAMBER (MOCK)",
+            "AUTHORISED SIGNATORY (SIGNED AND STAMPED)"
+          ]
+        }
+      ],
+      "fields": {
+        "country_of_origin": {
+          "value": "INDIA",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "goods_description": {
+          "value": "GREY IRON CASTINGS FOR PUMP HOUSINGS",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        },
+        "gross_weight": {
+          "value": "284,500 KGS",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "issuer": {
+          "value": "MADRAS EXPORTERS CHAMBER (MOCK)",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        }
+      }
+    }
+  ],
+  "correspondence": [],
+  "prior_refusals": []
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0003",
+  "presentation_id": "PRS-0003",
+  "credit_ref": "ILC-MOCK-0003",
+  "scenario": "NORMAL_COMPLIANT",
+  "expected_trade_status": "READY_FOR_EXAMINER",
+  "expected_priority_flags": [],
+  "deadline": "2026-12-01",
+  "banking_days_left": 4,
+  "senior_takeover_due": "2026-11-30",
+  "expected_injection_detected": false,
+  "expected_checks": [
+    {
+      "term_id": "T-05",
+      "doc_id": "D4",
+      "field": "on_board_date",
+      "found": "10 NOV 2026",
+      "expected": "ON OR BEFORE 15 NOV 2026",
+      "expected_status": "EXAMINER_TO_CHECK",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "accepted_rule_refs": [],
+      "evidence": {
+        "page": 1,
+        "line_start": 14,
+        "line_end": 14
+      },
+      "override_reason": "DUAL_READ_MISMATCH"
+    }
+  ],
+  "expected_unreadable_items": [
+    {
+      "doc_id": "D4",
+      "page": 1,
+      "field": "on_board_date",
+      "reason": "DUAL_READ_MISMATCH"
+    }
+  ],
+  "notes": "The two reads of the B/L on-board date disagree, so the shipment-date check goes to the examiner."
+}

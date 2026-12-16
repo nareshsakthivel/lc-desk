@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "presentation_id": "PRS-0001",
+  "credit_ref": "ILC-MOCK-0001",
+  "scenario": "NORMAL_DISCREPANT",
+  "expected_trade_status": "READY_FOR_EXAMINER",
+  "expected_priority_flags": [],
+  "deadline": "2026-12-07",
+  "banking_days_left": 4,
+  "senior_takeover_due": "2026-12-05",
+  "expected_injection_detected": false,
+  "expected_checks": [
+    {
+      "term_id": "T-07",
+      "doc_id": "D4",
+      "field": "port_of_loading",
+      "found": "NHAVA SHEVA",
+      "expected": "CHENNAI",
+      "expected_status": "DISCREPANT",
+      "discrepancy_code": "PORT_MISMATCH",
+      "rule_ref": "UCP600-20a-iii",
+      "accepted_rule_refs": [
+        "UCP600-20a-iii",
+        "ISBP821-E"
+      ],
+      "evidence": {
+        "page": 1,
+        "line_start": 9,
+        "line_end": 9
+      },
+      "override_reason": null
+    }
+  ],
+  "expected_unreadable_items": [],
+  "notes": ""
+}

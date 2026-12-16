@@ -450,20 +450,26 @@ tool(R + "screen_parties",
      err("screen_parties", "INTERNAL", "mock screening list not loaded"),
      ("no_parties", lambda p: p.update(parties=[]), "SCHEMA:minItems"),
      ("score_above_one", lambda p: p["results"][0].update(match_score=1.5), "SCHEMA:maximum"))
-tool(R + "vessel_lookup", dict(SV, vessel_name="MV CORAL TERN", imo="9876543"),
-     dict(SV, vessel_name="MV CORAL TERN", imo="9876543", flag="PA", risk_indicators=[],
+tool(R + "vessel_lookup", dict(SV, vessel_name="MV CORAL TERN", imo="9876540"),
+     dict(SV, vessel_name="MV CORAL TERN", imo="9876540", flag="PA", risk_indicators=[],
           remarks="Built 2009. Last port call Savannah."),
      err("vessel_lookup", "NOT_FOUND", "no mock record for MV GREY PETREL"),
      ("short_imo", lambda p: p.update(imo="98765"), "SCHEMA:pattern"),
      ("missing_remarks", lambda p: p.pop("remarks"), "SCHEMA:required"), "required")
-tool(R + "price_benchmark",
-     dict(SV, goods_description="RAW COTTON, GRADE A", hs_code="520100", unit="KG",
-          unit_price={"amount": "2.50", "currency": "USD"}),
-     dict(SV, benchmark_low={"amount": "1.80", "currency": "USD"}, benchmark_high={"amount": "2.90", "currency": "USD"},
-          deviation_pct="0", source="MOCK-BENCH-2026Q4"),
+PB_ARGS = dict(SV, goods_description="RAW COTTON, GRADE A", hs_code="520100", unit="KG",
+               unit_price={"amount": "2.50", "currency": "USD"}, presentation_date="2026-12-02")
+PB_RESULT = dict(SV, unit_price_usd={"amount": "2.50", "currency": "USD"}, fx_rate="1", fx_effective_date="2026-12-01",
+                 benchmark_low={"amount": "1.80", "currency": "USD"}, benchmark_high={"amount": "2.90", "currency": "USD"},
+                 deviation_pct="0", source="MOCK-BENCH-2026Q4")
+tool(R + "price_benchmark", PB_ARGS, PB_RESULT,
      err("price_benchmark", "NOT_FOUND", "no mock benchmark for HS 999999"),
      ("dotted_hs_code", lambda p: p.update(hs_code="5201.00"), "SCHEMA:pattern"),
      ("float_deviation", lambda p: p.update(deviation_pct=12.5), "SCHEMA:type"))
+# Non-USD prices are converted in code (tools/fx.py): INR 210.00 x 0.011880 = USD 2.4948 per KG.
+put(R + "price_benchmark", "invalid_arguments_02_missing_presentation_date.json",
+    mut(PB_ARGS, lambda p: p.pop("presentation_date")), {"reject": "SCHEMA:required"})
+put(R + "price_benchmark", "valid_result_04_inr_converted.json",
+    mut(PB_RESULT, lambda p: p.update(unit_price_usd={"amount": "2.4948", "currency": "USD"}, fx_rate="0.011880")))
 tool(R + "dual_use_lookup", dict(SV, goods_description="RAW COTTON, GRADE A", hs_code="520100"),
      dict(SV, matches=[]),
      err("dual_use_lookup", "KILL_SWITCH", "agents disabled"),
@@ -488,6 +494,36 @@ tool(R + "write_aml_trace",
      err("write_aml_trace", "INTERNAL", "trace file locked"),
      ("unknown_event", lambda p: p.update(event="THINK"), "SCHEMA:enum"),
      ("missing_written", lambda p: p.pop("written"), "SCHEMA:required"))
+
+# ------------------------------------------------------------------ answer_key (P4)
+AK_CHECK = {"term_id": "T-07", "doc_id": "D4", "field": "port_of_loading", "found": "NHAVA SHEVA", "expected": "CHENNAI",
+            "expected_status": "DISCREPANT", "discrepancy_code": "PORT_MISMATCH", "rule_ref": "UCP600-20a-iii",
+            "accepted_rule_refs": ["UCP600-20a-iii", "ISBP821-E"], "evidence": {"page": 1, "line_start": 9, "line_end": 9},
+            "override_reason": None}
+AK_ETC = {"term_id": "T-01", "doc_id": "D2", "field": "invoice_amount", "found": None, "expected": "USD 125,000.00",
+          "expected_status": "EXAMINER_TO_CHECK", "discrepancy_code": None, "rule_ref": None, "accepted_rule_refs": [],
+          "evidence": None, "override_reason": "LOW_OCR_CONFIDENCE"}
+AK = {"schema_version": "1.0", "case_id": "CASE-0001", "presentation_id": "PRS-0001", "credit_ref": "ILC-MOCK-0001",
+      "scenario": "NORMAL_COMPLIANT", "expected_trade_status": "READY_FOR_EXAMINER", "expected_priority_flags": [],
+      "deadline": "2026-12-07", "banking_days_left": 4, "senior_takeover_due": "2026-12-05",
+      "expected_injection_detected": False, "expected_checks": [], "expected_unreadable_items": [], "notes": ""}
+put("answer_key", "valid_01.json", AK)
+put("answer_key", "valid_02_discrepant.json",
+    mut(AK, lambda p: p.update(scenario="NORMAL_DISCREPANT", expected_checks=[AK_CHECK])))
+put("answer_key", "valid_03_unreadable_urgent.json",
+    mut(AK, lambda p: p.update(scenario="EDGE_UNREADABLE", expected_trade_status="URGENT", expected_priority_flags=["URGENT"],
+                               banking_days_left=1, expected_checks=[AK_ETC],
+                               expected_unreadable_items=[{"doc_id": "D2", "page": 2, "field": "invoice_amount",
+                                                           "reason": "LOW_OCR_CONFIDENCE"}])))
+put("answer_key", "invalid_01_on_hold_status.json",
+    mut(AK, lambda p: p.update(expected_trade_status="ON_HOLD")), {"reject": "SCHEMA:enum"})
+put("answer_key", "invalid_02_rule_ref_not_accepted.json",
+    mut(AK, lambda p: p.update(expected_checks=[dict(AK_CHECK, accepted_rule_refs=["ISBP821-E"])])),
+    {"reject": "RULE_REF_NOT_ACCEPTED"})
+put("answer_key", "invalid_03_unreadable_without_check.json",
+    mut(AK, lambda p: p.update(expected_unreadable_items=[{"doc_id": "D2", "page": 2, "field": "invoice_amount",
+                                                           "reason": "LOW_OCR_CONFIDENCE"}])),
+    {"reject": "UNREADABLE_WITHOUT_CHECK"})
 
 # ------------------------------------------------------------------ write
 for name, items in EX.items():

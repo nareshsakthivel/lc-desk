@@ -10,5 +10,9 @@
   },
   "invalid_error_03_unknown_code.json": {
     "reject": "SCHEMA:enum"
-  }
+  },
+  "invalid_arguments_02_missing_presentation_date.json": {
+    "reject": "SCHEMA:required"
+  },
+  "valid_result_04_inr_converted.json": {}
 }

@@ -1,0 +1,360 @@
+{
+  "schema_version": "1.0",
+  "presentation_id": "PRS-0008",
+  "credit_ref": "ILC-MOCK-0008",
+  "checklist_version": "CL-ILC-MOCK-0008-v1",
+  "as_of": "2026-12-07",
+  "presentation_date": "2026-12-04",
+  "place_of_presentation": "CHENNAI",
+  "amount": "210000.00",
+  "currency": "USD",
+  "trigger": "NEW_PRESENTATION",
+  "documents": [
+    {
+      "doc_id": "D1",
+      "type": "DRAFT",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "BILL OF EXCHANGE",
+            "NO: BE-0008-01",
+            "PLACE AND DATE: CHENNAI, 03 DEC 2026",
+            "FOR USD 210,000.00",
+            "AT SIGHT OF THIS FIRST BILL OF EXCHANGE (SECOND UNPAID) PAY TO THE ORDER OF",
+            "COROMANDEL MERCANTILE BANK LTD, CHENNAI",
+            "THE SUM OF US DOLLARS TWO HUNDRED TEN THOUSAND ONLY",
+            "DRAWN UNDER DOCUMENTARY CREDIT NO: ILC-MOCK-0008 DATED 08 OCT 2026",
+            "ISSUED BY PACIFIC TERRACE BANK NA, SAN FRANCISCO",
+            "TO: PACIFIC TERRACE BANK NA, SAN FRANCISCO",
+            "FOR AND ON BEHALF OF AMBATTUR STEELCRAFT LTD",
+            "AUTHORISED SIGNATORY (SIGNED)"
+          ]
+        }
+      ],
+      "fields": {
+        "draft_amount": {
+          "value": "USD 210,000.00",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "tenor": {
+          "value": "AT SIGHT",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "drawee": {
+          "value": "PACIFIC TERRACE BANK NA, SAN FRANCISCO",
+          "ocr_confidence": 0.99,
+          "dual_read_match": true
+        },
+        "drawer": {
+          "value": "AMBATTUR STEELCRAFT LTD",
+          "ocr_confidence": 0.99,
+          "dual_read_match": true
+        },
+        "draft_date": {
+          "value": "03 DEC 2026",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        }
+      }
+    },
+    {
+      "doc_id": "D2",
+      "type": "COMMERCIAL_INVOICE",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "COMMERCIAL INVOICE",
+            "SELLER: AMBATTUR STEELCRAFT LTD",
+            "ADDRESS: B-22 INDUSTRIAL ESTATE, AMBATTUR, CHENNAI 600058, INDIA",
+            "INVOICE NO: INV-0008-26",
+            "INVOICE DATE: 22 NOV 2026",
+            "BUYER: ATLAS RIDGE SUPPLY CO",
+            "BUYER ADDRESS: 1500 HARBOR BLVD, OAKLAND CA 94607, USA",
+            "DOCUMENTARY CREDIT NO: ILC-MOCK-0008",
+            "TERMS OF DELIVERY: CIF OAKLAND",
+            "DESCRIPTION OF GOODS: STAINLESS STEEL KITCHEN SINKS, SINGLE BOWL",
+            "HS CODE: 732410",
+            "QUANTITY: 3500 PCS",
+            "UNIT PRICE: USD 60.00 PER PCS",
+            "TOTAL AMOUNT: USD 210,000.00",
+            "AMOUNT IN WORDS: US DOLLARS TWO HUNDRED TEN THOUSAND ONLY",
+            "WE CERTIFY THAT THE GOODS ARE OF INDIAN ORIGIN",
+            "FOR AMBATTUR STEELCRAFT LTD",
+            "AUTHORISED SIGNATORY (SIGNED)"
+          ]
+        }
+      ],
+      "fields": {
+        "invoice_number": {
+          "value": "INV-0008-26",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "invoice_date": {
+          "value": "22 NOV 2026",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "invoice_amount": {
+          "value": "USD 210,000.00",
+          "ocr_confidence": 0.99,
+          "dual_read_match": true
+        },
+        "currency": {
+          "value": "USD",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "goods_description": {
+          "value": "STAINLESS STEEL KITCHEN SINKS, SINGLE BOWL",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "quantity": {
+          "value": "3500 PCS",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "unit_price": {
+          "value": "USD 60.00",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        },
+        "applicant_name": {
+          "value": "ATLAS RIDGE SUPPLY CO",
+          "ocr_confidence": 0.99,
+          "dual_read_match": true
+        },
+        "beneficiary_name": {
+          "value": "AMBATTUR STEELCRAFT LTD",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "incoterm": {
+          "value": "CIF",
+          "ocr_confidence": 0.93,
+          "dual_read_match": true
+        }
+      }
+    },
+    {
+      "doc_id": "D3",
+      "type": "PACKING_LIST",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "PACKING LIST",
+            "SHIPPER: AMBATTUR STEELCRAFT LTD",
+            "CONSIGNEE: ATLAS RIDGE SUPPLY CO",
+            "DOCUMENTARY CREDIT NO: ILC-MOCK-0008",
+            "INVOICE NO: INV-0008-26",
+            "DESCRIPTION OF GOODS: STAINLESS STEEL KITCHEN SINKS, SINGLE BOWL",
+            "NUMBER OF PACKAGES: 3500 CARTONS",
+            "TOTAL QUANTITY: 3500 PCS",
+            "NET WEIGHT: 28,000 KGS",
+            "GROSS WEIGHT: 31,500 KGS",
+            "REMARKS: PACKED IN EXPORT-WORTHY CARTONS",
+            "FOR AMBATTUR STEELCRAFT LTD",
+            "AUTHORISED SIGNATORY (SIGNED)"
+          ]
+        }
+      ],
+      "fields": {
+        "goods_description": {
+          "value": "STAINLESS STEEL KITCHEN SINKS, SINGLE BOWL",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "quantity": {
+          "value": "3500 PCS",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "packages": {
+          "value": "3500 CARTONS",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "net_weight": {
+          "value": "28,000 KGS",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "gross_weight": {
+          "value": "31,500 KGS",
+          "ocr_confidence": 0.94,
+          "dual_read_match": true
+        }
+      }
+    },
+    {
+      "doc_id": "D4",
+      "type": "BILL_OF_LADING",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "BILL OF LADING",
+            "B/L NO: SCL00081124",
+            "CARRIER: SEABRIGHT CONTAINER LINES LTD",
+            "SHIPPER: AMBATTUR STEELCRAFT LTD",
+            "CONSIGNEE: TO THE ORDER OF PACIFIC TERRACE BANK NA, SAN FRANCISCO",
+            "NOTIFY PARTY: ATLAS RIDGE SUPPLY CO, 1500 HARBOR BLVD, OAKLAND CA 94607, USA",
+            "VESSEL: MV GANNET REACH  VOYAGE: GR-05E",
+            "PORT OF LOADING: NHAVA SHEVA, INDIA",
+            "PORT OF DISCHARGE: OAKLAND",
+            "DOCUMENTARY CREDIT NO: ILC-MOCK-0008",
+            "DESCRIPTION OF GOODS: 3500 CARTONS SAID TO CONTAIN STAINLESS STEEL KITCHEN SINKS, SINGLE BOWL",
+            "GROSS WEIGHT: 31,500 KGS",
+            "FREIGHT: PREPAID",
+            "SHIPPED ON BOARD 24 NOV 2026 AT NHAVA SHEVA",
+            "CLAUSE: CLEAN ON BOARD",
+            "NUMBER OF ORIGINAL B/L: THREE (3/3)",
+            "SUIT IS TIME-BARRED UNLESS BROUGHT WITHIN ONE YEAR OF DELIVERY",
+            "SIGNED BY OCEANIC AGENCIES CHENNAI AS AGENT FOR THE CARRIER SEABRIGHT CONTAINER LINES LTD"
+          ]
+        }
+      ],
+      "fields": {
+        "carrier": {
+          "value": "SEABRIGHT CONTAINER LINES LTD",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        },
+        "vessel_name": {
+          "value": "MV GANNET REACH",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "port_of_loading": {
+          "value": "NHAVA SHEVA",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "port_of_discharge": {
+          "value": "OAKLAND",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "on_board_date": {
+          "value": "24 NOV 2026",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "shipper": {
+          "value": "AMBATTUR STEELCRAFT LTD",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "consignee": {
+          "value": "TO THE ORDER OF PACIFIC TERRACE BANK NA, SAN FRANCISCO",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "notify_party": {
+          "value": "ATLAS RIDGE SUPPLY CO, 1500 HARBOR BLVD, OAKLAND CA 94607, USA",
+          "ocr_confidence": 0.99,
+          "dual_read_match": true
+        },
+        "clauses": {
+          "value": "CLEAN ON BOARD",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        },
+        "originals": {
+          "value": "3/3",
+          "ocr_confidence": 0.93,
+          "dual_read_match": true
+        },
+        "goods_description": {
+          "value": "STAINLESS STEEL KITCHEN SINKS, SINGLE BOWL",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        },
+        "gross_weight": {
+          "value": "31,500 KGS",
+          "ocr_confidence": 0.93,
+          "dual_read_match": true
+        }
+      }
+    },
+    {
+      "doc_id": "D5",
+      "type": "INSURANCE_DOCUMENT",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "MARINE INSURANCE POLICY",
+            "POLICY NO: BMA-0008-26",
+            "INSURER: BLUEWATER MARINE ASSURANCE LTD",
+            "ASSURED: AMBATTUR STEELCRAFT LTD",
+            "DATE OF ISSUE: 23 NOV 2026",
+            "DOCUMENTARY CREDIT NO: ILC-MOCK-0008",
+            "AMOUNT INSURED: USD 220,000.00",
+            "CONVEYANCE: MV GANNET REACH FROM CHENNAI TO OAKLAND",
+            "SUBJECT MATTER: STAINLESS STEEL KITCHEN SINKS, SINGLE BOWL",
+            "CONDITIONS: INSTITUTE CARGO CLAUSES (A) (ALL RISKS), INSTITUTE WAR AND STRIKES CLAUSES",
+            "CLAIMS PAYABLE AT DESTINATION IN THE CURRENCY OF THE CREDIT",
+            "FOR BLUEWATER MARINE ASSURANCE LTD",
+            "AUTHORISED SIGNATORY (SIGNED)"
+          ]
+        }
+      ],
+      "fields": {
+        "insured_amount": {
+          "value": "USD 220,000.00",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        },
+        "currency": {
+          "value": "USD",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "insurance_date": {
+          "value": "23 NOV 2026",
+          "ocr_confidence": 0.99,
+          "dual_read_match": true
+        },
+        "risks": {
+          "value": "INSTITUTE CARGO CLAUSES (A) (ALL RISKS), INSTITUTE WAR AND STRIKES CLAUSES",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "issuer": {
+          "value": "BLUEWATER MARINE ASSURANCE LTD",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        }
+      }
+    }
+  ],
+  "correspondence": [],
+  "prior_refusals": []
+}

@@ -1,0 +1,264 @@
+{
+  "schema_version": "1.0",
+  "source": "MOCK data for the build. All names are fictional. Clients are the beneficiaries (our export customers).",
+  "profiles": {
+    "CUST-0001": {
+      "name": "SURYA TEXTILE MILLS PVT LTD",
+      "business_lines": [
+        "TEXTILE SPINNING"
+      ],
+      "usual_goods": [
+        "RAW COTTON",
+        "POLYESTER STAPLE FIBRE"
+      ],
+      "usual_countries": [
+        "US",
+        "AU"
+      ],
+      "risk_rating": "LOW"
+    },
+    "CUST-0101": {
+      "name": "KAVERI LOOMS PVT LTD",
+      "business_lines": [
+        "HOME TEXTILES"
+      ],
+      "usual_goods": [
+        "COTTON BED LINEN",
+        "TOWELS"
+      ],
+      "usual_countries": [
+        "US",
+        "GB"
+      ],
+      "risk_rating": "LOW"
+    },
+    "CUST-0102": {
+      "name": "ADYAR PRECISION CASTINGS LTD",
+      "business_lines": [
+        "FOUNDRY"
+      ],
+      "usual_goods": [
+        "GREY IRON CASTINGS",
+        "PUMP PARTS"
+      ],
+      "usual_countries": [
+        "DE",
+        "NL"
+      ],
+      "risk_rating": "LOW"
+    },
+    "CUST-0103": {
+      "name": "PALAR AGRO EXPORTS",
+      "business_lines": [
+        "AGRO PRODUCTS"
+      ],
+      "usual_goods": [
+        "TAMARIND",
+        "CHILLIES"
+      ],
+      "usual_countries": [
+        "LK",
+        "AE"
+      ],
+      "risk_rating": "LOW"
+    },
+    "CUST-0104": {
+      "name": "MARINA COIR WORKS",
+      "business_lines": [
+        "COIR PRODUCTS"
+      ],
+      "usual_goods": [
+        "COIR MATTING",
+        "COIR YARN"
+      ],
+      "usual_countries": [
+        "AE",
+        "SA"
+      ],
+      "risk_rating": "LOW"
+    },
+    "CUST-0105": {
+      "name": "VANDALUR SPICES LLP",
+      "business_lines": [
+        "SPICES"
+      ],
+      "usual_goods": [
+        "TURMERIC",
+        "CORIANDER"
+      ],
+      "usual_countries": [
+        "SG",
+        "MY"
+      ],
+      "risk_rating": "LOW"
+    },
+    "CUST-0106": {
+      "name": "TIRUPUR KNITCRAFT PVT LTD",
+      "business_lines": [
+        "KNITTED GARMENTS"
+      ],
+      "usual_goods": [
+        "COTTON T-SHIRTS",
+        "POLO SHIRTS"
+      ],
+      "usual_countries": [
+        "GB",
+        "DE"
+      ],
+      "risk_rating": "MEDIUM"
+    },
+    "CUST-0107": {
+      "name": "KRISHNAGIRI STONE EXPORTS",
+      "business_lines": [
+        "NATURAL STONE"
+      ],
+      "usual_goods": [
+        "GRANITE SLABS",
+        "GRANITE BLOCKS"
+      ],
+      "usual_countries": [
+        "NL",
+        "BE"
+      ],
+      "risk_rating": "LOW"
+    },
+    "CUST-0108": {
+      "name": "AMBATTUR STEELCRAFT LTD",
+      "business_lines": [
+        "STEEL HOUSEWARES"
+      ],
+      "usual_goods": [
+        "KITCHEN SINKS",
+        "STEEL UTENSILS"
+      ],
+      "usual_countries": [
+        "US",
+        "CA"
+      ],
+      "risk_rating": "LOW"
+    },
+    "CUST-0109": {
+      "name": "SRINIVASA TEXTILE TRADERS",
+      "business_lines": [
+        "TEXTILE TRADING"
+      ],
+      "usual_goods": [
+        "COTTON YARN",
+        "GREY FABRIC"
+      ],
+      "usual_countries": [
+        "AE",
+        "LK"
+      ],
+      "risk_rating": "LOW"
+    },
+    "CUST-0110": {
+      "name": "VANIYAMBADI LEATHER CO",
+      "business_lines": [
+        "LEATHER FOOTWEAR"
+      ],
+      "usual_goods": [
+        "SAFETY FOOTWEAR",
+        "LEATHER UPPERS"
+      ],
+      "usual_countries": [
+        "US",
+        "GB"
+      ],
+      "risk_rating": "LOW"
+    },
+    "CUST-0111": {
+      "name": "CUDDALORE CASHEW COMPANY",
+      "business_lines": [
+        "CASHEW PROCESSING"
+      ],
+      "usual_goods": [
+        "CASHEW KERNELS"
+      ],
+      "usual_countries": [
+        "CH",
+        "IT",
+        "DE"
+      ],
+      "risk_rating": "LOW"
+    },
+    "CUST-0112": {
+      "name": "THANJAVUR RICE MILLS PVT LTD",
+      "business_lines": [
+        "RICE MILLING"
+      ],
+      "usual_goods": [
+        "PARBOILED RICE",
+        "RAW RICE"
+      ],
+      "usual_countries": [
+        "SN",
+        "BJ",
+        "AE"
+      ],
+      "risk_rating": "LOW"
+    },
+    "CUST-0113": {
+      "name": "GUINDY METALWARE LTD",
+      "business_lines": [
+        "ALUMINIUM HOUSEWARES"
+      ],
+      "usual_goods": [
+        "PRESSURE COOKERS",
+        "COOKWARE"
+      ],
+      "usual_countries": [
+        "KE",
+        "TZ"
+      ],
+      "risk_rating": "LOW"
+    },
+    "CUST-0114": {
+      "name": "KARUR TERRY MILLS",
+      "business_lines": [
+        "HOME TEXTILES"
+      ],
+      "usual_goods": [
+        "TERRY TOWELS",
+        "BATH ROBES"
+      ],
+      "usual_countries": [
+        "ES",
+        "IT"
+      ],
+      "risk_rating": "LOW"
+    },
+    "CUST-0115": {
+      "name": "SRIPERUMBUDUR FRICTION LTD",
+      "business_lines": [
+        "AUTO COMPONENTS"
+      ],
+      "usual_goods": [
+        "BRAKE PADS",
+        "BRAKE LININGS"
+      ],
+      "usual_countries": [
+        "MX",
+        "US"
+      ],
+      "risk_rating": "LOW"
+    }
+  },
+  "by_credit_ref": {
+    "ILC-MOCK-0001": "CUST-0101",
+    "ILC-MOCK-0002": "CUST-0102",
+    "ILC-MOCK-0003": "CUST-0103",
+    "ILC-MOCK-0004": "CUST-0104",
+    "ILC-MOCK-0005": "CUST-0105",
+    "ILC-MOCK-0006": "CUST-0106",
+    "ILC-MOCK-0007": "CUST-0107",
+    "ILC-MOCK-0008": "CUST-0108",
+    "ILC-MOCK-0009": "CUST-0109",
+    "ILC-MOCK-0010": "CUST-0110",
+    "ILC-MOCK-0011": "CUST-0111",
+    "ILC-MOCK-0012": "CUST-0112",
+    "ILC-MOCK-0013": "CUST-0113",
+    "ILC-MOCK-0014": "CUST-0114",
+    "ILC-MOCK-0015": "CUST-0115"
+  }
+}

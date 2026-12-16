@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "rules_version": "R-0.1",
+  "source": "MOCK rates for the build. Not market data.",
+  "quote": "USD per 1 unit of currency",
+  "lookup": "table with the latest effective_date on or before presentation_date; none on or before it is an error",
+  "tables": [
+    {"effective_date": "2026-11-02", "rates": {
+      "USD": "1", "EUR": "1.0820", "GBP": "1.2650", "INR": "0.011920", "CNY": "0.13800", "AED": "0.27230",
+      "SGD": "0.74200", "CHF": "1.12800", "JPY": "0.006650", "KWD": "3.25200", "BHD": "2.65250", "OMR": "2.59740"}},
+    {"effective_date": "2026-12-01", "rates": {
+      "USD": "1", "EUR": "1.0850", "GBP": "1.2700", "INR": "0.011880", "CNY": "0.13850", "AED": "0.27230",
+      "SGD": "0.74500", "CHF": "1.13000", "JPY": "0.006700", "KWD": "3.25500", "BHD": "2.65250", "OMR": "2.59740"}}
+  ]
+}
