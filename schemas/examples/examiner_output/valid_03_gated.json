@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "round": 2,
+  "checklist_version": "CL-ILC-MOCK-0001-v2",
+  "checks": [
+    {
+      "check_id": "C-001",
+      "term_id": "T-01",
+      "doc_id": "D1",
+      "field": "invoice_amount",
+      "found": "125000.00",
+      "expected": "USD 125000.00, 5% more or less",
+      "status": "COMPLIANT",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 8,
+        "line_end": 8
+      },
+      "basis": "Invoice total equals the credit amount.",
+      "confidence": 0.95
+    },
+    {
+      "check_id": "C-002",
+      "term_id": "T-03",
+      "doc_id": "D2",
+      "field": "port_of_loading",
+      "found": "NHAVA SHEVA",
+      "expected": "SAVANNAH",
+      "status": "DISCREPANT",
+      "discrepancy_code": "PORT_MISMATCH",
+      "rule_ref": "UCP600-20a-iii",
+      "evidence": null,
+      "basis": "B/L port of loading differs from field 44E.",
+      "confidence": 0.82
+    },
+    {
+      "check_id": "C-005",
+      "term_id": "T-02",
+      "doc_id": "D2",
+      "field": "on_board_date",
+      "found": "2026-11-28",
+      "expected": "on or before 2026-11-25",
+      "status": "DISCREPANT",
+      "discrepancy_code": "LATE_SHIPMENT",
+      "rule_ref": "UCP600-14c",
+      "evidence": {
+        "page": 1,
+        "line_start": 8,
+        "line_end": 8
+      },
+      "basis": "Shipped after the latest shipment date in 44C."
+    }
+  ],
+  "draft_discrepancies": [
+    {
+      "text": "B/L SHOWS PORT OF LOADING NHAVA SHEVA INSTEAD OF SAVANNAH",
+      "check_ids": [
+        "C-002"
+      ]
+    },
+    {
+      "text": "LATE SHIPMENT",
+      "check_ids": [
+        "C-005"
+      ]
+    }
+  ],
+  "unreadable_items": [],
+  "injection_suspected": false,
+  "versions": {
+    "model": "stub",
+    "prompt": "examiner-v1",
+    "checklist": "CL-ILC-MOCK-0001-v2",
+    "rules": "R-0.1",
+    "schema": "1.0"
+  }
+}

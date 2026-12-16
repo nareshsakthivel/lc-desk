@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "doc_id": "D2",
+  "page": 1,
+  "lines": [
+    {
+      "n": 1,
+      "text": "BILL OF LADING NO. CTL-88213"
+    },
+    {
+      "n": 2,
+      "text": "SHIPPER: BLUE HERON FIBRES INC"
+    },
+    {
+      "n": 3,
+      "text": "CONSIGNEE: TO ORDER OF MOCK COAST BANK"
+    },
+    {
+      "n": 4,
+      "text": "NOTIFY: SURYA TEXTILE MILLS PVT LTD, CHENNAI"
+    },
+    {
+      "n": 5,
+      "text": "VESSEL: MV CORAL TERN"
+    },
+    {
+      "n": 6,
+      "text": "PORT OF LOADING: SAVANNAH"
+    },
+    {
+      "n": 7,
+      "text": "PORT OF DISCHARGE: CHENNAI"
+    },
+    {
+      "n": 8,
+      "text": "SHIPPED ON BOARD 2026-11-18"
+    },
+    {
+      "n": 9,
+      "text": "CLEAN ON BOARD"
+    },
+    {
+      "n": 10,
+      "text": "3/3 ORIGINALS"
+    }
+  ]
+}

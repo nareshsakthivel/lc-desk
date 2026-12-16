@@ -1,0 +1,14 @@
+{
+  "valid_arguments_01.json": {},
+  "valid_result_02.json": {},
+  "valid_error_03.json": {},
+  "invalid_arguments_01_not_iso_date.json": {
+    "reject": "SCHEMA"
+  },
+  "invalid_result_02_wrong_rule_ref.json": {
+    "reject": "SCHEMA:const"
+  },
+  "invalid_error_03_unknown_code.json": {
+    "reject": "SCHEMA:enum"
+  }
+}

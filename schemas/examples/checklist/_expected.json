@@ -1,0 +1,14 @@
+{
+  "valid_01.json": {},
+  "valid_02.json": {},
+  "valid_03.json": {},
+  "invalid_01_mt707_without_acceptance.json": {
+    "reject": "SCHEMA:type"
+  },
+  "invalid_02_rule_ref_not_in_library.json": {
+    "reject": "RULE_REF_NOT_IN_LIBRARY"
+  },
+  "invalid_03_bad_checklist_version.json": {
+    "reject": "SCHEMA:pattern"
+  }
+}

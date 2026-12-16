@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "client_id": "CUST-0001",
+  "name": "SURYA TEXTILE MILLS PVT LTD",
+  "business_lines": [
+    "TEXTILE SPINNING"
+  ],
+  "usual_goods": [
+    "RAW COTTON",
+    "POLYESTER STAPLE FIBRE"
+  ],
+  "usual_countries": [
+    "US",
+    "AU"
+  ],
+  "risk_rating": "VERY_HIGH"
+}

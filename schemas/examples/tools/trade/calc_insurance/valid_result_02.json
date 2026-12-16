@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "required_min": {
+    "amount": "137500.00",
+    "currency": "USD"
+  },
+  "cover_ok": true,
+  "currency_ok": true,
+  "date_ok": true,
+  "rule_refs": [
+    "UCP600-28e",
+    "UCP600-28f-ii"
+  ]
+}

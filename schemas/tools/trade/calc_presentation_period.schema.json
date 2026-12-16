@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/tools/trade/calc_presentation_period.schema.json",
+  "title": "calc_presentation_period: last day for presentation (Art 14c, 29a; 21 days if field 48 is absent)",
+  "x-roles": ["examiner", "verifier"],
+  "$defs": {
+    "arguments": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "shipment_date", "presentation_period_days", "expiry_date", "place_of_presentation"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "shipment_date": {"$ref": "../../common.schema.json#/$defs/iso_date"},
+        "presentation_period_days": {"type": ["integer", "null"], "minimum": 1, "maximum": 365,
+          "description": "Field 48; null means the 21-day default."},
+        "expiry_date": {"$ref": "../../common.schema.json#/$defs/iso_date"},
+        "place_of_presentation": {"$ref": "../../common.schema.json#/$defs/place"}
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "last_day_for_presentation", "extended_for_holiday", "capped_by_expiry", "rule_refs"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "last_day_for_presentation": {"$ref": "../../common.schema.json#/$defs/iso_date"},
+        "extended_for_holiday": {"type": "boolean"},
+        "capped_by_expiry": {"type": "boolean"},
+        "rule_refs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "../../common.schema.json#/$defs/rule_ref"}}
+      }
+    },
+    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"}
+  }
+}

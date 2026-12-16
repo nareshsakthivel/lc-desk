@@ -1,4 +1,4 @@
-# Build decisions (D1-D35)
+# Build decisions (D1-D36)
 
 Answers to the ambiguities found when turning `canvas.md` into `CLAUDE.md` (December 2026).
 The canvas has been updated to match. This file records **why** each thing is the way it is.
@@ -192,3 +192,10 @@ Format: **Decision** / **Why** / **Affects**.
 - Decision: (1) canvas §9 says text pages, not page images (see D22). (2) The canvas diagram shows the Coordinator starting the Risk Reviewer (so the 3-run cap is counted in one place). (3) Rule changes: during the build the product owner approves; in production Trade Ops policy owns `rules/`. A6-6 and D30.6 now say the same.
 - Why: the three files disagreed with each other.
 - Affects: canvas §9, §10, A6; D30.6; CLAUDE.md.
+
+## Schema decisions (December 2026, step P3)
+
+**D36. Document text is lines per page.**
+- Decision: each input document carries `ocr_pages: [{page, lines: [string]}]` instead of one `ocr_text` string. Line n of a page is `lines[n-1]`, counted from 1. `get_document_page` returns the same lines, numbered.
+- Why: evidence is page + line range (D22). If every component split one string itself, line numbers could differ between the Examiner, the Verifier and the examiner's screen.
+- Affects: `schemas/input.schema.json`, Intake, `get_document_page`, canvas A1, CLAUDE.md input example.

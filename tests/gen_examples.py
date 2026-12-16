@@ -1,0 +1,501 @@
+"""Generator for schemas/examples/ (3 valid + 3 invalid payloads per schema, plus each folder's _expected.json).
+
+Rerun from the repo root: python tests/gen_examples.py schemas/examples && python schemas/validate.py --selftest
+"""
+import copy
+import json
+import sys
+from pathlib import Path
+
+OUT = Path(sys.argv[1])
+EX = {}  # name -> list of (filename, payload, expectation)
+
+
+def put(name, fname, payload, exp=None):
+    EX.setdefault(name, []).append((fname, payload, exp or {}))
+
+
+def mut(base, fn):
+    p = copy.deepcopy(base)
+    fn(p)
+    return p
+
+
+V_CODE = {"model": "code", "prompt": "", "checklist": "CL-ILC-MOCK-0001-v2", "rules": "R-0.1", "schema": "1.0"}
+V_STUB = dict(V_CODE, model="stub", prompt="examiner-v1")
+V_INTERP = dict(V_CODE, model="stub", prompt="interpreter-v1", checklist="")
+V_VERIF = dict(V_CODE, model="stub", prompt="verifier-v1")
+V_RISK = dict(V_CODE, model="stub", prompt="risk-v1", checklist="")
+HASH = "3f5a0c9e7b2d4e6f8a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d9e1f3a5b7c9d1e3f"
+
+
+def f(value, conf=0.97, match=True):
+    return {"value": value, "ocr_confidence": conf, "dual_read_match": match}
+
+
+# ------------------------------------------------------------------ documents
+DOC_INV = {
+    "doc_id": "D1", "type": "COMMERCIAL_INVOICE", "pages": [1], "language": "en",
+    "ocr_pages": [{"page": 1, "lines": [
+        "COMMERCIAL INVOICE NO. BHF-2026-114", "DATE: 2026-11-20",
+        "SELLER: BLUE HERON FIBRES INC, SAVANNAH, US", "BUYER: SURYA TEXTILE MILLS PVT LTD, CHENNAI, IN",
+        "CREDIT NO. ILC-MOCK-0001", "GOODS: 50,000 KG RAW COTTON, GRADE A",
+        "UNIT PRICE: USD 2.50 PER KG CIF CHENNAI", "TOTAL: USD 125,000.00"]}],
+    "fields": {"invoice_amount": f("125000.00"), "currency": f("USD", 0.99),
+               "goods_description": f("50,000 KG RAW COTTON, GRADE A", 0.95), "unit_price": f("2.50", 0.96)}}
+DOC_BL = {
+    "doc_id": "D2", "type": "BILL_OF_LADING", "pages": [1], "language": "en",
+    "ocr_pages": [{"page": 1, "lines": [
+        "BILL OF LADING NO. CTL-88213", "SHIPPER: BLUE HERON FIBRES INC", "CONSIGNEE: TO ORDER OF MOCK COAST BANK",
+        "NOTIFY: SURYA TEXTILE MILLS PVT LTD, CHENNAI", "VESSEL: MV CORAL TERN", "PORT OF LOADING: SAVANNAH",
+        "PORT OF DISCHARGE: CHENNAI", "SHIPPED ON BOARD 2026-11-18", "CLEAN ON BOARD", "3/3 ORIGINALS"]}],
+    "fields": {"port_of_loading": f("SAVANNAH", 0.98), "port_of_discharge": f("CHENNAI", 0.98),
+               "on_board_date": f("2026-11-18", 0.96)}}
+DOC_INS = {
+    "doc_id": "D3", "type": "INSURANCE_DOCUMENT", "pages": [1, 2], "language": "en",
+    "ocr_pages": [
+        {"page": 1, "lines": ["MARINE INSURANCE POLICY NO. GLI-55120", "INSURER: GULL LINE INSURANCE CO",
+                              "ASSURED: BLUE HERON FIBRES INC", "DATE OF ISSUE: 2026-11-17",
+                              "VOYAGE: SAVANNAH TO CHENNAI PER MV CORAL TERN"]},
+        {"page": 2, "lines": ["SUM INSURED: USD 1?7,5?0.00", "COVER: INSTITUTE CARGO CLAUSES (A)", "SIGNED FOR THE INSURER"]}],
+    "fields": {"insured_amount": f("137500.00", 0.71, False), "insurance_date": f("2026-11-17", 0.95)}}
+DOC_COO_ES = {
+    "doc_id": "D4", "type": "CERTIFICATE_OF_ORIGIN", "pages": [1], "language": "es",
+    "ocr_pages": [{"page": 1, "lines": ["CERTIFICADO DE ORIGEN", "MERCANCIA: ALGODON EN BRUTO", "PAIS DE ORIGEN: ESTADOS UNIDOS"]}],
+    "fields": {"country_of_origin": f("ESTADOS UNIDOS", 0.93)}}
+
+# ------------------------------------------------------------------ input
+INPUT = {"schema_version": "1.0", "presentation_id": "PRS-0001", "credit_ref": "ILC-MOCK-0001",
+         "checklist_version": "CL-ILC-MOCK-0001-v2", "as_of": "2026-12-02", "presentation_date": "2026-12-01",
+         "place_of_presentation": "CHENNAI", "amount": "125000.00", "currency": "USD", "trigger": "NEW_PRESENTATION",
+         "documents": [DOC_INV, DOC_BL, DOC_INS], "correspondence": [], "prior_refusals": []}
+put("input", "valid_01.json", INPUT)
+put("input", "valid_02.json", mut(INPUT, lambda p: p.update(
+    presentation_id="PRS-0002", trigger="REPRESENTATION",
+    prior_refusals=[{"refusal_id": "R1", "refusal_date": "2026-11-25", "discrepancies": [
+        {"text": "B/L SHOWS PORT OF LOADING NHAVA SHEVA INSTEAD OF SAVANNAH", "discrepancy_code": "PORT_MISMATCH"}]}])))
+put("input", "valid_03.json", mut(INPUT, lambda p: p.update(
+    presentation_id="PRS-0003", documents=[DOC_INV, DOC_BL, DOC_INS, DOC_COO_ES],
+    correspondence=[{"corr_id": "M1", "type": "APPLICANT_MESSAGE", "received": "2026-12-02",
+                     "text": "Please confirm when the documents for ILC-MOCK-0001 will be released."}])))
+put("input", "invalid_01_bad_date.json", mut(INPUT, lambda p: p.update(presentation_date="2026-02-30")),
+    {"reject": "SCHEMA:format"})
+put("input", "invalid_02_float_amount.json", mut(INPUT, lambda p: p.update(amount=125000.0)), {"reject": "SCHEMA:type"})
+put("input", "invalid_03_decimals_exceed_currency.json", mut(INPUT, lambda p: p.update(amount="125000.001")),
+    {"reject": "DECIMALS_EXCEED_CURRENCY"})
+
+# ------------------------------------------------------------------ credit
+CREDIT = {"schema_version": "1.0", "credit_ref": "ILC-MOCK-0001", "form": "MT700", "issue_date": "2026-10-15",
+          "expiry_date": "2026-12-31", "place_of_expiry": "CHENNAI", "amount": "125000.00", "currency": "USD",
+          "applicant": "SURYA TEXTILE MILLS PVT LTD, CHENNAI, INDIA", "beneficiary": "BLUE HERON FIBRES INC, SAVANNAH, USA",
+          "fields": {"20": "ILC-MOCK-0001", "32B": "USD125000,00", "39A": "05/05", "44C": "261125", "44E": "SAVANNAH",
+                     "44F": "CHENNAI", "45A": "50,000 KG RAW COTTON, GRADE A, CIF CHENNAI",
+                     "46A": "+SIGNED COMMERCIAL INVOICE IN 3 COPIES\n+FULL SET CLEAN ON BOARD BILLS OF LADING\n+INSURANCE POLICY FOR 110 PCT OF CIF VALUE",
+                     "48": "21 DAYS AFTER SHIPMENT"},
+          "amendments": []}
+AMD1 = {"mt707_ref": "MT707-1", "sequence": 1, "issue_date": "2026-11-10", "amendment_accepted": True,
+        "fields": {"44C": "261205"}}
+put("credit", "valid_01.json", CREDIT)
+put("credit", "valid_02.json", mut(CREDIT, lambda p: p.update(amendments=[AMD1])))
+put("credit", "valid_03.json", mut(CREDIT, lambda p: p.update(
+    credit_ref="ILC-MOCK-0002", currency="JPY", amount="15000000", fields={"20": "ILC-MOCK-0002", "32B": "JPY15000000,"},
+    amendments=[dict(AMD1, mt707_ref="MT707-2", amendment_accepted=False, fields={"39A": "10/10"})])))
+put("credit", "invalid_01_amendment_accepted_missing.json",
+    mut(CREDIT, lambda p: p.update(amendments=[{k: v for k, v in AMD1.items() if k != "amendment_accepted"}])),
+    {"reject": "SCHEMA:required"})
+put("credit", "invalid_02_jpy_decimals.json", mut(CREDIT, lambda p: p.update(currency="JPY", amount="15000000.50")),
+    {"reject": "DECIMALS_EXCEED_CURRENCY"})
+put("credit", "invalid_03_expiry_before_issue.json", mut(CREDIT, lambda p: p.update(expiry_date="2026-10-01")),
+    {"reject": "EXPIRY_BEFORE_ISSUE"})
+
+
+# ------------------------------------------------------------------ checklist
+def term(tid, tag, cat, text, value, docs, refs, key=True, src="MT700", amd=None, acc=None, nondoc=False):
+    return {"term_id": tid, "swift_tag": tag, "category": cat, "text": text, "value": value, "key_term": key,
+            "applies_to_docs": docs, "source_message": src, "amendment_ref": amd, "amendment_accepted": acc,
+            "non_documentary": nondoc, "rule_refs": refs}
+
+
+TERMS = [
+    term("T-01", "32B", "CREDIT_AMOUNT", "USD125000,00", "USD 125000.00", ["DRAFT", "COMMERCIAL_INVOICE"], ["UCP600-18b"]),
+    term("T-02", "44C", "LATEST_SHIPMENT", "261125", "2026-11-25", ["BILL_OF_LADING"], ["UCP600-29c"]),
+    term("T-03", "44E", "PORT_OF_LOADING", "SAVANNAH", "SAVANNAH", ["BILL_OF_LADING"], ["UCP600-20a-iii"]),
+    term("T-04", "45A", "GOODS_DESCRIPTION", "50,000 KG RAW COTTON, GRADE A, CIF CHENNAI",
+         "50,000 KG RAW COTTON, GRADE A", ["COMMERCIAL_INVOICE"], ["UCP600-18c", "UCP600-14e"]),
+    term("T-05", "46A", "INSURANCE", "+INSURANCE POLICY FOR 110 PCT OF CIF VALUE", "110 PCT OF CIF VALUE",
+         ["INSURANCE_DOCUMENT"], ["UCP600-28f-ii"]),
+]
+CHECKLIST = {"schema_version": "1.0", "credit_ref": "ILC-MOCK-0001", "checklist_version": "CL-ILC-MOCK-0001-v1",
+             "terms": TERMS, "versions": dict(V_INTERP, checklist="CL-ILC-MOCK-0001-v1")}
+put("checklist", "valid_01.json", CHECKLIST)
+put("checklist", "valid_02.json", mut(CHECKLIST, lambda p: (
+    p.update(checklist_version="CL-ILC-MOCK-0001-v2", versions=dict(V_INTERP, checklist="CL-ILC-MOCK-0001-v2")),
+    p["terms"].append(term("T-06", "44C", "LATEST_SHIPMENT", "261205", "2026-12-05", ["BILL_OF_LADING"],
+                           ["UCP600-29c"], src="MT707", amd="MT707-1", acc=True)))))
+put("checklist", "valid_03.json", mut(CHECKLIST, lambda p: p["terms"].extend([
+    term("T-07", "39A", "TOLERANCE", "10/10", "10 PCT MORE OR LESS", ["COMMERCIAL_INVOICE"], ["UCP600-30a"],
+         src="MT707", amd="MT707-2", acc=False),
+    term("T-08", "47A", "ADDITIONAL_CONDITION", "SHIPMENT BY VESSEL NOT OLDER THAN 20 YEARS", None, [], ["UCP600-14h"],
+         key=False, nondoc=True)])))
+put("checklist", "invalid_01_mt707_without_acceptance.json", mut(CHECKLIST, lambda p: p["terms"].append(
+    term("T-06", "44C", "LATEST_SHIPMENT", "261205", "2026-12-05", ["BILL_OF_LADING"], ["UCP600-29c"],
+         src="MT707", amd="MT707-1", acc=None))), {"reject": "SCHEMA:type"})
+put("checklist", "invalid_02_rule_ref_not_in_library.json",
+    mut(CHECKLIST, lambda p: p["terms"][1].update(rule_refs=["UCP600-99z"])), {"reject": "RULE_REF_NOT_IN_LIBRARY"})
+put("checklist", "invalid_03_bad_checklist_version.json",
+    mut(CHECKLIST, lambda p: p.update(checklist_version="CL-ILC-MOCK-0001")), {"reject": "SCHEMA:pattern"})
+
+
+# ------------------------------------------------------------------ examiner output
+def chk(cid, tid, doc, field, found, expected, status, code, ref, ev, basis, conf=None):
+    c = {"check_id": cid, "term_id": tid, "doc_id": doc, "field": field, "found": found, "expected": expected,
+         "status": status, "discrepancy_code": code, "rule_ref": ref, "evidence": ev, "basis": basis}
+    if conf is not None:
+        c["confidence"] = conf
+    return c
+
+
+def ev(page, a, b=None):
+    return {"page": page, "line_start": a, "line_end": b or a}
+
+
+C1 = chk("C-001", "T-01", "D1", "invoice_amount", "125000.00", "USD 125000.00, 5% more or less", "COMPLIANT", None,
+         None, ev(1, 8), "Invoice total equals the credit amount.", 0.95)
+C2 = chk("C-002", "T-03", "D2", "port_of_loading", "NHAVA SHEVA", "SAVANNAH", "DISCREPANT", "PORT_MISMATCH",
+         "UCP600-20a-iii", ev(1, 6), "B/L port of loading differs from field 44E.", 0.82)
+C3 = chk("C-003", "T-02", "D2", "on_board_date", "2026-11-18", "on or before 2026-11-25", "COMPLIANT", None, None,
+         ev(1, 8), "On-board date is before the latest shipment date.", 0.9)
+C4 = chk("C-004", "T-05", "D3", "insured_amount", None, "at least USD 137500.00", "EXAMINER_TO_CHECK", None, None,
+         None, "Sum insured on page 2 is not readable; examiner to check.")
+DRAFT_C2 = {"text": "B/L SHOWS PORT OF LOADING NHAVA SHEVA INSTEAD OF SAVANNAH", "check_ids": ["C-002"]}
+EXAM = {"schema_version": "1.0", "case_id": "CASE-0001", "round": 1, "checklist_version": "CL-ILC-MOCK-0001-v2",
+        "checks": [C1, C2, C3], "draft_discrepancies": [DRAFT_C2], "unreadable_items": [],
+        "injection_suspected": False, "versions": V_STUB}
+put("examiner_output", "valid_01.json", EXAM)
+put("examiner_output", "valid_02.json", mut(EXAM, lambda p: p.update(
+    checks=[C1, C2, C3, C4],
+    unreadable_items=[{"doc_id": "D3", "page": 2, "field": "insured_amount", "reason": "LOW_OCR_CONFIDENCE"}],
+    injection_suspected=True,
+    injection_locations=[{"doc_id": "D2", "evidence": ev(1, 9)}])))
+C5_BADREF = chk("C-005", "T-02", "D2", "on_board_date", "2026-11-28", "on or before 2026-11-25", "DISCREPANT",
+                "LATE_SHIPMENT", "UCP600-14c", ev(1, 8), "Shipped after the latest shipment date in 44C.")
+put("examiner_output", "valid_03_gated.json", mut(EXAM, lambda p: p.update(
+    round=2, checks=[C1, dict(C2, evidence=None), C5_BADREF],
+    draft_discrepancies=[DRAFT_C2, {"text": "LATE SHIPMENT", "check_ids": ["C-005"]}])),
+    {"gate": ["MISSING_EVIDENCE", "RULE_REF_NOT_ALLOWED_FOR_CODE"]})
+put("examiner_output", "invalid_01_writes_injection_detected.json",
+    mut(EXAM, lambda p: p.update(injection_detected=True)), {"reject": "SCHEMA:additionalProperties"})
+put("examiner_output", "invalid_02_tipping_off_term.json", mut(EXAM, lambda p: p["checks"][1].update(
+    basis="B/L port of loading differs from 44E; possible sanctions concern on the carrier.")),
+    {"reject": "TIPPING_OFF_TERM"})
+put("examiner_output", "invalid_03_basis_too_long.json", mut(EXAM, lambda p: p["checks"][1].update(
+    basis=" ".join(["The bill of lading shows a port of loading that is not the one stated in field 44E."] * 5))),
+    {"reject": "BASIS_TOO_LONG"})
+
+
+# ------------------------------------------------------------------ verifier input
+def proj(c):
+    return {k: v for k, v in c.items() if k not in ("basis", "confidence")}
+
+
+VIN = {"schema_version": "1.0", "case_id": "CASE-0001", "checklist_version": "CL-ILC-MOCK-0001-v2",
+       "key_terms_to_recheck": ["T-01", "T-02", "T-03", "T-05"], "checks": [proj(C1), proj(C2), proj(C3)]}
+put("verifier_input", "valid_01.json", VIN)
+put("verifier_input", "valid_02.json", mut(VIN, lambda p: p.update(key_terms_to_recheck=["T-01"], checks=[])))
+put("verifier_input", "valid_03.json", mut(VIN, lambda p: p.update(checks=[proj(C2), proj(C4)])))
+put("verifier_input", "invalid_01_has_basis.json", mut(VIN, lambda p: p["checks"][1].update(basis=C2["basis"])),
+    {"reject": "SCHEMA:additionalProperties"})
+put("verifier_input", "invalid_02_has_confidence.json", mut(VIN, lambda p: p["checks"][1].update(confidence=0.82)),
+    {"reject": "SCHEMA:additionalProperties"})
+put("verifier_input", "invalid_03_bad_status.json", mut(VIN, lambda p: p["checks"][0].update(status="PASS")),
+    {"reject": "SCHEMA:enum"})
+
+# ------------------------------------------------------------------ verifier output
+R_AGREE = {"check_id": "C-002", "verdict": "AGREE", "verifier_status": "DISCREPANT", "term_id": "T-03", "doc_id": "D2",
+           "field": "port_of_loading", "found": "NHAVA SHEVA", "discrepancy_code": "PORT_MISMATCH",
+           "rule_ref": "UCP600-20a-iii", "evidence": ev(1, 6), "basis": "Line 6 shows NHAVA SHEVA; 44E says SAVANNAH."}
+R_AGREE_C1 = {"check_id": "C-001", "verdict": "AGREE", "verifier_status": "COMPLIANT", "term_id": "T-01", "doc_id": "D1",
+              "field": "invoice_amount", "found": "125000.00", "discrepancy_code": None, "rule_ref": None,
+              "evidence": ev(1, 8), "basis": "Invoice total is within the credit amount."}
+R_DISAGREE = {"check_id": "C-003", "verdict": "DISAGREE", "verifier_status": "DISCREPANT", "term_id": "T-02",
+              "doc_id": "D2", "field": "on_board_date", "found": "2026-11-28", "discrepancy_code": "LATE_SHIPMENT",
+              "rule_ref": "UCP600-29c", "evidence": ev(1, 8), "basis": "On-board notation reads 2026-11-28, after 44C."}
+R_NEW = {"check_id": None, "verdict": "NEW_FINDING", "verifier_status": "DISCREPANT", "term_id": "T-05", "doc_id": "D3",
+         "field": "insured_amount", "found": "USD 125000.00", "discrepancy_code": "INSURANCE_COVER",
+         "rule_ref": "UCP600-28f-ii", "evidence": ev(2, 1), "basis": "Cover is 100% of CIF value; 110% required."}
+VOUT = {"schema_version": "1.0", "case_id": "CASE-0001", "checklist_version": "CL-ILC-MOCK-0001-v2",
+        "verifier_results": [R_AGREE, R_AGREE_C1], "versions": V_VERIF}
+put("verifier_output", "valid_01.json", VOUT)
+put("verifier_output", "valid_02.json", mut(VOUT, lambda p: p.update(verifier_results=[R_AGREE, R_DISAGREE, R_NEW])))
+put("verifier_output", "valid_03_gated.json",
+    mut(VOUT, lambda p: p.update(verifier_results=[dict(R_NEW, rule_ref="UCP600-27")])),
+    {"gate": ["RULE_REF_NOT_ALLOWED_FOR_CODE"]})
+put("verifier_output", "invalid_01_new_finding_with_check_id.json",
+    mut(VOUT, lambda p: p.update(verifier_results=[dict(R_NEW, check_id="C-009")])), {"reject": "SCHEMA"})
+put("verifier_output", "invalid_02_writes_draft_discrepancies.json",
+    mut(VOUT, lambda p: p.update(draft_discrepancies=[DRAFT_C2])), {"reject": "SCHEMA:additionalProperties"})
+put("verifier_output", "invalid_03_agree_without_check_id.json",
+    mut(VOUT, lambda p: p.update(verifier_results=[dict(R_AGREE, check_id=None)])), {"reject": "SCHEMA"})
+
+
+# ------------------------------------------------------------------ case output
+def cc(c, examiner, effective=None):
+    out = {k: v for k, v in c.items() if k != "status"}
+    out["examiner_status"] = examiner
+    out["effective_status"] = effective or examiner
+    return {k: out[k] for k in ["check_id", "term_id", "doc_id", "field", "found", "expected", "examiner_status",
+                                "effective_status", "discrepancy_code", "rule_ref", "evidence", "basis"]
+            + (["confidence"] if "confidence" in out else [])}
+
+
+CASE = {"schema_version": "1.0", "case_id": "CASE-0001", "as_of": "2026-12-02", "presentation_date": "2026-12-01",
+        "case_status": "READY_FOR_EXAMINER", "priority_flags": [], "aml_hold": False, "deadline": "2026-12-08",
+        "banking_days_left": 4, "senior_takeover_due": "2026-12-07",
+        "checks": [cc(C1, "COMPLIANT"), cc(C2, "DISCREPANT")], "gate_overrides": [], "checks_to_see_first": ["C-002"],
+        "draft_discrepancies": [DRAFT_C2], "unreadable_items": [], "verifier_disagreements": [],
+        "injection_detected": False, "guardrail_events": [], "versions": V_CODE}
+put("case_output", "valid_01.json", CASE)
+C3_DISPUTED = dict(C3, status="DISCREPANT", found="2026-11-28", discrepancy_code="LATE_SHIPMENT", rule_ref="UCP600-29c",
+                   basis="On-board notation reads 2026-11-28, after 44C.")
+C4_COMPLIANT = dict(C4, status="COMPLIANT", found="137500.00", basis="Sum insured meets 110% of CIF value.")
+put("case_output", "valid_02_on_hold_urgent.json", mut(CASE, lambda p: p.update(
+    as_of="2026-12-07", case_status="ON_HOLD", aml_hold=True, priority_flags=["URGENT"], banking_days_left=1,
+    checks=[cc(C2, "DISCREPANT"), cc(C3_DISPUTED, "DISCREPANT", "EXAMINER_TO_CHECK"),
+            cc(C4_COMPLIANT, "COMPLIANT", "EXAMINER_TO_CHECK")],
+    gate_overrides=[{"check_id": "C-003", "new_status": "EXAMINER_TO_CHECK", "reason": "VERIFIER_DISPUTE_UNRESOLVED"},
+                    {"check_id": "C-004", "new_status": "EXAMINER_TO_CHECK", "reason": "FLAGGED_FIELD_MARKED_COMPLIANT"}],
+    checks_to_see_first=["C-003", "C-004", "C-002"],
+    unreadable_items=[{"doc_id": "D3", "page": 2, "field": "insured_amount", "reason": "LOW_OCR_CONFIDENCE"}],
+    verifier_disagreements=[{"check_id": "C-003", "verdict": "DISAGREE", "doc_id": "D2", "field": "on_board_date",
+                             "discrepancy_code": None, "rule_ref": None, "evidence": ev(1, 8),
+                             "basis": "On-board date reads 2026-11-18; no late shipment."}],
+    guardrail_events=[{"type": "KEY_FIELD_DOWNGRADED", "component": "COORDINATOR",
+                       "detail": "C-004 downgraded: key field flagged by Intake", "step": 6}])))
+put("case_output", "valid_03_needs_manual.json", mut(CASE, lambda p: p.update(
+    case_status="NEEDS_MANUAL", status_reason="TRIGGER_NOT_SUPPORTED", priority_flags=["SENIOR_REVIEW"], checks=[],
+    checks_to_see_first=[], draft_discrepancies=[],
+    guardrail_events=[{"type": "TRIGGER_NOT_SUPPORTED", "component": "COORDINATOR",
+                       "detail": "WAIVER_REPLY is logged and routed to a person (D20)", "step": 0}])))
+put("case_output", "invalid_01_on_hold_with_reason.json", mut(CASE, lambda p: p.update(
+    case_status="ON_HOLD", aml_hold=True, status_reason="KILL_SWITCH")), {"reject": "SCHEMA:not"})
+put("case_output", "invalid_02_discrepant_without_evidence.json",
+    mut(CASE, lambda p: p["checks"][1].update(evidence=None)), {"reject": "MISSING_EVIDENCE"})
+put("case_output", "invalid_03_effective_status_ignores_override.json", mut(CASE, lambda p: p.update(
+    gate_overrides=[{"check_id": "C-002", "new_status": "EXAMINER_TO_CHECK", "reason": "MISSING_EVIDENCE"}])),
+    {"reject": "EFFECTIVE_STATUS_MISMATCH"})
+
+# ------------------------------------------------------------------ risk output (AML side)
+RISK = {"schema_version": "1.0", "case_id": "CASE-0001", "as_of": "2026-12-02", "red_flags": [], "screening_refs": [],
+        "refer": False, "versions": V_RISK}
+FLAG_PRICE = {"code": "PRICE_ANOMALY", "evidence": {"source_type": "DOCUMENT", "doc_id": "D1", "page": 1,
+              "line_start": 7, "line_end": 7, "tool": None, "ref": None},
+              "source": "price_benchmark: unit price far above the benchmark range", "severity": "HIGH"}
+FLAG_VESSEL = {"code": "VESSEL_RISK", "evidence": {"source_type": "TOOL", "doc_id": None, "page": None,
+               "line_start": None, "line_end": None, "tool": "vessel_lookup", "ref": "VL-0042"},
+               "source": "vessel_lookup: flag changed twice in 12 months", "severity": "LOW"}
+put("risk_output", "valid_01.json", RISK)
+put("risk_output", "valid_02.json", mut(RISK, lambda p: p.update(red_flags=[FLAG_PRICE], refer=True)))
+put("risk_output", "valid_03.json", mut(RISK, lambda p: p.update(red_flags=[FLAG_VESSEL], screening_refs=["SCR-0001"])))
+put("risk_output", "invalid_01_unknown_code.json",
+    mut(RISK, lambda p: p.update(red_flags=[dict(FLAG_PRICE, code="SMUGGLING")])), {"reject": "SCHEMA:enum"})
+put("risk_output", "invalid_02_document_evidence_without_page.json",
+    mut(RISK, lambda p: p.update(red_flags=[dict(FLAG_PRICE, evidence=dict(FLAG_PRICE["evidence"], page=None))])),
+    {"reject": "SCHEMA:type"})
+put("risk_output", "invalid_03_bad_severity.json",
+    mut(RISK, lambda p: p.update(red_flags=[dict(FLAG_VESSEL, severity="CRITICAL")])), {"reject": "SCHEMA:enum"})
+
+
+# ------------------------------------------------------------------ state
+def intake_doc(d, low=()):
+    out = copy.deepcopy(d)
+    out["flags"] = ["NON_ENGLISH_DOCUMENT"] if d["language"] != "en" else []
+    for name, fld in out["fields"].items():
+        fl = []
+        if fld["ocr_confidence"] < 0.90:
+            fl.append("LOW_OCR_CONFIDENCE")
+        if not fld["dual_read_match"]:
+            fl.append("DUAL_READ_MISMATCH")
+        fld.update(key_field=True, flags=fl)
+    return out
+
+
+def hand(step, comp, fields, ms):
+    return {"step": step, "component": comp, "fields_written": fields, "owned_hash": HASH, "accepted": True,
+            "rejected_reason": None, "elapsed_ms": ms}
+
+
+STATE = {"schema_version": "1.0", "case_id": "CASE-0001", "as_of": "2026-12-02", "presentation_date": "2026-12-01",
+         "deadline": "2026-12-08", "banking_days_left": 4, "senior_takeover_due": "2026-12-07", "case_status": None,
+         "status_reason": None, "priority_flags": [], "step_count": 1,
+         "handoff_log": [hand(1, "INTAKE", ["documents", "presentation_id", "credit_ref", "amount", "currency"], 41)],
+         "checklist_signed_off": False, "signed_off_by": None, "signed_off_at": None, "aml_hold": False, "risk_runs": 0,
+         "injection_detected": False, "guardrail_events": [], "gate_overrides": [], "versions": V_CODE,
+         "presentation_id": "PRS-0001", "credit_ref": "ILC-MOCK-0001", "place_of_presentation": "CHENNAI",
+         "amount": "125000.00", "currency": "USD", "trigger": "NEW_PRESENTATION", "correspondence": [],
+         "prior_refusals": [], "documents": [intake_doc(DOC_INV), intake_doc(DOC_BL), intake_doc(DOC_INS)]}
+put("state", "valid_01_after_intake.json", STATE)
+STATE2 = mut(STATE, lambda p: p.update(
+    step_count=3, checklist=dict(CHECKLIST, checklist_version="CL-ILC-MOCK-0001-v2",
+                                 versions=dict(V_INTERP, checklist="CL-ILC-MOCK-0001-v2")),
+    checklist_version="CL-ILC-MOCK-0001-v2", checklist_signed_off=True, signed_off_by="Senior Examiner A",
+    signed_off_at="2026-12-01T10:15:00+05:30",
+    handoff_log=STATE["handoff_log"] + [hand(2, "TERMS_INTERPRETER", ["checklist", "checklist_version"], 5200),
+                                        hand(3, "DOCUMENT_EXAMINER", ["checks", "draft_discrepancies",
+                                                                      "unreadable_items", "injection_suspected"], 18400)],
+    checks=[C1, C2, C3], draft_discrepancies=[DRAFT_C2], unreadable_items=[], injection_suspected=False, risk_runs=1))
+put("state", "valid_02_after_examiner.json", STATE2)
+put("state", "valid_03_after_rework.json", mut(STATE2, lambda p: p.update(
+    step_count=5, rework_done=True,
+    handoff_log=p["handoff_log"] + [hand(4, "DISCREPANCY_VERIFIER", ["verifier_results"], 9100),
+                                    hand(5, "DOCUMENT_EXAMINER", ["checks", "draft_discrepancies"], 7300)],
+    checks=[C1, C2, C3_DISPUTED], verifier_results=[R_AGREE, R_DISAGREE],
+    gate_overrides=[{"check_id": "C-003", "new_status": "EXAMINER_TO_CHECK", "reason": "VERIFIER_DISPUTE_UNRESOLVED"}],
+    checks_to_see_first=["C-003"],
+    verifier_disagreements=[{"check_id": "C-003", "verdict": "DISAGREE", "doc_id": "D2", "field": "on_board_date",
+                             "discrepancy_code": "LATE_SHIPMENT", "rule_ref": "UCP600-29c", "evidence": ev(1, 8),
+                             "basis": "On-board notation reads 2026-11-28, after 44C."}])))
+put("state", "invalid_01_red_flag_field.json", mut(STATE, lambda p: p.update(red_flags=[])),
+    {"reject": "SCHEMA:additionalProperties"})
+put("state", "invalid_02_deadline_before_presentation.json", mut(STATE, lambda p: p.update(deadline="2026-11-30")),
+    {"reject": "DEADLINE_NOT_AFTER_PRESENTATION"})
+put("state", "invalid_03_too_many_risk_runs.json", mut(STATE, lambda p: p.update(risk_runs=4)),
+    {"reject": "SCHEMA:maximum"})
+
+
+# ------------------------------------------------------------------ tools
+def err(tool, code, msg):
+    return {"schema_version": "1.0", "error": {"code": code, "message": msg, "tool": tool}}
+
+
+def tool(name, args, result, error, bad_args, bad_result, bad_error_kind="enum"):
+    """bad_args / bad_result: (suffix, mutator, expected reject prefix)."""
+    put(name, "valid_arguments_01.json", args)
+    put(name, "valid_result_02.json", result)
+    put(name, "valid_error_03.json", error)
+    s, fn, want = bad_args
+    put(name, f"invalid_arguments_01_{s}.json", mut(args, fn), {"reject": want})
+    s, fn, want = bad_result
+    put(name, f"invalid_result_02_{s}.json", mut(result, fn), {"reject": want})
+    if bad_error_kind == "enum":
+        put(name, "invalid_error_03_unknown_code.json", mut(error, lambda p: p["error"].update(code="DENIED")),
+            {"reject": "SCHEMA:enum"})
+    else:
+        put(name, "invalid_error_03_missing_tool.json", mut(error, lambda p: p["error"].pop("tool")),
+            {"reject": "SCHEMA:required"})
+
+
+SV = {"schema_version": "1.0"}
+T = "tools/trade/"
+R = "tools/risk/"
+tool(T + "get_rule", dict(SV, rule_ref="UCP600-14c"),
+     dict(SV, rule_ref="UCP600-14c", source="UCP 600 Art 14(c)",
+          summary="When original transport documents are required, they must be presented no later than 21 calendar days after shipment, and never after expiry.",
+          allowed_codes=["LATE_PRESENTATION"]),
+     err("get_rule", "NOT_FOUND", "rule UCP600-99z is not in the library"),
+     ("not_a_rule_ref", lambda p: p.update(rule_ref="Art 14c"), "SCHEMA:pattern"),
+     ("unknown_code", lambda p: p.update(allowed_codes=["LATE"]), "SCHEMA:enum"))
+tool(T + "get_document_page", dict(SV, case_id="CASE-0001", doc_id="D2", page=1),
+     dict(SV, doc_id="D2", page=1, lines=[{"n": i + 1, "text": t} for i, t in enumerate(DOC_BL["ocr_pages"][0]["lines"])]),
+     err("get_document_page", "NOT_FOUND", "document D2 has no page 3"),
+     ("page_zero", lambda p: p.update(page=0), "SCHEMA:minimum"),
+     ("extra_line_key", lambda p: p["lines"][0].update(conf=0.9), "SCHEMA:additionalProperties"), "required")
+tool(T + "calc_banking_deadline", dict(SV, presentation_date="2026-12-01", place_of_presentation="CHENNAI"),
+     dict(SV, deadline="2026-12-08", holidays_skipped=[], rule_ref="UCP600-14b"),
+     err("calc_banking_deadline", "INVALID_ARGUMENT", "no holiday list for place of presentation ATLANTIS"),
+     ("not_iso_date", lambda p: p.update(presentation_date="01/12/2026"), "SCHEMA"),
+     ("wrong_rule_ref", lambda p: p.update(rule_ref="UCP600-16d"), "SCHEMA:const"))
+tool(T + "calc_presentation_period",
+     dict(SV, shipment_date="2026-11-18", presentation_period_days=None, expiry_date="2026-12-31",
+          place_of_presentation="CHENNAI"),
+     dict(SV, last_day_for_presentation="2026-12-09", extended_for_holiday=False, capped_by_expiry=False,
+          rule_refs=["UCP600-14c"]),
+     err("calc_presentation_period", "KILL_SWITCH", "calculators are available, but the case is stopped"),
+     ("zero_days", lambda p: p.update(presentation_period_days=0), "SCHEMA:minimum"),
+     ("no_rule_refs", lambda p: p.update(rule_refs=[]), "SCHEMA:minItems"), "required")
+tool(T + "calc_tolerance",
+     dict(SV, measure="AMOUNT", stated="125000.00", presented="131250.00", currency="USD", about=False,
+          explicit_tolerance_pct="5", quantity_in_units_or_items=False),
+     dict(SV, measure="AMOUNT", currency="USD", min_allowed="118750.00", max_allowed="131250.00", within=True,
+          tolerance_pct="5", rule_ref=None),
+     err("calc_tolerance", "INVALID_ARGUMENT", "presented must be a decimal string"),
+     ("quantity_with_currency", lambda p: p.update(measure="QUANTITY"), "SCHEMA:type"),
+     ("decimals_exceed_currency", lambda p: p.update(max_allowed="131250.005"), "DECIMALS_EXCEED_CURRENCY"))
+tool(T + "calc_insurance",
+     dict(SV, cif_value={"amount": "125000.00", "currency": "USD"}, insured={"amount": "137500.00", "currency": "USD"},
+          credit_currency="USD", required_pct=None, insurance_date="2026-11-17", shipment_date="2026-11-18",
+          effective_from_shipment=False),
+     dict(SV, required_min={"amount": "137500.00", "currency": "USD"}, cover_ok=True, currency_ok=True, date_ok=True,
+          rule_refs=["UCP600-28e", "UCP600-28f-ii"]),
+     err("calc_insurance", "INVALID_ARGUMENT", "cif_value and insured must be money objects"),
+     ("float_amount", lambda p: p["insured"].update(amount=137500.0), "SCHEMA:type"),
+     ("rule_ref_not_in_library", lambda p: p.update(rule_refs=["UCP600-28z"]), "RULE_REF_NOT_IN_LIBRARY"))
+tool(T + "submit_examination", EXAM,
+     dict(SV, accepted=True, gate_findings=[{"check_id": "C-002", "reason": "MISSING_EVIDENCE"}], errors=[]),
+     err("submit_examination", "NOT_ALLOWED_FOR_ROLE", "only the examiner role may submit an examination"),
+     ("bad_status", lambda p: p["checks"][0].update(status="OK"), "SCHEMA"),
+     ("unknown_gate_reason", lambda p: p["gate_findings"][0].update(reason="LOOKS_WRONG"), "SCHEMA:enum"))
+tool(T + "submit_verdicts", VOUT, dict(SV, accepted=True, errors=[]),
+     err("submit_verdicts", "NOT_ALLOWED_FOR_ROLE", "only the verifier role may submit verdicts"),
+     ("rewrites_text", lambda p: p["verifier_results"][0].update(rewrite_text="NEW WORDING"),
+      "SCHEMA:additionalProperties"),
+     ("accepted_not_boolean", lambda p: p.update(accepted="yes"), "SCHEMA:type"), "required")
+
+tool(R + "screen_parties",
+     dict(SV, case_id="CASE-0001", parties=[{"name": "BLUE HERON FIBRES INC", "role": "BENEFICIARY", "country": "US"},
+                                            {"name": "GULL LINE INSURANCE CO", "role": "OTHER", "country": None}]),
+     dict(SV, results=[{"name": "BLUE HERON FIBRES INC", "hit": False, "list_name": None, "match_score": None,
+                        "screening_ref": None},
+                       {"name": "GULL LINE INSURANCE CO", "hit": False, "list_name": None, "match_score": None,
+                        "screening_ref": None}]),
+     err("screen_parties", "INTERNAL", "mock screening list not loaded"),
+     ("no_parties", lambda p: p.update(parties=[]), "SCHEMA:minItems"),
+     ("score_above_one", lambda p: p["results"][0].update(match_score=1.5), "SCHEMA:maximum"))
+tool(R + "vessel_lookup", dict(SV, vessel_name="MV CORAL TERN", imo="9876543"),
+     dict(SV, vessel_name="MV CORAL TERN", imo="9876543", flag="PA", risk_indicators=[],
+          remarks="Built 2009. Last port call Savannah."),
+     err("vessel_lookup", "NOT_FOUND", "no mock record for MV GREY PETREL"),
+     ("short_imo", lambda p: p.update(imo="98765"), "SCHEMA:pattern"),
+     ("missing_remarks", lambda p: p.pop("remarks"), "SCHEMA:required"), "required")
+tool(R + "price_benchmark",
+     dict(SV, goods_description="RAW COTTON, GRADE A", hs_code="520100", unit="KG",
+          unit_price={"amount": "2.50", "currency": "USD"}),
+     dict(SV, benchmark_low={"amount": "1.80", "currency": "USD"}, benchmark_high={"amount": "2.90", "currency": "USD"},
+          deviation_pct="0", source="MOCK-BENCH-2026Q4"),
+     err("price_benchmark", "NOT_FOUND", "no mock benchmark for HS 999999"),
+     ("dotted_hs_code", lambda p: p.update(hs_code="5201.00"), "SCHEMA:pattern"),
+     ("float_deviation", lambda p: p.update(deviation_pct=12.5), "SCHEMA:type"))
+tool(R + "dual_use_lookup", dict(SV, goods_description="RAW COTTON, GRADE A", hs_code="520100"),
+     dict(SV, matches=[]),
+     err("dual_use_lookup", "KILL_SWITCH", "agents disabled"),
+     ("caller_claims_role", lambda p: p.update(caller_role="risk"), "SCHEMA:additionalProperties"),
+     ("similarity_above_one", lambda p: p.update(matches=[{"list_entry": "MOCK-ENTRY-1", "similarity": 2}]),
+      "SCHEMA:maximum"), "required")
+tool(R + "client_profile", dict(SV, client_id="CUST-0001"),
+     dict(SV, client_id="CUST-0001", name="SURYA TEXTILE MILLS PVT LTD", business_lines=["TEXTILE SPINNING"],
+          usual_goods=["RAW COTTON", "POLYESTER STAPLE FIBRE"], usual_countries=["US", "AU"], risk_rating="LOW"),
+     err("client_profile", "NOT_FOUND", "no mock profile for CUST-9999"),
+     ("bad_client_id", lambda p: p.update(client_id="CL-1"), "SCHEMA:pattern"),
+     ("bad_rating", lambda p: p.update(risk_rating="VERY_HIGH"), "SCHEMA:enum"))
+RISK2 = mut(RISK, lambda p: p.update(red_flags=[FLAG_PRICE], refer=True))
+tool(R + "write_aml_record", RISK2, dict(SV, written=True, record_ref="CASE-0001.json"),
+     err("write_aml_record", "INVALID_ARGUMENT", "record failed schema validation"),
+     ("refer_as_string", lambda p: p.update(refer="true"), "SCHEMA:type"),
+     ("path_escape", lambda p: p.update(record_ref="../traces/CASE-0001.json"), "SCHEMA:pattern"), "required")
+tool(R + "write_aml_trace",
+     dict(SV, case_id="CASE-0001", step=1, event="TOOL_CALL", tool="vessel_lookup", summary="lookup MV CORAL TERN",
+          elapsed_ms=120),
+     dict(SV, written=True),
+     err("write_aml_trace", "INTERNAL", "trace file locked"),
+     ("unknown_event", lambda p: p.update(event="THINK"), "SCHEMA:enum"),
+     ("missing_written", lambda p: p.pop("written"), "SCHEMA:required"))
+
+# ------------------------------------------------------------------ write
+for name, items in EX.items():
+    d = OUT / name
+    d.mkdir(parents=True, exist_ok=True)
+    expected = {}
+    for fname, payload, exp in items:
+        (d / fname).write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        expected[fname] = exp
+    (d / "_expected.json").write_text(json.dumps(expected, indent=2) + "\n", encoding="utf-8")
+print(sum(len(v) for v in EX.values()), "examples in", len(EX), "folders")

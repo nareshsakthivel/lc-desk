@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "parties": [
+    {
+      "name": "BLUE HERON FIBRES INC",
+      "role": "BENEFICIARY",
+      "country": "US"
+    },
+    {
+      "name": "GULL LINE INSURANCE CO",
+      "role": "OTHER",
+      "country": null
+    }
+  ]
+}

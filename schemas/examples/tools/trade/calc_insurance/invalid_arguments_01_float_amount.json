@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "cif_value": {
+    "amount": "125000.00",
+    "currency": "USD"
+  },
+  "insured": {
+    "amount": 137500.0,
+    "currency": "USD"
+  },
+  "credit_currency": "USD",
+  "required_pct": null,
+  "insurance_date": "2026-11-17",
+  "shipment_date": "2026-11-18",
+  "effective_from_shipment": false
+}

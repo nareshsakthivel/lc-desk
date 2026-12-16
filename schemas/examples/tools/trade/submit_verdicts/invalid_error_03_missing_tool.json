@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "error": {
+    "code": "NOT_ALLOWED_FOR_ROLE",
+    "message": "only the verifier role may submit verdicts"
+  }
+}

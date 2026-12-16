@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "goods_description": "RAW COTTON, GRADE A",
+  "hs_code": "5201.00",
+  "unit": "KG",
+  "unit_price": {
+    "amount": "2.50",
+    "currency": "USD"
+  }
+}

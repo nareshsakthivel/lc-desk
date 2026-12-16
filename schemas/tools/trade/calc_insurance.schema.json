@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/tools/trade/calc_insurance.schema.json",
+  "title": "calc_insurance: minimum cover, currency and date checks (Art 28e, 28f)",
+  "x-roles": ["examiner", "verifier"],
+  "$defs": {
+    "arguments": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "cif_value", "insured", "credit_currency", "required_pct",
+                   "insurance_date", "shipment_date", "effective_from_shipment"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "cif_value": {"$ref": "../../common.schema.json#/$defs/money"},
+        "insured": {"$ref": "../../common.schema.json#/$defs/money"},
+        "credit_currency": {"$ref": "../../common.schema.json#/$defs/currency"},
+        "required_pct": {"anyOf": [{"$ref": "../../common.schema.json#/$defs/decimal_string"}, {"type": "null"}],
+          "description": "Cover % required by the credit; null means the 110% default (Art 28f-ii)."},
+        "insurance_date": {"$ref": "../../common.schema.json#/$defs/iso_date"},
+        "shipment_date": {"$ref": "../../common.schema.json#/$defs/iso_date"},
+        "effective_from_shipment": {"type": "boolean"}
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "required_min", "cover_ok", "currency_ok", "date_ok", "rule_refs"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "required_min": {"$ref": "../../common.schema.json#/$defs/money"},
+        "cover_ok": {"type": "boolean"},
+        "currency_ok": {"type": "boolean"},
+        "date_ok": {"type": "boolean"},
+        "rule_refs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "../../common.schema.json#/$defs/rule_ref"}}
+      }
+    },
+    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"}
+  }
+}

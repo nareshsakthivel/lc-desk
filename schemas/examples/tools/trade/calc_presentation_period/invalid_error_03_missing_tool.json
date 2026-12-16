@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "error": {
+    "code": "KILL_SWITCH",
+    "message": "calculators are available, but the case is stopped"
+  }
+}

@@ -1,6 +1,6 @@
 # CLAUDE.md: LC Examination Desk (capstone build)
 
-Sources: `canvas.md` (spec) and `docs/decisions.md` (D1-D35, why). If they differ from this file, flag it.
+Sources: `canvas.md` (spec) and `docs/decisions.md` (D1-D36, why). If they differ from this file, flag it.
 
 ## Goal (canvas §4)
 Given a presentation and its LC, list all discrepancies and red flags with the document, field,
@@ -26,9 +26,10 @@ send SWIFT (MT734, MT750, ...), contact anyone, clear screening hits, file STR, 
 Input (canvas A1):
 ```json
 {"schema_version": "1.0", "presentation_id": "PRS-0001", "credit_ref": "ILC-MOCK-0001",
- "checklist_version": "CL-ILC-MOCK-0001-v2", "presentation_date": "2026-12-01", "place_of_presentation": "CHENNAI",
+ "checklist_version": "CL-ILC-MOCK-0001-v2", "as_of": "2026-12-02", "presentation_date": "2026-12-01", "place_of_presentation": "CHENNAI",
  "amount": "125000.00", "currency": "USD", "trigger": "NEW_PRESENTATION|REPRESENTATION|AMENDMENT|WAIVER_REPLY",
- "documents": [{"doc_id": "D1", "type": "COMMERCIAL_INVOICE", "pages": [1, 2], "ocr_text": "...",
+ "documents": [{"doc_id": "D1", "type": "COMMERCIAL_INVOICE", "pages": [1], "language": "en",
+   "ocr_pages": [{"page": 1, "lines": ["COMMERCIAL INVOICE ...", "TOTAL: USD 125,000.00"]}],
    "fields": {"invoice_amount": {"value": "125000.00", "ocr_confidence": 0.97, "dual_read_match": true}}}],
  "correspondence": [], "prior_refusals": []}
 ```

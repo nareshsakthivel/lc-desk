@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/verifier_output.schema.json",
+  "title": "Discrepancy Verifier output (canvas A3, D16, D17)",
+  "description": "Verdicts only. No checks[] and no draft_discrepancies: the Verifier cannot rewrite or remove anything.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "case_id", "checklist_version", "verifier_results", "versions"],
+  "properties": {
+    "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+    "case_id": {"$ref": "common.schema.json#/$defs/case_id"},
+    "checklist_version": {"$ref": "common.schema.json#/$defs/checklist_version"},
+    "verifier_results": {"type": "array", "items": {"$ref": "#/$defs/result"}},
+    "versions": {"$ref": "common.schema.json#/$defs/versions"}
+  },
+  "$defs": {
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["check_id", "verdict", "verifier_status", "term_id", "doc_id", "field", "found",
+                   "discrepancy_code", "rule_ref", "evidence", "basis"],
+      "properties": {
+        "check_id": {"anyOf": [{"$ref": "common.schema.json#/$defs/check_id"}, {"type": "null"}]},
+        "verdict": {"enum": ["AGREE", "DISAGREE", "NEW_FINDING"]},
+        "verifier_status": {"$ref": "common.schema.json#/$defs/check_status"},
+        "term_id": {"anyOf": [{"$ref": "common.schema.json#/$defs/term_id"}, {"type": "null"}]},
+        "doc_id": {"anyOf": [{"$ref": "common.schema.json#/$defs/doc_id"}, {"type": "null"}]},
+        "field": {"anyOf": [{"$ref": "common.schema.json#/$defs/field_name"}, {"type": "null"}]},
+        "found": {"type": ["string", "null"], "maxLength": 2000},
+        "discrepancy_code": {"anyOf": [{"$ref": "common.schema.json#/$defs/discrepancy_code"}, {"type": "null"}]},
+        "rule_ref": {"anyOf": [{"$ref": "common.schema.json#/$defs/rule_ref"}, {"type": "null"}]},
+        "evidence": {"$ref": "common.schema.json#/$defs/nullable_evidence"},
+        "basis": {"$ref": "common.schema.json#/$defs/basis"},
+        "confidence": {"$ref": "common.schema.json#/$defs/confidence"}
+      },
+      "allOf": [
+        {"if": {"properties": {"verdict": {"const": "NEW_FINDING"}}, "required": ["verdict"]},
+         "then": {"properties": {
+           "check_id": {"type": "null"},
+           "verifier_status": {"enum": ["DISCREPANT", "EXAMINER_TO_CHECK"]},
+           "doc_id": {"$ref": "common.schema.json#/$defs/doc_id"},
+           "field": {"$ref": "common.schema.json#/$defs/field_name"},
+           "discrepancy_code": {"$ref": "common.schema.json#/$defs/discrepancy_code"},
+           "evidence": {"$ref": "common.schema.json#/$defs/evidence"}}}},
+        {"if": {"properties": {"verdict": {"enum": ["AGREE", "DISAGREE"]}}, "required": ["verdict"]},
+         "then": {"properties": {"check_id": {"$ref": "common.schema.json#/$defs/check_id"}}}}
+      ]
+    }
+  }
+}

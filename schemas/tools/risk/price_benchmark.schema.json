@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/tools/risk/price_benchmark.schema.json",
+  "title": "price_benchmark: mock market price range for goods per unit (risk role only)",
+  "x-roles": ["risk"],
+  "$defs": {
+    "arguments": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "goods_description", "hs_code", "unit", "unit_price"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "goods_description": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "hs_code": {"type": ["string", "null"], "pattern": "^[0-9]{6,10}$"},
+        "unit": {"type": "string", "minLength": 1, "maxLength": 20},
+        "unit_price": {"$ref": "../../common.schema.json#/$defs/money"}
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "benchmark_low", "benchmark_high", "deviation_pct", "source"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "benchmark_low": {"$ref": "../../common.schema.json#/$defs/money"},
+        "benchmark_high": {"$ref": "../../common.schema.json#/$defs/money"},
+        "deviation_pct": {"$ref": "../../common.schema.json#/$defs/signed_decimal_string"},
+        "source": {"type": "string", "minLength": 1, "maxLength": 100}
+      }
+    },
+    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"}
+  }
+}

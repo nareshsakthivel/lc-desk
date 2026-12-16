@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "as_of": "2026-12-02",
+  "red_flags": [
+    {
+      "code": "PRICE_ANOMALY",
+      "evidence": {
+        "source_type": "DOCUMENT",
+        "doc_id": "D1",
+        "page": 1,
+        "line_start": 7,
+        "line_end": 7,
+        "tool": null,
+        "ref": null
+      },
+      "source": "price_benchmark: unit price far above the benchmark range",
+      "severity": "HIGH"
+    }
+  ],
+  "screening_refs": [],
+  "refer": "true",
+  "versions": {
+    "model": "stub",
+    "prompt": "risk-v1",
+    "checklist": "",
+    "rules": "R-0.1",
+    "schema": "1.0"
+  }
+}

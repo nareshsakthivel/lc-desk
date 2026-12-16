@@ -129,7 +129,7 @@ Rules for all schemas:
 - confidence is optional and only for sorting
 Write 3 valid and 3 invalid payloads per schema, and validate.py using jsonschema with FormatChecker
 turned on (so a bad date fails). Put what JSON Schema can't express into code checks in validate.py:
-deadline after presentation_date; every DISCREPANT has evidence.page and evidence.region;
+deadline after presentation_date; every DISCREPANT has evidence {page, line_start, line_end} (D22);
 every rule_ref exists in rules/; decimals match the currency; basis <= 60 words.
 Show me what it rejects.
 ```
@@ -222,7 +222,7 @@ Add guardrails in code, not only in prompts:
 - loops: max 7 handoffs; same agent twice in a row with no state change -> stop, NEEDS_MANUAL
 - verifier independence: the Verifier gets checks (field, found, expected, status, rule_ref, evidence)
   and rules/, never the Examiner's basis text
-- evidence: any DISCREPANT without page and region -> downgraded to EXAMINER_TO_CHECK
+- evidence: any DISCREPANT without page and line range -> downgraded to EXAMINER_TO_CHECK
 - citations: any rule_ref not in rules/ -> blocked, check becomes EXAMINER_TO_CHECK
 - unreadable: key-field OCR confidence < 0.90 or dual-read mismatch -> EXAMINER_TO_CHECK, never COMPLIANT
 - tipping off (output guardrail): scan draft_discrepancies, case output and traces for red-flag codes,

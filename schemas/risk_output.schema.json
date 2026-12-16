@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/risk_output.schema.json",
+  "title": "Trade Risk Reviewer output: AML side only (canvas A5, D24, D33)",
+  "description": "Written only under the AML boundary. Never read by trade code; the Coordinator sees only get_hold(case_id) -> bool (D34).",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "case_id", "as_of", "red_flags", "screening_refs", "refer", "versions"],
+  "properties": {
+    "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+    "case_id": {"$ref": "common.schema.json#/$defs/case_id"},
+    "as_of": {"$ref": "common.schema.json#/$defs/iso_date"},
+    "red_flags": {"type": "array", "items": {"$ref": "#/$defs/red_flag"}},
+    "screening_refs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 64}},
+    "refer": {"type": "boolean", "description": "true sets aml_hold automatically in the build (D15)."},
+    "versions": {"$ref": "common.schema.json#/$defs/versions"}
+  },
+  "$defs": {
+    "red_flag": {
+      "type": "object", "additionalProperties": false,
+      "required": ["code", "evidence", "source", "severity"],
+      "properties": {
+        "code": {"enum": [
+          "PRICE_ANOMALY", "QUANTITY_ANOMALY", "GOODS_INCONSISTENT_WITH_CLIENT_PROFILE", "DUAL_USE_GOODS",
+          "SANCTIONS_SCREENING_HIT", "VESSEL_RISK", "ROUTING_ANOMALY", "PARTY_RISK",
+          "DOCUMENT_ALTERATION_SIGNS", "OTHER"]},
+        "evidence": {"$ref": "#/$defs/risk_evidence"},
+        "source": {"type": "string", "minLength": 1, "maxLength": 300},
+        "severity": {"enum": ["LOW", "MEDIUM", "HIGH"]}
+      }
+    },
+    "risk_evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_type", "doc_id", "page", "line_start", "line_end", "tool", "ref"],
+      "properties": {
+        "source_type": {"enum": ["DOCUMENT", "TOOL"]},
+        "doc_id": {"anyOf": [{"$ref": "common.schema.json#/$defs/doc_id"}, {"type": "null"}]},
+        "page": {"type": ["integer", "null"], "minimum": 1},
+        "line_start": {"type": ["integer", "null"], "minimum": 1},
+        "line_end": {"type": ["integer", "null"], "minimum": 1},
+        "tool": {"type": ["string", "null"], "pattern": "^[a-z][a-z0-9_]{1,63}$"},
+        "ref": {"type": ["string", "null"], "maxLength": 64}
+      },
+      "allOf": [
+        {"if": {"properties": {"source_type": {"const": "DOCUMENT"}}, "required": ["source_type"]},
+         "then": {"properties": {"doc_id": {"type": "string"}, "page": {"type": "integer"},
+                                 "line_start": {"type": "integer"}, "line_end": {"type": "integer"}}}},
+        {"if": {"properties": {"source_type": {"const": "TOOL"}}, "required": ["source_type"]},
+         "then": {"properties": {"tool": {"type": "string"}}}}
+      ]
+    },
+    "alert": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "case_id", "as_of", "alert_type", "attempts"],
+      "properties": {
+        "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+        "case_id": {"$ref": "common.schema.json#/$defs/case_id"},
+        "as_of": {"$ref": "common.schema.json#/$defs/iso_date"},
+        "alert_type": {"const": "RISK_REVIEW_FAILED"},
+        "attempts": {"const": 3}
+      },
+      "description": "D33: written after 3 failed runs; get_hold then returns true."
+    },
+    "trace_entry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "case_id", "step", "event", "tool", "summary", "elapsed_ms"],
+      "properties": {
+        "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+        "case_id": {"$ref": "common.schema.json#/$defs/case_id"},
+        "step": {"type": "integer", "minimum": 0},
+        "event": {"enum": ["RUN_START", "TOOL_CALL", "TOOL_RESULT", "RUN_END", "RUN_FAILED"]},
+        "tool": {"type": ["string", "null"], "pattern": "^[a-z][a-z0-9_]{1,63}$"},
+        "summary": {"type": "string", "maxLength": 2000},
+        "elapsed_ms": {"type": "integer", "minimum": 0}
+      },
+      "description": "One line of the AML-side risk trace (D24)."
+    }
+  }
+}

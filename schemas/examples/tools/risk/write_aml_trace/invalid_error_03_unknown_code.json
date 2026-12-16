@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "error": {
+    "code": "DENIED",
+    "message": "trace file locked",
+    "tool": "write_aml_trace"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/tools/trade/get_rule.schema.json",
+  "title": "get_rule: read one own-words rule summary from rules/",
+  "x-roles": ["interpreter", "examiner", "verifier"],
+  "$defs": {
+    "arguments": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "rule_ref"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "rule_ref": {"$ref": "../../common.schema.json#/$defs/rule_ref"}
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "rule_ref", "source", "summary", "allowed_codes"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "rule_ref": {"$ref": "../../common.schema.json#/$defs/rule_ref"},
+        "source": {"type": "string", "minLength": 1, "maxLength": 100},
+        "summary": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "allowed_codes": {"type": "array", "uniqueItems": true, "items": {"$ref": "../../common.schema.json#/$defs/discrepancy_code"}}
+      }
+    },
+    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"}
+  }
+}

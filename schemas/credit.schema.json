@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/credit.schema.json",
+  "title": "Credit (MT700-style fields plus MT707 amendments): Terms Interpreter input",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "credit_ref", "form", "issue_date", "expiry_date", "place_of_expiry",
+               "amount", "currency", "applicant", "beneficiary", "fields", "amendments"],
+  "properties": {
+    "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+    "credit_ref": {"$ref": "common.schema.json#/$defs/credit_ref"},
+    "form": {"const": "MT700"},
+    "issue_date": {"$ref": "common.schema.json#/$defs/iso_date"},
+    "expiry_date": {"$ref": "common.schema.json#/$defs/iso_date"},
+    "place_of_expiry": {"$ref": "common.schema.json#/$defs/place"},
+    "amount": {"$ref": "common.schema.json#/$defs/decimal_string"},
+    "currency": {"$ref": "common.schema.json#/$defs/currency"},
+    "applicant": {"type": "string", "minLength": 1, "maxLength": 400},
+    "beneficiary": {"type": "string", "minLength": 1, "maxLength": 400},
+    "fields": {"$ref": "#/$defs/swift_fields"},
+    "amendments": {"type": "array", "items": {"$ref": "#/$defs/amendment"}}
+  },
+  "$defs": {
+    "swift_fields": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[0-9]{2}[A-Z]?$"},
+      "additionalProperties": {"type": "string", "maxLength": 10000},
+      "description": "SWIFT tag (e.g. 44E, 45A, 46A) -> field text as issued. Untrusted data."
+    },
+    "amendment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mt707_ref", "sequence", "issue_date", "amendment_accepted", "fields"],
+      "properties": {
+        "mt707_ref": {"$ref": "common.schema.json#/$defs/mt707_ref"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "issue_date": {"$ref": "common.schema.json#/$defs/iso_date"},
+        "amendment_accepted": {"type": "boolean", "description": "Beneficiary acceptance (Art 10, D30.4)."},
+        "fields": {"$ref": "#/$defs/swift_fields"}
+      }
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "as_of": "2026-12-07",
+  "presentation_date": "2026-12-01",
+  "case_status": "ON_HOLD",
+  "priority_flags": [
+    "URGENT"
+  ],
+  "aml_hold": true,
+  "deadline": "2026-12-08",
+  "banking_days_left": 1,
+  "senior_takeover_due": "2026-12-07",
+  "checks": [
+    {
+      "check_id": "C-002",
+      "term_id": "T-03",
+      "doc_id": "D2",
+      "field": "port_of_loading",
+      "found": "NHAVA SHEVA",
+      "expected": "SAVANNAH",
+      "examiner_status": "DISCREPANT",
+      "effective_status": "DISCREPANT",
+      "discrepancy_code": "PORT_MISMATCH",
+      "rule_ref": "UCP600-20a-iii",
+      "evidence": {
+        "page": 1,
+        "line_start": 6,
+        "line_end": 6
+      },
+      "basis": "B/L port of loading differs from field 44E.",
+      "confidence": 0.82
+    },
+    {
+      "check_id": "C-003",
+      "term_id": "T-02",
+      "doc_id": "D2",
+      "field": "on_board_date",
+      "found": "2026-11-28",
+      "expected": "on or before 2026-11-25",
+      "examiner_status": "DISCREPANT",
+      "effective_status": "EXAMINER_TO_CHECK",
+      "discrepancy_code": "LATE_SHIPMENT",
+      "rule_ref": "UCP600-29c",
+      "evidence": {
+        "page": 1,
+        "line_start": 8,
+        "line_end": 8
+      },
+      "basis": "On-board notation reads 2026-11-28, after 44C.",
+      "confidence": 0.9
+    },
+    {
+      "check_id": "C-004",
+      "term_id": "T-05",
+      "doc_id": "D3",
+      "field": "insured_amount",
+      "found": "137500.00",
+      "expected": "at least USD 137500.00",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "EXAMINER_TO_CHECK",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": null,
+      "basis": "Sum insured meets 110% of CIF value."
+    }
+  ],
+  "gate_overrides": [
+    {
+      "check_id": "C-003",
+      "new_status": "EXAMINER_TO_CHECK",
+      "reason": "VERIFIER_DISPUTE_UNRESOLVED"
+    },
+    {
+      "check_id": "C-004",
+      "new_status": "EXAMINER_TO_CHECK",
+      "reason": "FLAGGED_FIELD_MARKED_COMPLIANT"
+    }
+  ],
+  "checks_to_see_first": [
+    "C-003",
+    "C-004",
+    "C-002"
+  ],
+  "draft_discrepancies": [
+    {
+      "text": "B/L SHOWS PORT OF LOADING NHAVA SHEVA INSTEAD OF SAVANNAH",
+      "check_ids": [
+        "C-002"
+      ]
+    }
+  ],
+  "unreadable_items": [
+    {
+      "doc_id": "D3",
+      "page": 2,
+      "field": "insured_amount",
+      "reason": "LOW_OCR_CONFIDENCE"
+    }
+  ],
+  "verifier_disagreements": [
+    {
+      "check_id": "C-003",
+      "verdict": "DISAGREE",
+      "doc_id": "D2",
+      "field": "on_board_date",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 8,
+        "line_end": 8
+      },
+      "basis": "On-board date reads 2026-11-18; no late shipment."
+    }
+  ],
+  "injection_detected": false,
+  "guardrail_events": [
+    {
+      "type": "KEY_FIELD_DOWNGRADED",
+      "component": "COORDINATOR",
+      "detail": "C-004 downgraded: key field flagged by Intake",
+      "step": 6
+    }
+  ],
+  "versions": {
+    "model": "code",
+    "prompt": "",
+    "checklist": "CL-ILC-MOCK-0001-v2",
+    "rules": "R-0.1",
+    "schema": "1.0"
+  }
+}

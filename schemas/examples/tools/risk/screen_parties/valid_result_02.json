@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "results": [
+    {
+      "name": "BLUE HERON FIBRES INC",
+      "hit": false,
+      "list_name": null,
+      "match_score": null,
+      "screening_ref": null
+    },
+    {
+      "name": "GULL LINE INSURANCE CO",
+      "hit": false,
+      "list_name": null,
+      "match_score": null,
+      "screening_ref": null
+    }
+  ]
+}

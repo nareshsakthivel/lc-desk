@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "rules_version": "R-0.1",
+  "source": "ISO 4217 minor units, subset used by the mock data",
+  "minor_units": {
+    "USD": 2, "EUR": 2, "GBP": 2, "INR": 2, "CNY": 2, "AED": 2, "SGD": 2, "CHF": 2,
+    "JPY": 0,
+    "KWD": 3, "BHD": 3, "OMR": 3
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/tools/risk/write_aml_record.schema.json",
+  "title": "write_aml_record: store the risk record on the AML side only (D24, D34)",
+  "x-roles": ["risk"],
+  "$defs": {
+    "arguments": {"$ref": "../../risk_output.schema.json"},
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "written", "record_ref"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "written": {"type": "boolean"},
+        "record_ref": {"type": "string", "pattern": "^CASE-[0-9]{4,}\\.json$"}
+      }
+    },
+    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"}
+  }
+}

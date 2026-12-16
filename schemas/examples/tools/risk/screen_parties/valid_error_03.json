@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "error": {
+    "code": "INTERNAL",
+    "message": "mock screening list not loaded",
+    "tool": "screen_parties"
+  }
+}

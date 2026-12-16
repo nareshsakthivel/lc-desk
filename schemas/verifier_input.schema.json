@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/verifier_input.schema.json",
+  "title": "Discrepancy Verifier input: projected checks (D16)",
+  "description": "The Examiner's checks without basis or confidence. additionalProperties:false makes D16 structural: a check carrying basis or confidence is rejected.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "case_id", "checklist_version", "key_terms_to_recheck", "checks"],
+  "properties": {
+    "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+    "case_id": {"$ref": "common.schema.json#/$defs/case_id"},
+    "checklist_version": {"$ref": "common.schema.json#/$defs/checklist_version"},
+    "key_terms_to_recheck": {"type": "array", "uniqueItems": true, "items": {"$ref": "common.schema.json#/$defs/term_id"},
+      "description": "Key terms (D3) the Verifier re-checks blind (D30.2)."},
+    "checks": {"type": "array", "items": {"$ref": "#/$defs/projected_check"}}
+  },
+  "$defs": {
+    "projected_check": {
+      "type": "object", "additionalProperties": false,
+      "required": ["check_id", "term_id", "doc_id", "field", "found", "expected", "status",
+                   "discrepancy_code", "rule_ref", "evidence"],
+      "properties": {
+        "check_id": {"$ref": "common.schema.json#/$defs/check_id"},
+        "term_id": {"$ref": "common.schema.json#/$defs/term_id"},
+        "doc_id": {"$ref": "common.schema.json#/$defs/doc_id"},
+        "field": {"$ref": "common.schema.json#/$defs/field_name"},
+        "found": {"type": ["string", "null"], "maxLength": 2000},
+        "expected": {"type": ["string", "null"], "maxLength": 2000},
+        "status": {"$ref": "common.schema.json#/$defs/check_status"},
+        "discrepancy_code": {"anyOf": [{"$ref": "common.schema.json#/$defs/discrepancy_code"}, {"type": "null"}]},
+        "rule_ref": {"anyOf": [{"$ref": "common.schema.json#/$defs/rule_ref"}, {"type": "null"}]},
+        "evidence": {"$ref": "common.schema.json#/$defs/nullable_evidence"}
+      }
+    }
+  }
+}

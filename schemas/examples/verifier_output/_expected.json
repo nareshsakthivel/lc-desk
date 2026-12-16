@@ -1,0 +1,18 @@
+{
+  "valid_01.json": {},
+  "valid_02.json": {},
+  "valid_03_gated.json": {
+    "gate": [
+      "RULE_REF_NOT_ALLOWED_FOR_CODE"
+    ]
+  },
+  "invalid_01_new_finding_with_check_id.json": {
+    "reject": "SCHEMA"
+  },
+  "invalid_02_writes_draft_discrepancies.json": {
+    "reject": "SCHEMA:additionalProperties"
+  },
+  "invalid_03_agree_without_check_id.json": {
+    "reject": "SCHEMA"
+  }
+}

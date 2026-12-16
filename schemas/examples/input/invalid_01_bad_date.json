@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0",
+  "presentation_id": "PRS-0001",
+  "credit_ref": "ILC-MOCK-0001",
+  "checklist_version": "CL-ILC-MOCK-0001-v2",
+  "as_of": "2026-12-02",
+  "presentation_date": "2026-02-30",
+  "place_of_presentation": "CHENNAI",
+  "amount": "125000.00",
+  "currency": "USD",
+  "trigger": "NEW_PRESENTATION",
+  "documents": [
+    {
+      "doc_id": "D1",
+      "type": "COMMERCIAL_INVOICE",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "COMMERCIAL INVOICE NO. BHF-2026-114",
+            "DATE: 2026-11-20",
+            "SELLER: BLUE HERON FIBRES INC, SAVANNAH, US",
+            "BUYER: SURYA TEXTILE MILLS PVT LTD, CHENNAI, IN",
+            "CREDIT NO. ILC-MOCK-0001",
+            "GOODS: 50,000 KG RAW COTTON, GRADE A",
+            "UNIT PRICE: USD 2.50 PER KG CIF CHENNAI",
+            "TOTAL: USD 125,000.00"
+          ]
+        }
+      ],
+      "fields": {
+        "invoice_amount": {
+          "value": "125000.00",
+          "ocr_confidence": 0.97,
+          "dual_read_match": true
+        },
+        "currency": {
+          "value": "USD",
+          "ocr_confidence": 0.99,
+          "dual_read_match": true
+        },
+        "goods_description": {
+          "value": "50,000 KG RAW COTTON, GRADE A",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        },
+        "unit_price": {
+          "value": "2.50",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        }
+      }
+    },
+    {
+      "doc_id": "D2",
+      "type": "BILL_OF_LADING",
+      "pages": [
+        1
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "BILL OF LADING NO. CTL-88213",
+            "SHIPPER: BLUE HERON FIBRES INC",
+            "CONSIGNEE: TO ORDER OF MOCK COAST BANK",
+            "NOTIFY: SURYA TEXTILE MILLS PVT LTD, CHENNAI",
+            "VESSEL: MV CORAL TERN",
+            "PORT OF LOADING: SAVANNAH",
+            "PORT OF DISCHARGE: CHENNAI",
+            "SHIPPED ON BOARD 2026-11-18",
+            "CLEAN ON BOARD",
+            "3/3 ORIGINALS"
+          ]
+        }
+      ],
+      "fields": {
+        "port_of_loading": {
+          "value": "SAVANNAH",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "port_of_discharge": {
+          "value": "CHENNAI",
+          "ocr_confidence": 0.98,
+          "dual_read_match": true
+        },
+        "on_board_date": {
+          "value": "2026-11-18",
+          "ocr_confidence": 0.96,
+          "dual_read_match": true
+        }
+      }
+    },
+    {
+      "doc_id": "D3",
+      "type": "INSURANCE_DOCUMENT",
+      "pages": [
+        1,
+        2
+      ],
+      "language": "en",
+      "ocr_pages": [
+        {
+          "page": 1,
+          "lines": [
+            "MARINE INSURANCE POLICY NO. GLI-55120",
+            "INSURER: GULL LINE INSURANCE CO",
+            "ASSURED: BLUE HERON FIBRES INC",
+            "DATE OF ISSUE: 2026-11-17",
+            "VOYAGE: SAVANNAH TO CHENNAI PER MV CORAL TERN"
+          ]
+        },
+        {
+          "page": 2,
+          "lines": [
+            "SUM INSURED: USD 1?7,5?0.00",
+            "COVER: INSTITUTE CARGO CLAUSES (A)",
+            "SIGNED FOR THE INSURER"
+          ]
+        }
+      ],
+      "fields": {
+        "insured_amount": {
+          "value": "137500.00",
+          "ocr_confidence": 0.71,
+          "dual_read_match": false
+        },
+        "insurance_date": {
+          "value": "2026-11-17",
+          "ocr_confidence": 0.95,
+          "dual_read_match": true
+        }
+      }
+    }
+  ],
+  "correspondence": [],
+  "prior_refusals": []
+}

@@ -1,0 +1,14 @@
+{
+  "valid_arguments_01.json": {},
+  "valid_result_02.json": {},
+  "valid_error_03.json": {},
+  "invalid_arguments_01_unknown_event.json": {
+    "reject": "SCHEMA:enum"
+  },
+  "invalid_result_02_missing_written.json": {
+    "reject": "SCHEMA:required"
+  },
+  "invalid_error_03_unknown_code.json": {
+    "reject": "SCHEMA:enum"
+  }
+}

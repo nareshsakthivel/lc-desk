@@ -1,0 +1,14 @@
+{
+  "valid_01.json": {},
+  "valid_02.json": {},
+  "valid_03.json": {},
+  "invalid_01_unknown_code.json": {
+    "reject": "SCHEMA:enum"
+  },
+  "invalid_02_document_evidence_without_page.json": {
+    "reject": "SCHEMA:type"
+  },
+  "invalid_03_bad_severity.json": {
+    "reject": "SCHEMA:enum"
+  }
+}

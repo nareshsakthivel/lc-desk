@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/tools/trade/calc_banking_deadline.schema.json",
+  "title": "calc_banking_deadline: 5th banking day after presentation, place-of-presentation holidays (Art 14b, D30.3)",
+  "x-roles": ["examiner", "verifier"],
+  "$defs": {
+    "arguments": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "presentation_date", "place_of_presentation"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "presentation_date": {"$ref": "../../common.schema.json#/$defs/iso_date"},
+        "place_of_presentation": {"$ref": "../../common.schema.json#/$defs/place"}
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "deadline", "holidays_skipped", "rule_ref"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "deadline": {"$ref": "../../common.schema.json#/$defs/iso_date"},
+        "holidays_skipped": {"type": "array", "uniqueItems": true, "items": {"$ref": "../../common.schema.json#/$defs/iso_date"}},
+        "rule_ref": {"const": "UCP600-14b"}
+      }
+    },
+    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"}
+  }
+}

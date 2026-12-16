@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "checklist_version": "CL-ILC-MOCK-0001-v2",
+  "verifier_results": [
+    {
+      "check_id": "C-002",
+      "verdict": "AGREE",
+      "verifier_status": "DISCREPANT",
+      "term_id": "T-03",
+      "doc_id": "D2",
+      "field": "port_of_loading",
+      "found": "NHAVA SHEVA",
+      "discrepancy_code": "PORT_MISMATCH",
+      "rule_ref": "UCP600-20a-iii",
+      "evidence": {
+        "page": 1,
+        "line_start": 6,
+        "line_end": 6
+      },
+      "basis": "Line 6 shows NHAVA SHEVA; 44E says SAVANNAH.",
+      "rewrite_text": "NEW WORDING"
+    },
+    {
+      "check_id": "C-001",
+      "verdict": "AGREE",
+      "verifier_status": "COMPLIANT",
+      "term_id": "T-01",
+      "doc_id": "D1",
+      "field": "invoice_amount",
+      "found": "125000.00",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 8,
+        "line_end": 8
+      },
+      "basis": "Invoice total is within the credit amount."
+    }
+  ],
+  "versions": {
+    "model": "stub",
+    "prompt": "verifier-v1",
+    "checklist": "CL-ILC-MOCK-0001-v2",
+    "rules": "R-0.1",
+    "schema": "1.0"
+  }
+}

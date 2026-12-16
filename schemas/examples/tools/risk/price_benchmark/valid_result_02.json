@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "benchmark_low": {
+    "amount": "1.80",
+    "currency": "USD"
+  },
+  "benchmark_high": {
+    "amount": "2.90",
+    "currency": "USD"
+  },
+  "deviation_pct": "0",
+  "source": "MOCK-BENCH-2026Q4"
+}

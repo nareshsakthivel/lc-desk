@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "checklist_version": "CL-ILC-MOCK-0001-v2",
+  "verifier_results": [
+    {
+      "check_id": null,
+      "verdict": "NEW_FINDING",
+      "verifier_status": "DISCREPANT",
+      "term_id": "T-05",
+      "doc_id": "D3",
+      "field": "insured_amount",
+      "found": "USD 125000.00",
+      "discrepancy_code": "INSURANCE_COVER",
+      "rule_ref": "UCP600-27",
+      "evidence": {
+        "page": 2,
+        "line_start": 1,
+        "line_end": 1
+      },
+      "basis": "Cover is 100% of CIF value; 110% required."
+    }
+  ],
+  "versions": {
+    "model": "stub",
+    "prompt": "verifier-v1",
+    "checklist": "CL-ILC-MOCK-0001-v2",
+    "rules": "R-0.1",
+    "schema": "1.0"
+  }
+}

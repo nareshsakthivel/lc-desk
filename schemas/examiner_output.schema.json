@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/examiner_output.schema.json",
+  "title": "Document Examiner output (canvas A2, D12, D17, D19)",
+  "description": "No deadline (Coordinator-owned, §11b) and no injection_detected (guardrail-owned, D12). Missing evidence or a bad rule_ref on a DISCREPANT check is not a schema error: validate.py reports it as GATE and the Coordinator downgrades the check.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "case_id", "round", "checklist_version", "checks", "draft_discrepancies",
+               "unreadable_items", "injection_suspected", "versions"],
+  "properties": {
+    "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+    "case_id": {"$ref": "common.schema.json#/$defs/case_id"},
+    "round": {"enum": [1, 2], "description": "1 = first examination, 2 = the one rework after the Verifier (D17)."},
+    "checklist_version": {"$ref": "common.schema.json#/$defs/checklist_version"},
+    "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}},
+    "draft_discrepancies": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/draft_discrepancy"}},
+    "unreadable_items": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/unreadable_item"}},
+    "injection_suspected": {"type": "boolean"},
+    "injection_locations": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["doc_id", "evidence"],
+        "properties": {
+          "doc_id": {"$ref": "common.schema.json#/$defs/doc_id"},
+          "evidence": {"$ref": "common.schema.json#/$defs/evidence"}
+        }
+      }
+    },
+    "versions": {"$ref": "common.schema.json#/$defs/versions"}
+  },
+  "$defs": {
+    "check": {
+      "type": "object", "additionalProperties": false,
+      "required": ["check_id", "term_id", "doc_id", "field", "found", "expected", "status",
+                   "discrepancy_code", "rule_ref", "evidence", "basis"],
+      "properties": {
+        "check_id": {"$ref": "common.schema.json#/$defs/check_id"},
+        "term_id": {"$ref": "common.schema.json#/$defs/term_id"},
+        "doc_id": {"$ref": "common.schema.json#/$defs/doc_id"},
+        "field": {"$ref": "common.schema.json#/$defs/field_name"},
+        "found": {"type": ["string", "null"], "maxLength": 2000},
+        "expected": {"type": ["string", "null"], "maxLength": 2000},
+        "status": {"$ref": "common.schema.json#/$defs/check_status"},
+        "discrepancy_code": {"anyOf": [{"$ref": "common.schema.json#/$defs/discrepancy_code"}, {"type": "null"}]},
+        "rule_ref": {"anyOf": [{"$ref": "common.schema.json#/$defs/rule_ref"}, {"type": "null"}]},
+        "evidence": {"$ref": "common.schema.json#/$defs/nullable_evidence"},
+        "basis": {"$ref": "common.schema.json#/$defs/basis"},
+        "confidence": {"$ref": "common.schema.json#/$defs/confidence"}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "DISCREPANT"}}, "required": ["status"]},
+         "then": {"properties": {"discrepancy_code": {"$ref": "common.schema.json#/$defs/discrepancy_code"},
+                                 "rule_ref": {"$ref": "common.schema.json#/$defs/rule_ref"}}}},
+        {"if": {"properties": {"status": {"const": "COMPLIANT"}}, "required": ["status"]},
+         "then": {"properties": {"discrepancy_code": {"type": "null"}}}}
+      ]
+    }
+  }
+}

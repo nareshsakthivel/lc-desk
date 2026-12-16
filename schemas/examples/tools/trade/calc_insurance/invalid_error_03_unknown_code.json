@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "error": {
+    "code": "DENIED",
+    "message": "cif_value and insured must be money objects",
+    "tool": "calc_insurance"
+  }
+}

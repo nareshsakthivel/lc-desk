@@ -1,0 +1,14 @@
+{
+  "valid_arguments_01.json": {},
+  "valid_result_02.json": {},
+  "valid_error_03.json": {},
+  "invalid_arguments_01_bad_client_id.json": {
+    "reject": "SCHEMA:pattern"
+  },
+  "invalid_result_02_bad_rating.json": {
+    "reject": "SCHEMA:enum"
+  },
+  "invalid_error_03_unknown_code.json": {
+    "reject": "SCHEMA:enum"
+  }
+}

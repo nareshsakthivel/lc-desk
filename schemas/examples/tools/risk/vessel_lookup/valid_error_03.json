@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "no mock record for MV GREY PETREL",
+    "tool": "vessel_lookup"
+  }
+}

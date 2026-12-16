@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/tools/trade/submit_examination.schema.json",
+  "title": "submit_examination: the Examiner hands its owned fields to the Coordinator",
+  "x-roles": ["examiner"],
+  "$defs": {
+    "arguments": {"$ref": "../../examiner_output.schema.json"},
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "accepted", "gate_findings", "errors"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "accepted": {"type": "boolean"},
+        "gate_findings": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["check_id", "reason"],
+            "properties": {
+              "check_id": {"$ref": "../../common.schema.json#/$defs/check_id"},
+              "reason": {"$ref": "../../common.schema.json#/$defs/override_reason"}
+            }
+          }
+        },
+        "errors": {"type": "array", "items": {"type": "string", "maxLength": 300}}
+      }
+    },
+    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"}
+  }
+}

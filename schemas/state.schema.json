@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/state.schema.json",
+  "title": "Trade state: one writer per field (canvas §11b, D31)",
+  "description": "Every property carries x-owner, the ONE component allowed to write it. The Trade Risk Reviewer owns nothing here, and no red-flag field may exist (checked by validate.py state_schema_problems).",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "case_id", "as_of", "step_count", "handoff_log", "checklist_signed_off",
+               "aml_hold", "injection_detected", "guardrail_events", "gate_overrides", "versions"],
+  "properties": {
+    "schema_version": {"x-owner": "COORDINATOR", "$ref": "common.schema.json#/$defs/schema_version"},
+    "case_id": {"x-owner": "COORDINATOR", "$ref": "common.schema.json#/$defs/case_id"},
+    "as_of": {"x-owner": "COORDINATOR", "$ref": "common.schema.json#/$defs/iso_date"},
+    "presentation_date": {"x-owner": "COORDINATOR", "$ref": "common.schema.json#/$defs/iso_date"},
+    "deadline": {"x-owner": "COORDINATOR", "$ref": "common.schema.json#/$defs/iso_date"},
+    "banking_days_left": {"x-owner": "COORDINATOR", "type": "integer", "minimum": 0},
+    "senior_takeover_due": {"x-owner": "COORDINATOR", "$ref": "common.schema.json#/$defs/iso_date"},
+    "case_status": {"x-owner": "COORDINATOR", "anyOf": [{"$ref": "common.schema.json#/$defs/case_status"}, {"type": "null"}]},
+    "status_reason": {"x-owner": "COORDINATOR", "anyOf": [{"$ref": "common.schema.json#/$defs/status_reason"}, {"type": "null"}]},
+    "priority_flags": {"x-owner": "COORDINATOR", "type": "array", "uniqueItems": true,
+      "items": {"$ref": "common.schema.json#/$defs/priority_flag"}},
+    "step_count": {"x-owner": "COORDINATOR", "type": "integer", "minimum": 0, "maximum": 7},
+    "handoff_log": {"x-owner": "COORDINATOR", "type": "array", "items": {"$ref": "#/$defs/handoff"}},
+    "checklist_signed_off": {"x-owner": "COORDINATOR", "type": "boolean"},
+    "signed_off_by": {"x-owner": "COORDINATOR", "type": ["string", "null"], "maxLength": 120},
+    "signed_off_at": {"x-owner": "COORDINATOR", "anyOf": [{"$ref": "common.schema.json#/$defs/iso_datetime"}, {"type": "null"}]},
+    "aml_hold": {"x-owner": "COORDINATOR", "type": "boolean", "description": "From aml.gate.get_hold only (D34)."},
+    "risk_runs": {"x-owner": "COORDINATOR", "type": "integer", "minimum": 0, "maximum": 3},
+    "injection_detected": {"x-owner": "COORDINATOR", "type": "boolean"},
+    "guardrail_events": {"x-owner": "COORDINATOR", "type": "array",
+      "items": {"$ref": "common.schema.json#/$defs/guardrail_event"}},
+    "gate_overrides": {"x-owner": "COORDINATOR", "type": "array",
+      "items": {"$ref": "common.schema.json#/$defs/gate_override"}},
+    "checks_to_see_first": {"x-owner": "COORDINATOR", "type": "array", "uniqueItems": true,
+      "items": {"$ref": "common.schema.json#/$defs/check_id"}},
+    "verifier_disagreements": {"x-owner": "COORDINATOR", "type": "array",
+      "items": {"$ref": "case_output.schema.json#/$defs/verifier_disagreement"}},
+    "rework_done": {"x-owner": "COORDINATOR", "type": "boolean"},
+    "versions": {"x-owner": "COORDINATOR", "$ref": "common.schema.json#/$defs/versions"},
+
+    "presentation_id": {"x-owner": "INTAKE", "$ref": "common.schema.json#/$defs/presentation_id"},
+    "credit_ref": {"x-owner": "INTAKE", "$ref": "common.schema.json#/$defs/credit_ref"},
+    "place_of_presentation": {"x-owner": "INTAKE", "$ref": "common.schema.json#/$defs/place"},
+    "amount": {"x-owner": "INTAKE", "$ref": "common.schema.json#/$defs/decimal_string"},
+    "currency": {"x-owner": "INTAKE", "$ref": "common.schema.json#/$defs/currency"},
+    "trigger": {"x-owner": "INTAKE", "$ref": "common.schema.json#/$defs/trigger"},
+    "correspondence": {"x-owner": "INTAKE", "type": "array", "items": {"$ref": "input.schema.json#/$defs/correspondence"}},
+    "prior_refusals": {"x-owner": "INTAKE", "type": "array", "items": {"$ref": "input.schema.json#/$defs/prior_refusal"}},
+    "documents": {"x-owner": "INTAKE", "type": "array", "items": {"$ref": "#/$defs/intake_document"}},
+
+    "checklist": {"x-owner": "TERMS_INTERPRETER", "anyOf": [{"$ref": "checklist.schema.json"}, {"type": "null"}]},
+    "checklist_version": {"x-owner": "TERMS_INTERPRETER", "anyOf": [{"$ref": "common.schema.json#/$defs/checklist_version"}, {"type": "null"}]},
+
+    "checks": {"x-owner": "DOCUMENT_EXAMINER", "type": "array", "items": {"$ref": "examiner_output.schema.json#/$defs/check"}},
+    "draft_discrepancies": {"x-owner": "DOCUMENT_EXAMINER", "type": "array",
+      "items": {"$ref": "common.schema.json#/$defs/draft_discrepancy"}},
+    "unreadable_items": {"x-owner": "DOCUMENT_EXAMINER", "type": "array",
+      "items": {"$ref": "common.schema.json#/$defs/unreadable_item"}},
+    "injection_suspected": {"x-owner": "DOCUMENT_EXAMINER", "type": "boolean"},
+
+    "verifier_results": {"x-owner": "DISCREPANCY_VERIFIER", "type": "array",
+      "items": {"$ref": "verifier_output.schema.json#/$defs/result"}}
+  },
+  "$defs": {
+    "handoff": {
+      "type": "object", "additionalProperties": false,
+      "required": ["step", "component", "fields_written", "owned_hash", "accepted", "rejected_reason", "elapsed_ms"],
+      "properties": {
+        "step": {"type": "integer", "minimum": 1},
+        "component": {"$ref": "common.schema.json#/$defs/component"},
+        "fields_written": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}},
+        "owned_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the fields this component owns (D11)."},
+        "accepted": {"type": "boolean"},
+        "rejected_reason": {"type": ["string", "null"], "maxLength": 300},
+        "elapsed_ms": {"type": "integer", "minimum": 0, "description": "Per-handoff time (D27)."}
+      }
+    },
+    "intake_document": {
+      "type": "object", "additionalProperties": false,
+      "required": ["doc_id", "type", "pages", "language", "ocr_pages", "fields", "flags"],
+      "properties": {
+        "doc_id": {"$ref": "common.schema.json#/$defs/doc_id"},
+        "type": {"$ref": "common.schema.json#/$defs/doc_type"},
+        "pages": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer", "minimum": 1}},
+        "language": {"type": "string", "pattern": "^[a-z]{2}$"},
+        "ocr_pages": {"type": "array", "minItems": 1, "items": {"$ref": "common.schema.json#/$defs/ocr_page"}},
+        "fields": {
+          "type": "object",
+          "propertyNames": {"$ref": "common.schema.json#/$defs/field_name"},
+          "additionalProperties": {"$ref": "#/$defs/intake_field"}
+        },
+        "flags": {"type": "array", "uniqueItems": true, "items": {"enum": ["NON_ENGLISH_DOCUMENT", "CLASSIFICATION_UNCERTAIN"]}}
+      }
+    },
+    "intake_field": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "ocr_confidence", "dual_read_match", "key_field", "flags"],
+      "properties": {
+        "value": {"type": ["string", "null"]},
+        "ocr_confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "dual_read_match": {"type": "boolean"},
+        "key_field": {"type": "boolean", "description": "D3 key field; the < 0.90 and dual-read triggers apply only to these."},
+        "flags": {"type": "array", "uniqueItems": true, "items": {"enum": ["LOW_OCR_CONFIDENCE", "DUAL_READ_MISMATCH"]}}
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/tools/risk/dual_use_lookup.schema.json",
+  "title": "dual_use_lookup: mock controlled-goods list match (risk role only)",
+  "x-roles": ["risk"],
+  "$defs": {
+    "arguments": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "goods_description", "hs_code"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "goods_description": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "hs_code": {"type": ["string", "null"], "pattern": "^[0-9]{6,10}$"}
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "matches"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "matches": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["list_entry", "similarity"],
+            "properties": {
+              "list_entry": {"type": "string", "minLength": 1, "maxLength": 200},
+              "similarity": {"type": "number", "minimum": 0, "maximum": 1}
+            }
+          }
+        }
+      }
+    },
+    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"}
+  }
+}

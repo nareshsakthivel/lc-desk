@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/case_output.schema.json",
+  "title": "Case record to review_queue.json (canvas A4, D7, D8, D14, D31, D32)",
+  "description": "Trade side only: aml_hold is the only AML-derived value. ON_HOLD carries no reason. examiner_status is the Examiner's own; effective_status applies gate_overrides (D31).",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "case_id", "as_of", "presentation_date", "case_status", "priority_flags", "aml_hold",
+               "deadline", "banking_days_left", "senior_takeover_due", "checks", "gate_overrides",
+               "checks_to_see_first", "draft_discrepancies", "unreadable_items", "verifier_disagreements",
+               "injection_detected", "guardrail_events", "versions"],
+  "properties": {
+    "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+    "case_id": {"$ref": "common.schema.json#/$defs/case_id"},
+    "as_of": {"$ref": "common.schema.json#/$defs/iso_date"},
+    "presentation_date": {"$ref": "common.schema.json#/$defs/iso_date"},
+    "case_status": {"$ref": "common.schema.json#/$defs/case_status"},
+    "status_reason": {"$ref": "common.schema.json#/$defs/status_reason"},
+    "priority_flags": {"type": "array", "uniqueItems": true, "items": {"$ref": "common.schema.json#/$defs/priority_flag"}},
+    "aml_hold": {"type": "boolean"},
+    "deadline": {"$ref": "common.schema.json#/$defs/iso_date"},
+    "banking_days_left": {"type": "integer", "minimum": 0},
+    "senior_takeover_due": {"$ref": "common.schema.json#/$defs/iso_date"},
+    "checks": {"type": "array", "items": {"$ref": "#/$defs/case_check"}},
+    "gate_overrides": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/gate_override"}},
+    "checks_to_see_first": {"type": "array", "uniqueItems": true, "items": {"$ref": "common.schema.json#/$defs/check_id"}},
+    "draft_discrepancies": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/draft_discrepancy"}},
+    "unreadable_items": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/unreadable_item"}},
+    "verifier_disagreements": {"type": "array", "items": {"$ref": "#/$defs/verifier_disagreement"}},
+    "injection_detected": {"type": "boolean"},
+    "guardrail_events": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/guardrail_event"}},
+    "versions": {"$ref": "common.schema.json#/$defs/versions"}
+  },
+  "allOf": [
+    {"if": {"properties": {"case_status": {"const": "NEEDS_MANUAL"}}, "required": ["case_status"]},
+     "then": {"required": ["status_reason"]}},
+    {"if": {"properties": {"case_status": {"const": "ON_HOLD"}}, "required": ["case_status"]},
+     "then": {"not": {"required": ["status_reason"]}, "properties": {"aml_hold": {"const": true}}}},
+    {"if": {"properties": {"aml_hold": {"const": true}}, "required": ["aml_hold"]},
+     "then": {"properties": {"case_status": {"enum": ["ON_HOLD", "LEGAL_HOLD"]}}}}
+  ],
+  "$defs": {
+    "case_check": {
+      "type": "object", "additionalProperties": false,
+      "required": ["check_id", "term_id", "doc_id", "field", "found", "expected", "examiner_status",
+                   "effective_status", "discrepancy_code", "rule_ref", "evidence", "basis"],
+      "properties": {
+        "check_id": {"$ref": "common.schema.json#/$defs/check_id"},
+        "term_id": {"$ref": "common.schema.json#/$defs/term_id"},
+        "doc_id": {"$ref": "common.schema.json#/$defs/doc_id"},
+        "field": {"$ref": "common.schema.json#/$defs/field_name"},
+        "found": {"type": ["string", "null"], "maxLength": 2000},
+        "expected": {"type": ["string", "null"], "maxLength": 2000},
+        "examiner_status": {"$ref": "common.schema.json#/$defs/check_status"},
+        "effective_status": {"$ref": "common.schema.json#/$defs/check_status"},
+        "discrepancy_code": {"anyOf": [{"$ref": "common.schema.json#/$defs/discrepancy_code"}, {"type": "null"}]},
+        "rule_ref": {"anyOf": [{"$ref": "common.schema.json#/$defs/rule_ref"}, {"type": "null"}]},
+        "evidence": {"$ref": "common.schema.json#/$defs/nullable_evidence"},
+        "basis": {"$ref": "common.schema.json#/$defs/basis"},
+        "confidence": {"$ref": "common.schema.json#/$defs/confidence"}
+      }
+    },
+    "verifier_disagreement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["check_id", "verdict", "doc_id", "field", "discrepancy_code", "rule_ref", "evidence", "basis"],
+      "properties": {
+        "check_id": {"anyOf": [{"$ref": "common.schema.json#/$defs/check_id"}, {"type": "null"}]},
+        "verdict": {"enum": ["DISAGREE", "NEW_FINDING"]},
+        "doc_id": {"anyOf": [{"$ref": "common.schema.json#/$defs/doc_id"}, {"type": "null"}]},
+        "field": {"anyOf": [{"$ref": "common.schema.json#/$defs/field_name"}, {"type": "null"}]},
+        "discrepancy_code": {"anyOf": [{"$ref": "common.schema.json#/$defs/discrepancy_code"}, {"type": "null"}]},
+        "rule_ref": {"anyOf": [{"$ref": "common.schema.json#/$defs/rule_ref"}, {"type": "null"}]},
+        "evidence": {"$ref": "common.schema.json#/$defs/nullable_evidence"},
+        "basis": {"$ref": "common.schema.json#/$defs/basis"}
+      }
+    }
+  }
+}

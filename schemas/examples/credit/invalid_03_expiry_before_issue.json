@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "credit_ref": "ILC-MOCK-0001",
+  "form": "MT700",
+  "issue_date": "2026-10-15",
+  "expiry_date": "2026-10-01",
+  "place_of_expiry": "CHENNAI",
+  "amount": "125000.00",
+  "currency": "USD",
+  "applicant": "SURYA TEXTILE MILLS PVT LTD, CHENNAI, INDIA",
+  "beneficiary": "BLUE HERON FIBRES INC, SAVANNAH, USA",
+  "fields": {
+    "20": "ILC-MOCK-0001",
+    "32B": "USD125000,00",
+    "39A": "05/05",
+    "44C": "261125",
+    "44E": "SAVANNAH",
+    "44F": "CHENNAI",
+    "45A": "50,000 KG RAW COTTON, GRADE A, CIF CHENNAI",
+    "46A": "+SIGNED COMMERCIAL INVOICE IN 3 COPIES\n+FULL SET CLEAN ON BOARD BILLS OF LADING\n+INSURANCE POLICY FOR 110 PCT OF CIF VALUE",
+    "48": "21 DAYS AFTER SHIPMENT"
+  },
+  "amendments": []
+}

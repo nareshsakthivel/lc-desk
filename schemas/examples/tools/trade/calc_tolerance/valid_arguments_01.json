@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "measure": "AMOUNT",
+  "stated": "125000.00",
+  "presented": "131250.00",
+  "currency": "USD",
+  "about": false,
+  "explicit_tolerance_pct": "5",
+  "quantity_in_units_or_items": false
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/tools/trade/submit_verdicts.schema.json",
+  "title": "submit_verdicts: the Verifier hands verifier_results to the Coordinator",
+  "x-roles": ["verifier"],
+  "$defs": {
+    "arguments": {"$ref": "../../verifier_output.schema.json"},
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "accepted", "errors"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "accepted": {"type": "boolean"},
+        "errors": {"type": "array", "items": {"type": "string", "maxLength": 300}}
+      }
+    },
+    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"}
+  }
+}

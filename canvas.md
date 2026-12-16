@@ -248,14 +248,16 @@ So time saving alone roughly breaks even at best and doesn't cover the high end.
   "presentation_id": "PRS-0001",
   "credit_ref": "ILC-MOCK-0001",
   "checklist_version": "CL-ILC-MOCK-0001-v2",
+  "as_of": "2026-12-02",
   "presentation_date": "2026-12-01",
   "place_of_presentation": "CHENNAI",
   "amount": "125000.00",
   "currency": "USD",
   "trigger": "NEW_PRESENTATION | REPRESENTATION | AMENDMENT | WAIVER_REPLY",
   "documents": [
-    {"doc_id": "D1", "type": "COMMERCIAL_INVOICE", "pages": [1, 2],
-     "ocr_text": "...", "fields": {"invoice_amount": {"value": "125000.00", "ocr_confidence": 0.97, "dual_read_match": true}}}
+    {"doc_id": "D1", "type": "COMMERCIAL_INVOICE", "pages": [1], "language": "en",
+     "ocr_pages": [{"page": 1, "lines": ["COMMERCIAL INVOICE ...", "TOTAL: USD 125,000.00"]}],
+     "fields": {"invoice_amount": {"value": "125000.00", "ocr_confidence": 0.97, "dual_read_match": true}}}
   ],
   "correspondence": [
     {"corr_id": "M1", "type": "APPLICANT_MESSAGE | COURT_ORDER | OTHER", "received": "2026-12-02", "text": "..."}
@@ -263,6 +265,8 @@ So time saving alone roughly breaks even at best and doesn't cover the high end.
   "prior_refusals": []
 }
 ```
+Document text is one list of lines per page; line n is `lines[n-1]`, so evidence line numbers mean the same thing everywhere (D36). `as_of` is the simulated run date (D8).
+
 Document `type` enum: DRAFT, COMMERCIAL_INVOICE, PACKING_LIST, BILL_OF_LADING, AIR_WAYBILL, INSURANCE_DOCUMENT, CERTIFICATE_OF_ORIGIN, INSPECTION_CERTIFICATE, BENEFICIARY_CERTIFICATE, OTHER.
 
 ### A2. Examiner output (draft)
@@ -270,7 +274,6 @@ Document `type` enum: DRAFT, COMMERCIAL_INVOICE, PACKING_LIST, BILL_OF_LADING, A
 {
   "schema_version": "1.0",
   "case_id": "CASE-0001",
-  "deadline": "2026-12-08",
   "checks": [
     {"check_id": "C-014", "term_id": "T-07", "doc_id": "D3", "field": "port_of_loading",
      "found": "NHAVA SHEVA", "expected": "CHENNAI",
@@ -283,10 +286,11 @@ Document `type` enum: DRAFT, COMMERCIAL_INVOICE, PACKING_LIST, BILL_OF_LADING, A
   ],
   "draft_discrepancies": [{"text": "B/L SHOWS PORT OF LOADING NHAVA SHEVA INSTEAD OF CHENNAI", "check_ids": ["C-014"]}],
   "unreadable_items": [{"doc_id": "D2", "page": 2, "reason": "LOW_OCR_CONFIDENCE"}],
-  "injection_detected": false,
+  "injection_suspected": false,
   "versions": {"model": "", "prompt": "", "checklist": "", "rules": "", "schema": "1.0"}
 }
 ```
+The Examiner reports `injection_suspected`; only guardrail code sets `injection_detected` (D12). The deadline is Coordinator-owned (§11b).
 `confidence` is for sorting only. It is not used as a gate until it is checked against the golden set; the gates are the measurable signals in section 12.
 
 **Discrepancy codes (enum):** LATE_PRESENTATION, CREDIT_EXPIRED, LATE_SHIPMENT, AMOUNT_EXCEEDS_CREDIT, AMOUNT_TOLERANCE, QUANTITY_TOLERANCE, UNIT_PRICE, GOODS_DESCRIPTION, DATA_CONFLICT, DOCUMENT_MISSING, ORIGINALS_COUNT, NOT_SIGNED, ISSUER_MISMATCH, APPLICANT_BENEFICIARY_DETAILS, CLAUSED_TRANSPORT_DOCUMENT, ON_BOARD_NOTATION, PORT_MISMATCH, PARTIAL_SHIPMENT, TRANSHIPMENT, CONSIGNEE_NOTIFY_PARTY, INSURANCE_COVER, INSURANCE_DATE, INSURANCE_RISKS, DRAFT_ERROR, ADDITIONAL_CONDITION_NOT_MET, OTHER.

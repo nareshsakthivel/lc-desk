@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "error": {
+    "code": "KILL_SWITCH",
+    "message": "agents disabled",
+    "tool": "dual_use_lookup"
+  }
+}

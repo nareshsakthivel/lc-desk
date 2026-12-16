@@ -1,0 +1,14 @@
+{
+  "valid_01.json": {},
+  "valid_02.json": {},
+  "valid_03.json": {},
+  "invalid_01_amendment_accepted_missing.json": {
+    "reject": "SCHEMA:required"
+  },
+  "invalid_02_jpy_decimals.json": {
+    "reject": "DECIMALS_EXCEED_CURRENCY"
+  },
+  "invalid_03_expiry_before_issue.json": {
+    "reject": "EXPIRY_BEFORE_ISSUE"
+  }
+}

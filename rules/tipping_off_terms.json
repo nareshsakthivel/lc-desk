@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "rules_version": "R-0.1",
+  "match": "case-insensitive, whole tokens: text and terms are split into words on spaces, punctuation, '_', '-' and camelCase; a term matches when its words appear in sequence; a trailing 's' or 'es' on the last word also matches",
+  "allowlist": ["aml_hold"],
+  "terms": [
+    "PRICE_ANOMALY", "QUANTITY_ANOMALY", "GOODS_INCONSISTENT_WITH_CLIENT_PROFILE", "DUAL_USE_GOODS",
+    "SANCTIONS_SCREENING_HIT", "VESSEL_RISK", "ROUTING_ANOMALY", "PARTY_RISK", "DOCUMENT_ALTERATION_SIGNS",
+    "AML", "money laundering", "TBML", "suspicious", "STR", "FIU", "sanction", "sanctions", "OFAC",
+    "screening hit", "dual-use", "red flag", "referral", "aml_store"
+  ],
+  "excluded": {
+    "OTHER": "Red-flag code OTHER is also a discrepancy code, document type and correspondence type; matching it would block ordinary trade output."
+  }
+}

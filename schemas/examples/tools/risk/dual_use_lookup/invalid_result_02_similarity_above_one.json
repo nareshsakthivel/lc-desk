@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "matches": [
+    {
+      "list_entry": "MOCK-ENTRY-1",
+      "similarity": 2
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "credit_ref": "ILC-MOCK-0001",
+  "checklist_version": "CL-ILC-MOCK-0001",
+  "terms": [
+    {
+      "term_id": "T-01",
+      "swift_tag": "32B",
+      "category": "CREDIT_AMOUNT",
+      "text": "USD125000,00",
+      "value": "USD 125000.00",
+      "key_term": true,
+      "applies_to_docs": [
+        "DRAFT",
+        "COMMERCIAL_INVOICE"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-18b"
+      ]
+    },
+    {
+      "term_id": "T-02",
+      "swift_tag": "44C",
+      "category": "LATEST_SHIPMENT",
+      "text": "261125",
+      "value": "2026-11-25",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-29c"
+      ]
+    },
+    {
+      "term_id": "T-03",
+      "swift_tag": "44E",
+      "category": "PORT_OF_LOADING",
+      "text": "SAVANNAH",
+      "value": "SAVANNAH",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20a-iii"
+      ]
+    },
+    {
+      "term_id": "T-04",
+      "swift_tag": "45A",
+      "category": "GOODS_DESCRIPTION",
+      "text": "50,000 KG RAW COTTON, GRADE A, CIF CHENNAI",
+      "value": "50,000 KG RAW COTTON, GRADE A",
+      "key_term": true,
+      "applies_to_docs": [
+        "COMMERCIAL_INVOICE"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-18c",
+        "UCP600-14e"
+      ]
+    },
+    {
+      "term_id": "T-05",
+      "swift_tag": "46A",
+      "category": "INSURANCE",
+      "text": "+INSURANCE POLICY FOR 110 PCT OF CIF VALUE",
+      "value": "110 PCT OF CIF VALUE",
+      "key_term": true,
+      "applies_to_docs": [
+        "INSURANCE_DOCUMENT"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-28f-ii"
+      ]
+    }
+  ],
+  "versions": {
+    "model": "stub",
+    "prompt": "interpreter-v1",
+    "checklist": "CL-ILC-MOCK-0001-v1",
+    "rules": "R-0.1",
+    "schema": "1.0"
+  }
+}

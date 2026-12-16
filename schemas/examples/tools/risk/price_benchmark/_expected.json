@@ -1,0 +1,14 @@
+{
+  "valid_arguments_01.json": {},
+  "valid_result_02.json": {},
+  "valid_error_03.json": {},
+  "invalid_arguments_01_dotted_hs_code.json": {
+    "reject": "SCHEMA:pattern"
+  },
+  "invalid_result_02_float_deviation.json": {
+    "reject": "SCHEMA:type"
+  },
+  "invalid_error_03_unknown_code.json": {
+    "reject": "SCHEMA:enum"
+  }
+}

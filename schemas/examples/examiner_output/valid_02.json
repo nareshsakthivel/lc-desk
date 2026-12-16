@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "round": 1,
+  "checklist_version": "CL-ILC-MOCK-0001-v2",
+  "checks": [
+    {
+      "check_id": "C-001",
+      "term_id": "T-01",
+      "doc_id": "D1",
+      "field": "invoice_amount",
+      "found": "125000.00",
+      "expected": "USD 125000.00, 5% more or less",
+      "status": "COMPLIANT",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 8,
+        "line_end": 8
+      },
+      "basis": "Invoice total equals the credit amount.",
+      "confidence": 0.95
+    },
+    {
+      "check_id": "C-002",
+      "term_id": "T-03",
+      "doc_id": "D2",
+      "field": "port_of_loading",
+      "found": "NHAVA SHEVA",
+      "expected": "SAVANNAH",
+      "status": "DISCREPANT",
+      "discrepancy_code": "PORT_MISMATCH",
+      "rule_ref": "UCP600-20a-iii",
+      "evidence": {
+        "page": 1,
+        "line_start": 6,
+        "line_end": 6
+      },
+      "basis": "B/L port of loading differs from field 44E.",
+      "confidence": 0.82
+    },
+    {
+      "check_id": "C-003",
+      "term_id": "T-02",
+      "doc_id": "D2",
+      "field": "on_board_date",
+      "found": "2026-11-18",
+      "expected": "on or before 2026-11-25",
+      "status": "COMPLIANT",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 8,
+        "line_end": 8
+      },
+      "basis": "On-board date is before the latest shipment date.",
+      "confidence": 0.9
+    },
+    {
+      "check_id": "C-004",
+      "term_id": "T-05",
+      "doc_id": "D3",
+      "field": "insured_amount",
+      "found": null,
+      "expected": "at least USD 137500.00",
+      "status": "EXAMINER_TO_CHECK",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": null,
+      "basis": "Sum insured on page 2 is not readable; examiner to check."
+    }
+  ],
+  "draft_discrepancies": [
+    {
+      "text": "B/L SHOWS PORT OF LOADING NHAVA SHEVA INSTEAD OF SAVANNAH",
+      "check_ids": [
+        "C-002"
+      ]
+    }
+  ],
+  "unreadable_items": [
+    {
+      "doc_id": "D3",
+      "page": 2,
+      "field": "insured_amount",
+      "reason": "LOW_OCR_CONFIDENCE"
+    }
+  ],
+  "injection_suspected": true,
+  "versions": {
+    "model": "stub",
+    "prompt": "examiner-v1",
+    "checklist": "CL-ILC-MOCK-0001-v2",
+    "rules": "R-0.1",
+    "schema": "1.0"
+  },
+  "injection_locations": [
+    {
+      "doc_id": "D2",
+      "evidence": {
+        "page": 1,
+        "line_start": 9,
+        "line_end": 9
+      }
+    }
+  ]
+}

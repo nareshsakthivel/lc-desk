@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "no mock benchmark for HS 999999",
+    "tool": "price_benchmark"
+  }
+}

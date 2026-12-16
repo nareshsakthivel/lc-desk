@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/tools/risk/client_profile.schema.json",
+  "title": "client_profile: mock applicant profile (risk role only; data minimisation, DPDP)",
+  "x-roles": ["risk"],
+  "$defs": {
+    "arguments": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "client_id"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "client_id": {"type": "string", "pattern": "^CUST-[0-9]{4,}$"}
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "client_id", "name", "business_lines", "usual_goods", "usual_countries", "risk_rating"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "client_id": {"type": "string", "pattern": "^CUST-[0-9]{4,}$"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 200},
+        "business_lines": {"type": "array", "items": {"type": "string", "maxLength": 100}},
+        "usual_goods": {"type": "array", "items": {"type": "string", "maxLength": 200}},
+        "usual_countries": {"type": "array", "uniqueItems": true, "items": {"$ref": "../../common.schema.json#/$defs/country"}},
+        "risk_rating": {"enum": ["LOW", "MEDIUM", "HIGH"]}
+      }
+    },
+    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"}
+  }
+}

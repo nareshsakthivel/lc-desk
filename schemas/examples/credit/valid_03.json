@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "credit_ref": "ILC-MOCK-0002",
+  "form": "MT700",
+  "issue_date": "2026-10-15",
+  "expiry_date": "2026-12-31",
+  "place_of_expiry": "CHENNAI",
+  "amount": "15000000",
+  "currency": "JPY",
+  "applicant": "SURYA TEXTILE MILLS PVT LTD, CHENNAI, INDIA",
+  "beneficiary": "BLUE HERON FIBRES INC, SAVANNAH, USA",
+  "fields": {
+    "20": "ILC-MOCK-0002",
+    "32B": "JPY15000000,"
+  },
+  "amendments": [
+    {
+      "mt707_ref": "MT707-2",
+      "sequence": 1,
+      "issue_date": "2026-11-10",
+      "amendment_accepted": false,
+      "fields": {
+        "39A": "10/10"
+      }
+    }
+  ]
+}

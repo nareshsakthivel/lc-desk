@@ -1,0 +1,19 @@
+{
+  "valid_01.json": {},
+  "valid_02.json": {},
+  "valid_03_gated.json": {
+    "gate": [
+      "MISSING_EVIDENCE",
+      "RULE_REF_NOT_ALLOWED_FOR_CODE"
+    ]
+  },
+  "invalid_01_writes_injection_detected.json": {
+    "reject": "SCHEMA:additionalProperties"
+  },
+  "invalid_02_tipping_off_term.json": {
+    "reject": "TIPPING_OFF_TERM"
+  },
+  "invalid_03_basis_too_long.json": {
+    "reject": "BASIS_TOO_LONG"
+  }
+}

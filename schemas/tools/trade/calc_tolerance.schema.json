@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/tools/trade/calc_tolerance.schema.json",
+  "title": "calc_tolerance: allowed range for amount, quantity or unit price (Art 30)",
+  "x-roles": ["examiner", "verifier"],
+  "$defs": {
+    "arguments": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "measure", "stated", "presented", "currency", "about",
+                   "explicit_tolerance_pct", "quantity_in_units_or_items"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "measure": {"enum": ["AMOUNT", "QUANTITY", "UNIT_PRICE"]},
+        "stated": {"$ref": "../../common.schema.json#/$defs/decimal_string"},
+        "presented": {"$ref": "../../common.schema.json#/$defs/decimal_string"},
+        "currency": {"anyOf": [{"$ref": "../../common.schema.json#/$defs/currency"}, {"type": "null"}]},
+        "about": {"type": "boolean", "description": "'about' / 'approximately' before the figure (Art 30a)."},
+        "explicit_tolerance_pct": {"anyOf": [{"$ref": "../../common.schema.json#/$defs/decimal_string"}, {"type": "null"}],
+          "description": "Tolerance stated in the credit (field 39A), e.g. \"5\"."},
+        "quantity_in_units_or_items": {"type": "boolean", "description": "If true, no Art 30b 5% quantity tolerance."}
+      },
+      "allOf": [
+        {"if": {"properties": {"measure": {"enum": ["AMOUNT", "UNIT_PRICE"]}}, "required": ["measure"]},
+         "then": {"properties": {"currency": {"$ref": "../../common.schema.json#/$defs/currency"}}}},
+        {"if": {"properties": {"measure": {"const": "QUANTITY"}}, "required": ["measure"]},
+         "then": {"properties": {"currency": {"type": "null"}}}}
+      ]
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "measure", "currency", "min_allowed", "max_allowed", "within", "tolerance_pct", "rule_ref"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "measure": {"enum": ["AMOUNT", "QUANTITY", "UNIT_PRICE"]},
+        "currency": {"anyOf": [{"$ref": "../../common.schema.json#/$defs/currency"}, {"type": "null"}]},
+        "min_allowed": {"$ref": "../../common.schema.json#/$defs/decimal_string"},
+        "max_allowed": {"$ref": "../../common.schema.json#/$defs/decimal_string"},
+        "within": {"type": "boolean"},
+        "tolerance_pct": {"$ref": "../../common.schema.json#/$defs/decimal_string"},
+        "rule_ref": {"anyOf": [{"$ref": "../../common.schema.json#/$defs/rule_ref"}, {"type": "null"}]}
+      }
+    },
+    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"}
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "as_of": "2026-12-02",
+  "red_flags": [
+    {
+      "code": "VESSEL_RISK",
+      "evidence": {
+        "source_type": "TOOL",
+        "doc_id": null,
+        "page": null,
+        "line_start": null,
+        "line_end": null,
+        "tool": "vessel_lookup",
+        "ref": "VL-0042"
+      },
+      "source": "vessel_lookup: flag changed twice in 12 months",
+      "severity": "CRITICAL"
+    }
+  ],
+  "screening_refs": [],
+  "refer": false,
+  "versions": {
+    "model": "stub",
+    "prompt": "risk-v1",
+    "checklist": "",
+    "rules": "R-0.1",
+    "schema": "1.0"
+  }
+}

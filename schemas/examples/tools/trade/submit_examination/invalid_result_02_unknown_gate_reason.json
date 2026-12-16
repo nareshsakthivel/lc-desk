@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "accepted": true,
+  "gate_findings": [
+    {
+      "check_id": "C-002",
+      "reason": "LOOKS_WRONG"
+    }
+  ],
+  "errors": []
+}

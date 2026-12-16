@@ -1,0 +1,14 @@
+{
+  "valid_01.json": {},
+  "valid_02.json": {},
+  "valid_03.json": {},
+  "invalid_01_has_basis.json": {
+    "reject": "SCHEMA:additionalProperties"
+  },
+  "invalid_02_has_confidence.json": {
+    "reject": "SCHEMA:additionalProperties"
+  },
+  "invalid_03_bad_status.json": {
+    "reject": "SCHEMA:enum"
+  }
+}

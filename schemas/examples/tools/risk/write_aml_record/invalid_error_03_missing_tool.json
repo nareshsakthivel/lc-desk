@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "error": {
+    "code": "INVALID_ARGUMENT",
+    "message": "record failed schema validation"
+  }
+}

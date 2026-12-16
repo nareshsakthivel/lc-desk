@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/common.schema.json",
+  "title": "Shared definitions (no top-level instance)",
+  "$defs": {
+    "schema_version": {"const": "1.0"},
+
+    "decimal_string": {"type": "string", "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+      "description": "Non-negative decimal as a string. Never a float. Decimals per currency are checked in validate.py."},
+    "signed_decimal_string": {"type": "string", "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"},
+    "currency": {"type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 alphabetic code."},
+    "money": {
+      "type": "object", "additionalProperties": false,
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": {"$ref": "#/$defs/decimal_string"},
+        "currency": {"$ref": "#/$defs/currency"}
+      }
+    },
+
+    "iso_date": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "iso_datetime": {"type": "string", "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"},
+
+    "case_id": {"type": "string", "pattern": "^CASE-[0-9]{4,}$"},
+    "presentation_id": {"type": "string", "pattern": "^PRS-[0-9]{4,}$"},
+    "credit_ref": {"type": "string", "pattern": "^[A-Z][A-Z0-9-]{2,39}$"},
+    "checklist_version": {"type": "string", "pattern": "^CL-[A-Z0-9-]+-v[0-9]+$"},
+    "doc_id": {"type": "string", "pattern": "^D[0-9]+$"},
+    "term_id": {"type": "string", "pattern": "^T-[0-9]+$"},
+    "check_id": {"type": "string", "pattern": "^C-[0-9]+$"},
+    "corr_id": {"type": "string", "pattern": "^M[0-9]+$"},
+    "mt707_ref": {"type": "string", "pattern": "^MT707-[0-9]+$"},
+    "field_name": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"},
+    "place": {"type": "string", "pattern": "^[A-Z][A-Z .'-]{1,59}$"},
+    "country": {"type": "string", "pattern": "^[A-Z]{2}$"},
+    "rule_ref": {"type": "string", "pattern": "^(UCP600|ISBP821)-[A-Za-z0-9]+(-[A-Za-z0-9]+)*$"},
+
+    "check_status": {"enum": ["COMPLIANT", "DISCREPANT", "EXAMINER_TO_CHECK"]},
+    "discrepancy_code": {"enum": [
+      "LATE_PRESENTATION", "CREDIT_EXPIRED", "LATE_SHIPMENT", "AMOUNT_EXCEEDS_CREDIT", "AMOUNT_TOLERANCE",
+      "QUANTITY_TOLERANCE", "UNIT_PRICE", "GOODS_DESCRIPTION", "DATA_CONFLICT", "DOCUMENT_MISSING",
+      "ORIGINALS_COUNT", "NOT_SIGNED", "ISSUER_MISMATCH", "APPLICANT_BENEFICIARY_DETAILS",
+      "CLAUSED_TRANSPORT_DOCUMENT", "ON_BOARD_NOTATION", "PORT_MISMATCH", "PARTIAL_SHIPMENT", "TRANSHIPMENT",
+      "CONSIGNEE_NOTIFY_PARTY", "INSURANCE_COVER", "INSURANCE_DATE", "INSURANCE_RISKS", "DRAFT_ERROR",
+      "ADDITIONAL_CONDITION_NOT_MET", "OTHER"]},
+    "doc_type": {"enum": [
+      "DRAFT", "COMMERCIAL_INVOICE", "PACKING_LIST", "BILL_OF_LADING", "AIR_WAYBILL", "INSURANCE_DOCUMENT",
+      "CERTIFICATE_OF_ORIGIN", "INSPECTION_CERTIFICATE", "BENEFICIARY_CERTIFICATE", "OTHER"]},
+    "trigger": {"enum": ["NEW_PRESENTATION", "REPRESENTATION", "AMENDMENT", "WAIVER_REPLY"]},
+    "case_status": {"enum": ["READY_FOR_EXAMINER", "URGENT", "SENIOR_REVIEW", "ON_HOLD", "LEGAL_HOLD", "NEEDS_MANUAL"]},
+    "priority_flag": {"enum": ["URGENT", "SENIOR_REVIEW"]},
+    "status_reason": {"enum": [
+      "KILL_SWITCH", "MODEL_UNAVAILABLE", "TRIGGER_NOT_SUPPORTED", "HANDOFF_LIMIT", "NO_STATE_CHANGE",
+      "HANDOFF_REJECTED", "INPUT_INVALID", "LEGAL_TRIGGER"],
+      "description": "Never set when case_status is ON_HOLD (no reason shown to trade ops)."},
+    "unreadable_reason": {"enum": [
+      "LOW_OCR_CONFIDENCE", "DUAL_READ_MISMATCH", "NON_ENGLISH_DOCUMENT", "PAGE_ILLEGIBLE", "PAGE_MISSING"]},
+    "override_reason": {"enum": [
+      "LOW_OCR_CONFIDENCE", "DUAL_READ_MISMATCH", "NON_ENGLISH_DOCUMENT", "RULE_REF_NOT_IN_LIBRARY",
+      "RULE_REF_NOT_ALLOWED_FOR_CODE", "MISSING_EVIDENCE", "VERIFIER_DISPUTE_UNRESOLVED",
+      "AMENDMENT_NOT_ACCEPTED", "FLAGGED_FIELD_MARKED_COMPLIANT"]},
+    "component": {"enum": ["COORDINATOR", "INTAKE", "TERMS_INTERPRETER", "DOCUMENT_EXAMINER", "DISCREPANCY_VERIFIER"],
+      "description": "Trade-side components only. The Trade Risk Reviewer never appears in trade state or output."},
+
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["page", "line_start", "line_end"],
+      "properties": {
+        "page": {"type": "integer", "minimum": 1},
+        "line_start": {"type": "integer", "minimum": 1},
+        "line_end": {"type": "integer", "minimum": 1}
+      },
+      "description": "Lines, not pixels (D22). line_end >= line_start is checked in validate.py."
+    },
+    "nullable_evidence": {"anyOf": [{"$ref": "#/$defs/evidence"}, {"type": "null"}]},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1,
+      "description": "Optional. For sorting only, never a gate."},
+    "basis": {"type": "string", "minLength": 1, "maxLength": 600,
+      "description": "Short reason; at most 60 words (checked in validate.py)."},
+
+    "versions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["model", "prompt", "checklist", "rules", "schema"],
+      "properties": {
+        "model": {"type": "string", "minLength": 1, "description": "\"code\", \"stub\" or the real model id (D26)."},
+        "prompt": {"type": "string"},
+        "checklist": {"type": "string"},
+        "rules": {"type": "string"},
+        "schema": {"const": "1.0"}
+      }
+    },
+
+    "ocr_field": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "ocr_confidence", "dual_read_match"],
+      "properties": {
+        "value": {"type": ["string", "null"], "description": "Raw text as read; not a computed amount."},
+        "ocr_confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "dual_read_match": {"type": "boolean"}
+      }
+    },
+    "ocr_page": {
+      "type": "object", "additionalProperties": false,
+      "required": ["page", "lines"],
+      "properties": {
+        "page": {"type": "integer", "minimum": 1},
+        "lines": {"type": "array", "items": {"type": "string"}, "description": "Line n is lines[n-1] (D36)."}
+      }
+    },
+
+    "unreadable_item": {
+      "type": "object", "additionalProperties": false,
+      "required": ["doc_id", "page", "field", "reason"],
+      "properties": {
+        "doc_id": {"$ref": "#/$defs/doc_id"},
+        "page": {"type": ["integer", "null"], "minimum": 1},
+        "field": {"anyOf": [{"$ref": "#/$defs/field_name"}, {"type": "null"}]},
+        "reason": {"$ref": "#/$defs/unreadable_reason"}
+      }
+    },
+    "draft_discrepancy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["text", "check_ids"],
+      "properties": {
+        "text": {"type": "string", "minLength": 1, "maxLength": 500},
+        "check_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/check_id"}}
+      }
+    },
+    "gate_override": {
+      "type": "object", "additionalProperties": false,
+      "required": ["check_id", "new_status", "reason"],
+      "properties": {
+        "check_id": {"$ref": "#/$defs/check_id"},
+        "new_status": {"const": "EXAMINER_TO_CHECK"},
+        "reason": {"$ref": "#/$defs/override_reason"}
+      }
+    },
+    "guardrail_event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "component", "detail", "step"],
+      "properties": {
+        "type": {"enum": [
+          "INJECTION_DETECTED", "BLOCKED_TERM_IN_OUTPUT", "HANDOFF_REJECTED", "TOOL_NOT_ALLOWED",
+          "RULE_REF_BLOCKED", "EVIDENCE_MISSING", "KEY_FIELD_DOWNGRADED", "LEGAL_TRIGGER", "KILL_SWITCH",
+          "LOOP_LIMIT", "NO_STATE_CHANGE", "TRIGGER_NOT_SUPPORTED"]},
+        "component": {"$ref": "#/$defs/component"},
+        "detail": {"type": "string", "maxLength": 300, "description": "Never names a blocked term."},
+        "step": {"type": "integer", "minimum": 0}
+      }
+    },
+
+    "tool_error": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "error"],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/schema_version"},
+        "error": {
+          "type": "object", "additionalProperties": false,
+          "required": ["code", "message", "tool"],
+          "properties": {
+            "code": {"enum": ["INVALID_ARGUMENT", "NOT_FOUND", "NOT_ALLOWED_FOR_ROLE", "KILL_SWITCH", "INTERNAL"]},
+            "message": {"type": "string", "minLength": 1, "maxLength": 500},
+            "tool": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"}
+          }
+        }
+      }
+    }
+  }
+}

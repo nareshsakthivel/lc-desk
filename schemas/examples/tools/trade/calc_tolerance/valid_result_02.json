@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "measure": "AMOUNT",
+  "currency": "USD",
+  "min_allowed": "118750.00",
+  "max_allowed": "131250.00",
+  "within": true,
+  "tolerance_pct": "5",
+  "rule_ref": null
+}

@@ -1,0 +1,14 @@
+{
+  "valid_01.json": {},
+  "valid_02.json": {},
+  "valid_03.json": {},
+  "invalid_01_bad_date.json": {
+    "reject": "SCHEMA:format"
+  },
+  "invalid_02_float_amount.json": {
+    "reject": "SCHEMA:type"
+  },
+  "invalid_03_decimals_exceed_currency.json": {
+    "reject": "DECIMALS_EXCEED_CURRENCY"
+  }
+}
