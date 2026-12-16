@@ -400,7 +400,7 @@ tool(T + "get_document_page", dict(SV, case_id="CASE-0001", doc_id="D2", page=1)
      ("page_zero", lambda p: p.update(page=0), "SCHEMA:minimum"),
      ("extra_line_key", lambda p: p["lines"][0].update(conf=0.9), "SCHEMA:additionalProperties"), "required")
 tool(T + "calc_banking_deadline", dict(SV, presentation_date="2026-12-01", place_of_presentation="CHENNAI"),
-     dict(SV, deadline="2026-12-08", holidays_skipped=[], rule_ref="UCP600-14b"),
+     dict(SV, deadline="2026-12-07", holidays_skipped=["2026-12-06"], rule_ref="UCP600-14b"),  # D38: Sat 12-05 open
      err("calc_banking_deadline", "INVALID_ARGUMENT", "no holiday list for place of presentation ATLANTIS"),
      ("not_iso_date", lambda p: p.update(presentation_date="01/12/2026"), "SCHEMA"),
      ("wrong_rule_ref", lambda p: p.update(rule_ref="UCP600-16d"), "SCHEMA:const"))
@@ -429,6 +429,23 @@ tool(T + "calc_insurance",
      err("calc_insurance", "INVALID_ARGUMENT", "cif_value and insured must be money objects"),
      ("float_amount", lambda p: p["insured"].update(amount=137500.0), "SCHEMA:type"),
      ("rule_ref_not_in_library", lambda p: p.update(rule_refs=["UCP600-28z"]), "RULE_REF_NOT_IN_LIBRARY"))
+# D40: optional inputs so the tools, not a model, apply Art 30b's amount condition, Art 30c and the 28f-ii fallback.
+TOL_30C = dict(SV, measure="AMOUNT", stated="100000.00", presented="96000.00", currency="USD", about=False,
+               explicit_tolerance_pct=None, quantity_in_units_or_items=False,
+               drawing={"credit_amount": {"amount": "100000.00", "currency": "USD"},
+                        "drawing_amount": {"amount": "96000.00", "currency": "USD"},
+                        "partial_shipments_allowed": False, "full_quantity_shipped": True,
+                        "unit_price_reduced": False})
+put(T + "calc_tolerance", "valid_arguments_04_drawing_30c.json", TOL_30C)
+put(T + "calc_tolerance", "invalid_arguments_05_drawing_float.json",
+    mut(TOL_30C, lambda p: p["drawing"]["drawing_amount"].update(amount=96000.0)), {"reject": "SCHEMA:anyOf"})
+INS_FALLBACK = dict(SV, cif_value=None, insured={"amount": "137500.00", "currency": "USD"}, credit_currency="USD",
+                    required_pct=None, insurance_date="2026-11-17", shipment_date="2026-11-18",
+                    effective_from_shipment=False, amount_demanded={"amount": "125000.00", "currency": "USD"},
+                    invoice_gross={"amount": "124000.00", "currency": "USD"})
+put(T + "calc_insurance", "valid_arguments_04_cif_unknown.json", INS_FALLBACK)
+put(T + "calc_insurance", "invalid_arguments_05_invoice_gross_extra_key.json",
+    mut(INS_FALLBACK, lambda p: p["invoice_gross"].update(net="120000.00")), {"reject": "SCHEMA:anyOf"})
 tool(T + "submit_examination", EXAM,
      dict(SV, accepted=True, gate_findings=[{"check_id": "C-002", "reason": "MISSING_EVIDENCE"}], errors=[]),
      err("submit_examination", "NOT_ALLOWED_FOR_ROLE", "only the examiner role may submit an examination"),

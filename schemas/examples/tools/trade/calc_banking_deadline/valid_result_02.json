@@ -1,6 +1,8 @@
 {
   "schema_version": "1.0",
-  "deadline": "2026-12-08",
-  "holidays_skipped": [],
+  "deadline": "2026-12-07",
+  "holidays_skipped": [
+    "2026-12-06"
+  ],
   "rule_ref": "UCP600-14b"
 }

@@ -10,14 +10,19 @@
                    "insurance_date", "shipment_date", "effective_from_shipment"],
       "properties": {
         "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
-        "cif_value": {"$ref": "../../common.schema.json#/$defs/money"},
+        "cif_value": {"anyOf": [{"$ref": "../../common.schema.json#/$defs/money"}, {"type": "null"}],
+          "description": "CIF/CIP value; null when it can't be found, and then amount_demanded and invoice_gross are both needed (Art 28f-ii fallback, D40)."},
         "insured": {"$ref": "../../common.schema.json#/$defs/money"},
         "credit_currency": {"$ref": "../../common.schema.json#/$defs/currency"},
         "required_pct": {"anyOf": [{"$ref": "../../common.schema.json#/$defs/decimal_string"}, {"type": "null"}],
           "description": "Cover % required by the credit; null means the 110% default (Art 28f-ii)."},
         "insurance_date": {"$ref": "../../common.schema.json#/$defs/iso_date"},
         "shipment_date": {"$ref": "../../common.schema.json#/$defs/iso_date"},
-        "effective_from_shipment": {"type": "boolean"}
+        "effective_from_shipment": {"type": "boolean"},
+        "amount_demanded": {"anyOf": [{"$ref": "../../common.schema.json#/$defs/money"}, {"type": "null"}],
+          "description": "Optional. Amount demanded on this presentation; used only when cif_value is null."},
+        "invoice_gross": {"anyOf": [{"$ref": "../../common.schema.json#/$defs/money"}, {"type": "null"}],
+          "description": "Optional. Gross value on the commercial invoice; used only when cif_value is null."}
       }
     },
     "result": {

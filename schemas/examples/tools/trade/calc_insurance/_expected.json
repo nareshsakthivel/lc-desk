@@ -10,5 +10,9 @@
   },
   "invalid_error_03_unknown_code.json": {
     "reject": "SCHEMA:enum"
+  },
+  "valid_arguments_04_cif_unknown.json": {},
+  "invalid_arguments_05_invoice_gross_extra_key.json": {
+    "reject": "SCHEMA:anyOf"
   }
 }

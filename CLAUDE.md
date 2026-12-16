@@ -1,6 +1,6 @@
 # CLAUDE.md: LC Examination Desk (capstone build)
 
-Sources: `canvas.md` (spec) and `docs/decisions.md` (D1-D39, why). If they differ from this file, flag it.
+Sources: `canvas.md` (spec) and `docs/decisions.md` (D1-D40, why). If they differ from this file, flag it.
 
 ## Goal (canvas §4)
 Given a presentation and its LC, list all discrepancies and red flags with the document, field,

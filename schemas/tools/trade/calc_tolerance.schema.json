@@ -17,7 +17,9 @@
         "about": {"type": "boolean", "description": "'about' / 'approximately' before the figure (Art 30a)."},
         "explicit_tolerance_pct": {"anyOf": [{"$ref": "../../common.schema.json#/$defs/decimal_string"}, {"type": "null"}],
           "description": "Tolerance stated in the credit (field 39A), e.g. \"5\"."},
-        "quantity_in_units_or_items": {"type": "boolean", "description": "If true, no Art 30b 5% quantity tolerance."}
+        "quantity_in_units_or_items": {"type": "boolean", "description": "If true, no Art 30b 5% quantity tolerance."},
+        "drawing": {"anyOf": [{"$ref": "#/$defs/drawing"}, {"type": "null"}],
+          "description": "Optional (D40). Needed for AMOUNT without 'about' or an explicit tolerance (Art 30c, 31a), and for QUANTITY when Art 30b applies (the drawing must not exceed the credit amount). Missing when needed -> INVALID_ARGUMENT, never a guess."}
       },
       "allOf": [
         {"if": {"properties": {"measure": {"enum": ["AMOUNT", "UNIT_PRICE"]}}, "required": ["measure"]},
@@ -40,6 +42,18 @@
         "rule_ref": {"anyOf": [{"$ref": "../../common.schema.json#/$defs/rule_ref"}, {"type": "null"}]}
       }
     },
-    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"}
+    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"},
+    "drawing": {
+      "type": "object", "additionalProperties": false,
+      "required": ["credit_amount", "drawing_amount", "partial_shipments_allowed", "full_quantity_shipped",
+                   "unit_price_reduced"],
+      "properties": {
+        "credit_amount": {"$ref": "../../common.schema.json#/$defs/money", "description": "Credit amount as stated (32B)."},
+        "drawing_amount": {"$ref": "../../common.schema.json#/$defs/money", "description": "Amount demanded on this presentation."},
+        "partial_shipments_allowed": {"type": "boolean", "description": "Field 43P; not stated means allowed (Art 31a)."},
+        "full_quantity_shipped": {"type": "boolean", "description": "From a QUANTITY calc_tolerance result, not judged by eye."},
+        "unit_price_reduced": {"type": "boolean", "description": "From a UNIT_PRICE calc_tolerance result, not judged by eye."}
+      }
+    }
   }
 }

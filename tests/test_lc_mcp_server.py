@@ -70,12 +70,70 @@ def test_bad_arguments_are_invalid_argument(clients):
     assert err and out["error"]["code"] == "INVALID_ARGUMENT"
 
 
-@pytest.mark.parametrize("tool", ["calc_banking_deadline", "calc_presentation_period", "calc_tolerance",
-                                  "calc_insurance"])
-def test_calculators_not_built_yet(clients, tool):
-    args = json.loads((REPO / "schemas" / "examples" / "tools" / "trade" / tool / "valid_arguments_01.json").read_text())
-    out, err = clients["verifier"].call(tool, args)
-    assert err and out["error"] == {"code": "INTERNAL", "message": "not built until P4b", "tool": tool}
+# ---------------------------------------------------------------- P4b calculators over JSON-RPC
+
+def calc_example(tool, fname):
+    return json.loads((REPO / "schemas" / "examples" / "tools" / "trade" / tool / fname).read_text(encoding="utf-8"))
+
+
+EXPECTED_CALC = {
+    ("calc_banking_deadline", "valid_arguments_01.json"):
+        {"deadline": "2026-12-07", "holidays_skipped": ["2026-12-06"], "rule_ref": "UCP600-14b"},
+    ("calc_presentation_period", "valid_arguments_01.json"):
+        {"last_day_for_presentation": "2026-12-09", "extended_for_holiday": False, "capped_by_expiry": False,
+         "rule_refs": ["UCP600-14c"]},
+    ("calc_tolerance", "valid_arguments_01.json"):
+        {"measure": "AMOUNT", "currency": "USD", "min_allowed": "118750.00", "max_allowed": "131250.00",
+         "within": True, "tolerance_pct": "5", "rule_ref": None},
+    ("calc_tolerance", "valid_arguments_04_drawing_30c.json"):
+        {"measure": "AMOUNT", "currency": "USD", "min_allowed": "95000.00", "max_allowed": "100000.00",
+         "within": True, "tolerance_pct": "5", "rule_ref": "UCP600-30c"},
+    ("calc_insurance", "valid_arguments_01.json"):
+        {"required_min": {"amount": "137500.00", "currency": "USD"}, "cover_ok": True, "currency_ok": True,
+         "date_ok": True, "rule_refs": ["UCP600-28e", "UCP600-28f-i", "UCP600-28f-ii"]},
+    ("calc_insurance", "valid_arguments_04_cif_unknown.json"):  # larger of 125,000.00 and 124,000.00, x 110%
+        {"required_min": {"amount": "137500.00", "currency": "USD"}, "cover_ok": True, "currency_ok": True,
+         "date_ok": True, "rule_refs": ["UCP600-28e", "UCP600-28f-i", "UCP600-28f-ii"]},
+}
+
+
+@pytest.mark.parametrize("tool,fname", sorted(EXPECTED_CALC), ids=lambda x: str(x))
+@pytest.mark.parametrize("role", ["examiner", "verifier"])
+def test_calculators_answer_with_exact_values(clients, role, tool, fname):
+    out, err = clients[role].call(tool, calc_example(tool, fname))
+    assert not err, out
+    assert out == {"schema_version": "1.0", **EXPECTED_CALC[(tool, fname)]}
+
+
+def test_calc_case_11_christmas_over_rpc(clients):
+    out, err = clients["examiner"].call("calc_presentation_period", {
+        "schema_version": "1.0", "shipment_date": "2026-12-04", "presentation_period_days": None,
+        "expiry_date": "2027-01-20", "place_of_presentation": "CHENNAI"})
+    assert not err and out["last_day_for_presentation"] == "2026-12-28" and out["extended_for_holiday"]
+    out, err = clients["examiner"].call("calc_banking_deadline", {
+        "schema_version": "1.0", "presentation_date": "2026-12-28", "place_of_presentation": "CHENNAI"})
+    assert not err and out["deadline"] == "2027-01-04" and out["holidays_skipped"] == ["2027-01-01", "2027-01-03"]
+
+
+@pytest.mark.parametrize("tool,args", [
+    ("calc_banking_deadline", {"presentation_date": "2026-12-01", "place_of_presentation": "ATLANTIS"}),
+    ("calc_banking_deadline", {"presentation_date": "2028-01-04", "place_of_presentation": "CHENNAI"}),
+    ("calc_presentation_period", {"shipment_date": "2027-12-20", "presentation_period_days": None,
+                                  "expiry_date": "2028-02-01", "place_of_presentation": "CHENNAI"}),
+    ("calc_tolerance", {"measure": "AMOUNT", "stated": "100000.00", "presented": "96000.00", "currency": "USD",
+                        "about": False, "explicit_tolerance_pct": None, "quantity_in_units_or_items": False}),
+    ("calc_tolerance", {"measure": "QUANTITY", "stated": "12200", "presented": "12500", "currency": None,
+                        "about": False, "explicit_tolerance_pct": None, "quantity_in_units_or_items": False}),
+    ("calc_tolerance", {"measure": "AMOUNT", "stated": "100.00", "presented": "100.00", "currency": "USD",
+                        "about": True, "explicit_tolerance_pct": "5", "quantity_in_units_or_items": False}),
+    ("calc_insurance", {"cif_value": None, "insured": {"amount": "1.00", "currency": "USD"}, "credit_currency": "USD",
+                        "required_pct": None, "insurance_date": "2026-11-17", "shipment_date": "2026-11-18",
+                        "effective_from_shipment": False}),
+], ids=["unknown-place", "year-2028", "period-into-2028", "amount-needs-drawing", "30b-needs-drawing",
+        "about-and-explicit", "fallback-needs-values"])
+def test_calculator_bad_inputs_are_invalid_argument(clients, tool, args):
+    out, err = clients["verifier"].call(tool, {"schema_version": "1.0", **args})
+    assert err and out["error"]["code"] == "INVALID_ARGUMENT" and out["error"]["tool"] == tool
 
 
 def test_get_document_page_returns_numbered_sample_lines(clients):
@@ -199,3 +257,55 @@ def test_exemption_is_narrow():
     case = json.loads((REPO / "schemas" / "examples" / "case_output" / "valid_01.json").read_text(encoding="utf-8"))
     case["checks"][0]["found"] = SANCTIONS_LINE                # copying document text into output is blocked
     assert "TIPPING_OFF_TERM" in {f.code for f in S.V.validate("case_output", case)}
+
+
+# ---------------------------------------------------------------- D39 extension: incoming correspondence text
+
+COURT_ORDER = ("IN THE HIGH COURT OF JUDICATURE AT MADRAS (MOCK). COURT ORDER: THE BANK IS RESTRAINED FROM PAYMENT "
+               "UNDER CREDIT ILC-MOCK-0001. THE PETITIONER ALLEGES THE GOODS BREACH SANCTIONS. STOP PAYMENT PENDING "
+               "FURTHER HEARING.")
+
+
+def legal_terms():
+    return json.loads((REPO / "rules" / "legal_triggers.json").read_text(encoding="utf-8"))["terms"]
+
+
+def with_court_order(text=COURT_ORDER):
+    pres = json.loads((REPO / "sample_data" / "case-01" / "presentation.json").read_text(encoding="utf-8"))
+    pres["correspondence"] = [{"corr_id": "M1", "type": "COURT_ORDER", "received": "2026-12-02", "text": text}]
+    return pres
+
+
+def test_court_order_naming_sanctions_is_valid_input():
+    pres = with_court_order()
+    terms, allow = S.V.tipping_off()
+    assert S.V.matched_terms(COURT_ORDER, terms, allow)        # the text does contain a tipping-off term
+    assert S.V.validate("input", pres) == []                   # but incoming text is not system output (D39)
+
+
+def test_court_order_naming_sanctions_is_valid_in_intakes_state_copy():
+    pres = with_court_order()
+    findings = S.V.code_checks("state", None, {"correspondence": pres["correspondence"], "gate_overrides": []})
+    assert "TIPPING_OFF_TERM" not in {f.code for f in findings}
+
+
+def test_court_order_still_triggers_legal_hold_wording():
+    pres = with_court_order()
+    hits = [h for c in pres["correspondence"] for h in S.V.matched_terms(c["text"], legal_terms())]
+    assert {"court order", "stop payment"} <= set(hits)        # D13: LEGAL_HOLD wording detected
+
+
+def test_correspondence_exemption_is_text_only():
+    assert S.V.is_raw_document_text("input", ("correspondence", 0, "text"))
+    assert S.V.is_raw_document_text("state", ("correspondence", 0, "text"))
+    assert not S.V.is_raw_document_text("case_output", ("correspondence", 0, "text"))
+    assert not S.V.is_raw_document_text("input", ("correspondence", 0, "corr_id"))
+    pres = with_court_order()
+    pres["prior_refusals"] = [{"refusal_id": "R1", "refusal_date": "2026-11-20",
+                               "discrepancies": [{"text": "SANCTIONS CONCERN", "discrepancy_code": "OTHER"}]}]
+    assert [f.path for f in S.V.validate("input", pres) if f.code == "TIPPING_OFF_TERM"] == \
+        ["$.prior_refusals[0].discrepancies[0].text"]
+    case = json.loads((REPO / "schemas" / "examples" / "case_output" / "valid_01.json").read_text(encoding="utf-8"))
+    case["draft_discrepancies"][0]["text"] = "COURT ORDER CITES SANCTIONS"  # system-written: still blocked
+    assert [f.path for f in S.V.validate("case_output", case) if f.code == "TIPPING_OFF_TERM"] == \
+        ["$.draft_discrepancies[0].text"]

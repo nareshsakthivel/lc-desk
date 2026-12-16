@@ -10,5 +10,9 @@
   },
   "invalid_error_03_unknown_code.json": {
     "reject": "SCHEMA:enum"
+  },
+  "valid_arguments_04_drawing_30c.json": {},
+  "invalid_arguments_05_drawing_float.json": {
+    "reject": "SCHEMA:anyOf"
   }
 }

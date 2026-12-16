@@ -16,7 +16,7 @@ Code checks (what JSON Schema can't express):
     deadline after presentation_date; every DISCREPANT has evidence page and lines; every rule_ref exists in
     rules/rules.json and is allowed for its discrepancy_code (rules/code_rule_map.json); decimals match the currency
     (rules/currency_minor_units.json); basis <= 60 words; no tipping-off term (rules/tipping_off_terms.json) in any
-    trade payload except raw document text (D39); plus id integrity, effective_status = override or examiner
+    trade payload except raw document text and incoming correspondence text (D39); plus id integrity, effective_status = override or examiner
     status, unreadable never COMPLIANT, URGENT flag <=> banking_days_left <= 1, status/flag precedence (D7);
     answer keys: accepted_rule_refs contain rule_ref and are allowed for the code, every unreadable item has an
     EXAMINER_TO_CHECK expected check.
@@ -296,12 +296,16 @@ def check_basis(payload) -> list[Finding]:
 
 
 # D39: the tipping-off check protects what the system writes, not what documents say. Raw document text is exempt:
-# the page lines and as-read field values of presented documents (input, and the copy Intake keeps in state), and the
-# lines get_document_page returns. Everything agents and the Coordinator write stays checked.
+# the page lines and as-read field values of presented documents (input, and the copy Intake keeps in state), the
+# text of incoming correspondence (applicant messages, court orders; legal-trigger scanning still applies to it, D13),
+# and the lines get_document_page returns. Everything agents and the Coordinator write stays checked.
 RAW_DOCUMENT_KINDS = {"input", "state"}
 
 
 def is_raw_document_text(kind: str, parts: tuple) -> bool:
+    if kind in RAW_DOCUMENT_KINDS and len(parts) == 3 and parts[0] == "correspondence" \
+            and isinstance(parts[1], int) and parts[2] == "text":
+        return True
     if kind in RAW_DOCUMENT_KINDS and len(parts) >= 4 and parts[0] == "documents" and isinstance(parts[1], int):
         if parts[2] == "ocr_pages" and len(parts) == 6 and parts[4] == "lines" and isinstance(parts[5], int):
             return True

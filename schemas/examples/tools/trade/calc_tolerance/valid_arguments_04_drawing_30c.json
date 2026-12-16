@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "measure": "AMOUNT",
+  "stated": "100000.00",
+  "presented": "96000.00",
+  "currency": "USD",
+  "about": false,
+  "explicit_tolerance_pct": null,
+  "quantity_in_units_or_items": false,
+  "drawing": {
+    "credit_amount": {
+      "amount": "100000.00",
+      "currency": "USD"
+    },
+    "drawing_amount": {
+      "amount": "96000.00",
+      "currency": "USD"
+    },
+    "partial_shipments_allowed": false,
+    "full_quantity_shipped": true,
+    "unit_price_reduced": false
+  }
+}

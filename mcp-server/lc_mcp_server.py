@@ -9,7 +9,8 @@ Modelled on mcp-server/wren_mcp_server.py (stdio, newline-delimited JSON-RPC 2.0
   - risk tools come from the aml package and are registered only inside register_risk_tools(), which is called
     only when the role is risk (D34; enforced by tests/test_aml_barrier.py).
   - no tool decides, pays, refuses, waives, amends, sends or contacts anyone. Those tools do not exist.
-  - calc_* tools answer INTERNAL "not built until P4b" until the deterministic calculators exist.
+  - calc_* tools call the deterministic calculators in tools/ (P4b; Decimal only, simulated dates only). A bad input
+    such as an unknown place or year, or a missing `drawing` that a tolerance rule needs, is INVALID_ARGUMENT.
 
 Usage:
     python mcp-server/lc_mcp_server.py --role examiner
@@ -25,7 +26,9 @@ import os
 import re
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
 REPO = Path(__file__).resolve().parents[1]
 for _p in (REPO, REPO / "schemas"):
@@ -33,6 +36,17 @@ for _p in (REPO, REPO / "schemas"):
         sys.path.insert(0, str(_p))
 
 import validate as V  # noqa: E402  (the one validator, D37)
+from tools import banking_days, insurance, money, presentation_period, tolerance  # noqa: E402  (P4b calculators)
+
+# The calculator surface the handlers use, in one place. Dates, amounts and tolerances are never computed here.
+CALC = SimpleNamespace(
+    CalendarError=banking_days.CalendarError, deadline=banking_days.deadline,
+    closed_days_between=banking_days.closed_days_between, DEADLINE_RULE_REF=banking_days.RULE_REF,
+    PeriodError=presentation_period.PeriodError, last_day_for_presentation=presentation_period.last_day_for_presentation,
+    ToleranceError=tolerance.ToleranceError, Drawing=tolerance.Drawing, amount_range=tolerance.amount_range,
+    quantity_range=tolerance.quantity_range, unit_price_range=tolerance.unit_price_range,
+    InsuranceError=insurance.InsuranceError, check_insurance=insurance.check_insurance,
+    MoneyError=money.MoneyError, Money=money.Money, parse_decimal=money.parse_decimal, fmt=money.fmt)
 
 ROLES = ("interpreter", "examiner", "verifier", "risk")
 SAMPLE_DATA = REPO / "sample_data"
@@ -139,8 +153,75 @@ def tool_get_document_page(args):
                 lines=[{"n": i, "text": t} for i, t in enumerate(page["lines"], 1)])
 
 
-def tool_calc_not_built(args):
-    raise ToolError("INTERNAL", "not built until P4b")
+# ---------------------------------------------------------------- calculators (P4b): deterministic code in tools/
+
+def _calc(fn):
+    """Run a calculator; its input errors (unknown place/year, missing drawing, ...) become INVALID_ARGUMENT."""
+    try:
+        return fn()
+    except (CALC.CalendarError, CALC.PeriodError, CALC.ToleranceError, CALC.InsuranceError, CALC.MoneyError) as e:
+        raise ToolError("INVALID_ARGUMENT", str(e)) from e
+
+
+def _money(m):
+    return None if m is None else CALC.Money(CALC.parse_decimal(m["amount"], "amount"), m["currency"])
+
+
+def _opt_decimal(text, name):
+    return None if text is None else CALC.parse_decimal(text, name)
+
+
+def tool_calc_banking_deadline(args):
+    pd, place = date.fromisoformat(args["presentation_date"]), args["place_of_presentation"]
+
+    def run():
+        dl = CALC.deadline(pd, place)
+        return dl, CALC.closed_days_between(pd, dl, place)
+    dl, skipped = _calc(run)
+    return dict(SCHEMA_VERSION, deadline=dl.isoformat(), holidays_skipped=[d.isoformat() for d in skipped],
+                rule_ref=CALC.DEADLINE_RULE_REF)
+
+
+def tool_calc_presentation_period(args):
+    r = _calc(lambda: CALC.last_day_for_presentation(
+        date.fromisoformat(args["shipment_date"]), args["presentation_period_days"],
+        date.fromisoformat(args["expiry_date"]), args["place_of_presentation"]))
+    return dict(SCHEMA_VERSION, last_day_for_presentation=r.last_day_for_presentation.isoformat(),
+                extended_for_holiday=r.extended_for_holiday, capped_by_expiry=r.capped_by_expiry,
+                rule_refs=list(r.rule_refs))
+
+
+def tool_calc_tolerance(args):
+    def run():
+        stated, presented = CALC.parse_decimal(args["stated"], "stated"), CALC.parse_decimal(args["presented"], "presented")
+        explicit = _opt_decimal(args["explicit_tolerance_pct"], "explicit_tolerance_pct")
+        d = args.get("drawing")
+        drawing = None if d is None else CALC.Drawing(
+            _money(d["credit_amount"]), _money(d["drawing_amount"]), d["partial_shipments_allowed"],
+            d["full_quantity_shipped"], d["unit_price_reduced"])
+        measure, about = args["measure"], args["about"]
+        if measure == "AMOUNT":
+            return CALC.amount_range(stated, presented, args["currency"], about=about, explicit_pct=explicit,
+                                     drawing=drawing)
+        if measure == "QUANTITY":
+            return CALC.quantity_range(stated, presented, about=about, explicit_pct=explicit,
+                                       in_units_or_items=args["quantity_in_units_or_items"], drawing=drawing)
+        return CALC.unit_price_range(stated, presented, args["currency"], about=about, explicit_pct=explicit)
+    r = _calc(run)
+    return dict(SCHEMA_VERSION, measure=r.measure, currency=r.currency, min_allowed=CALC.fmt(r.min_allowed),
+                max_allowed=CALC.fmt(r.max_allowed), within=r.within, tolerance_pct=CALC.fmt(r.tolerance_pct),
+                rule_ref=r.rule_ref)
+
+
+def tool_calc_insurance(args):
+    r = _calc(lambda: CALC.check_insurance(
+        cif_value=_money(args["cif_value"]), insured=_money(args["insured"]), credit_currency=args["credit_currency"],
+        required_pct=_opt_decimal(args["required_pct"], "required_pct"),
+        insurance_date=date.fromisoformat(args["insurance_date"]), shipment_date=date.fromisoformat(args["shipment_date"]),
+        effective_from_shipment=args["effective_from_shipment"], amount_demanded=_money(args.get("amount_demanded")),
+        invoice_gross=_money(args.get("invoice_gross"))))
+    return dict(SCHEMA_VERSION, required_min=r.required_min.to_json(), cover_ok=r.cover_ok,
+                currency_ok=r.currency_ok, date_ok=r.date_ok, rule_refs=list(r.rule_refs))
 
 
 def _gate_findings(args, findings):
@@ -173,10 +254,10 @@ def tool_submit_verdicts(args, findings):
 TRADE_HANDLERS = {
     "get_rule": tool_get_rule,
     "get_document_page": tool_get_document_page,
-    "calc_banking_deadline": tool_calc_not_built,
-    "calc_presentation_period": tool_calc_not_built,
-    "calc_tolerance": tool_calc_not_built,
-    "calc_insurance": tool_calc_not_built,
+    "calc_banking_deadline": tool_calc_banking_deadline,
+    "calc_presentation_period": tool_calc_presentation_period,
+    "calc_tolerance": tool_calc_tolerance,
+    "calc_insurance": tool_calc_insurance,
     "submit_examination": tool_submit_examination,
     "submit_verdicts": tool_submit_verdicts,
 }
@@ -423,14 +504,10 @@ def run_check() -> int:
                        f"{t['name']}: standalone schema, no caller-role argument")
             for name in sorted(listed):
                 schema = CATALOGUE[name]["schema"]
-                (_, valid), = _example(schema, "valid_arguments_")[:1]
-                out, err = client.call(name, valid)
-                if name.startswith("calc_"):
-                    expect(err and out["error"]["code"] == "INTERNAL" and "P4b" in out["error"]["message"],
-                           f"{name}: valid call -> INTERNAL not built until P4b")
-                else:
+                for fname, valid in _example(schema, "valid_arguments_"):
+                    out, err = client.call(name, valid)
                     expect(not err and not V.rejected(V.validate(schema, out, "result")),
-                           f"{name}: valid call -> result passes its schema")
+                           f"{name}: {fname} -> result passes its schema")
                 for fname, bad in _example(schema, "invalid_arguments_"):
                     out, err = client.call(name, bad)
                     expect(err and out["error"]["code"] == "INVALID_ARGUMENT", f"{name}: {fname} -> INVALID_ARGUMENT")

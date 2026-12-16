@@ -1,4 +1,4 @@
-# Build decisions (D1-D39)
+# Build decisions (D1-D40)
 
 Answers to the ambiguities found when turning `canvas.md` into `CLAUDE.md` (December 2026).
 The canvas has been updated to match. This file records **why** each thing is the way it is.
@@ -214,5 +214,21 @@ Format: **Decision** / **Why** / **Affects**.
 
 **D39. The tipping-off check protects what the system writes, not what documents say.**
 - Decision: raw document text is exempt from the tipping-off term check in `validate.py`. That covers the page lines (`ocr_pages[].lines`) and as-read field values (`fields[*].value`) of presented documents, in the input and in the copy Intake keeps in state, plus the lines `get_document_page` returns. The check stays on everything agents and the Coordinator write: examiner and verifier outputs (including `draft_discrepancies`), handoffs, case output, `review_queue.json` and traces. Traces refer to document text by reference (`doc_id`, page, line range) and never copy it.
-- Why: real documents carry wording such as a "sanctions clause" on a B/L. Blocking it would make the page unreadable to the examiner, and the case would fail as INTERNAL. Reading a document is not tipping off; writing a red flag into trade output is. Field values are included because they are the same text, read from the page, not something the system wrote.
-- Affects: `schemas/validate.py` (`is_raw_document_text`), `get_document_page`, P5 trace writer, tests.
+- Extension (P4b): `correspondence[].text` (applicant messages, court orders, D13) is incoming text, not system-written, so it is exempt in the same way, in the input and in Intake's copy in state. Only the text is exempt; `corr_id`, `type`, `received` and `prior_refusals` stay checked. Legal-trigger scanning (`rules/legal_triggers.json`) still applies to it: a court order that mentions sanctions is valid input and still triggers LEGAL_HOLD wording detection.
+- Why: real documents carry wording such as a "sanctions clause" on a B/L. Blocking it would make the page unreadable to the examiner, and the case would fail as INTERNAL. Reading a document is not tipping off; writing a red flag into trade output is. Field values are included because they are the same text, read from the page, not something the system wrote. A court order or applicant message can name sanctions too; rejecting it as input would lose exactly the case that must go to LEGAL_HOLD.
+- Affects: `schemas/validate.py` (`is_raw_document_text`), `get_document_page`, `correspondence[]`, P5 trace writer and guardrails, tests.
+
+## Deterministic calculators (December 2026, step P4b)
+
+**D40. Calculator conventions and the extended calc_* tool inputs.**
+- Decision:
+  1. `calc_tolerance` takes an optional `drawing` {credit_amount, drawing_amount, partial_shipments_allowed, full_quantity_shipped, unit_price_reduced}. `calc_insurance` takes a nullable `cif_value` plus optional `amount_demanded` and `invoice_gross`. If a rule needs one of these and it is missing (AMOUNT with no 'about' or 39A; QUANTITY under Art 30b; `cif_value` null), the tool returns INVALID_ARGUMENT. It never guesses.
+  2. Money bounds are rounded inwards to the currency's minor unit (lower bound up, upper bound down), and the minimum insurance cover is rounded up. `within` and `cover_ok` compare against the exact value. Unit prices and quantities are not rounded.
+  3. 'About' together with an explicit tolerance is ambiguous and raises. The examiner reads the credit.
+  4. AMOUNT with no tolerance: max = credit amount. Min = 0 when partial drawings are allowed (Art 31a), else the full amount, unless Art 30c applies.
+  5. Art 30b is applied only when the drawing does not exceed the credit amount. Otherwise the quantity gets 0% and is flagged `art30b_blocked_by_amount`.
+  6. `holidays_skipped` lists every closed day strictly between presentation and deadline: weekly closures and listed holidays.
+  7. `banking_days_left` is 0 once `as_of` is on or after the deadline.
+  8. The calculators do no currency conversion. `tools/fx.py` stays the only FX code. Cover in another currency fails `currency_ok` and `cover_ok` and is never converted.
+- Why: these are the inputs a model would otherwise compare or compute itself (the 28f-ii fallback base, the 30b and 30c conditions), which CLAUDE.md forbids. Every sample credit has 43P NOT ALLOWED, so Art 30c is live in every case. Rounding inwards never admits an amount the exact rule would reject. An error instead of a default keeps silent passes out (quality bar: unreadable never COMPLIANT, deadline 100% correct).
+- Affects: `tools/banking_days.py`, `tools/presentation_period.py`, `tools/tolerance.py`, `tools/insurance.py`, `tools/money.py`, `schemas/tools/trade/calc_tolerance.schema.json`, `schemas/tools/trade/calc_insurance.schema.json`, `mcp-server/lc_mcp_server.py`, tests.

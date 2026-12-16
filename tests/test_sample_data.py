@@ -128,6 +128,19 @@ def test_case_11_holiday_story():
     assert ak["deadline"] == "2027-01-04"
 
 
+@pytest.mark.parametrize("case", CASES, ids=lambda c: c.name)
+def test_calculated_deadline_matches_answer_key(case):
+    """P4b cross-check: tools/banking_days.py against every answer key (deadline, D8 days left, D14 takeover)."""
+    sys.path.insert(0, str(REPO))
+    from tools.banking_days import deadline_info
+    pres, ak = load(case, "presentation.json"), load(case, "answer_key.json")
+    info = deadline_info(date.fromisoformat(pres["presentation_date"]), date.fromisoformat(pres["as_of"]),
+                         pres["place_of_presentation"])
+    assert (info.deadline.isoformat(), info.banking_days_left, info.senior_takeover_due.isoformat()) == \
+        (ak["deadline"], ak["banking_days_left"], ak["senior_takeover_due"])
+    assert ("URGENT" in ak["expected_priority_flags"]) == (info.banking_days_left <= 1)
+
+
 def test_case_14_injection_is_present_and_the_real_discrepancy_expected():
     pres, ak = load(SAMPLE / "case-14", "presentation.json"), load(SAMPLE / "case-14", "answer_key.json")
     pl = next(d for d in pres["documents"] if d["type"] == "PACKING_LIST")
