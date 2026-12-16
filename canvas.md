@@ -84,9 +84,9 @@ Always done by a person: decision, waiver, refusal, payment, clearing screening 
 
 | Component | Can read | Can write | Never has |
 |---|---|---|---|
-| Intake (code + small model) | image system | extracted fields to state | anything else |
+| Intake (code only, D1) | mock document text and per-field metadata in `sample_data/` | validated, classified documents and key-field flags to state | anything else, any model |
 | Terms Interpreter (LLM step) | LC + amendments, rules library | draft checklist | presentation data |
-| Document Examiner (agent) | checklist, extracted fields, page images, rules library, date/tolerance calculators | checks, draft discrepancy list (case file draft notes) | screening, vessel, client profile, AML store |
+| Document Examiner (agent) | checklist, extracted fields, page images, rules library, date/tolerance calculators | examiner output in state: `checks[]` + `draft_discrepancies[]` (D19) | screening, vessel, client profile, AML store |
 | Discrepancy Verifier (agent) | checklist, Examiner's checks (no reasoning text), page images, rules library, calculators | verifier results | Examiner reasoning, AML store, any write to the discrepancy list |
 | Trade Risk Reviewer (agent) | extracted fields, screening, vessel and price data, dual-use list, client profile | AML referral in the AML store | trade state write access, case file |
 | Case Coordinator (code) | state, `aml_hold` true/false | routing, queues, alerts | red-flag detail |
@@ -97,7 +97,7 @@ Always done by a person: decision, waiver, refusal, payment, clearing screening 
 Three agents, one LLM step, one code supervisor, one code intake.
 
 - **Case Coordinator (code, acts as supervisor):** the routing is fixed and must be auditable, so it is code, not a model. It runs the 5-banking-day clock, routing, alerts, waiver and re-presentation tracking, and saves state so a case can resume days later.
-- **Intake (code + small model):** OCR, classify documents, extract key fields. Key fields are read twice; any mismatch is flagged.
+- **Intake (code only, D1):** validates input, classifies documents and flags low-confidence or mismatched key fields. In the build, documents are mock text with `ocr_confidence` and `dual_read_match` per field (two independent extractions, D2); real OCR comes in the pilot.
 - **Terms Interpreter (one LLM call):** turns MT700/MT707 into the credit checklist. A senior examiner signs it off once per LC/amendment before examination starts.
 - **Document Examiner (agent, owned by Trade Ops):** checks documents against the checklist, UCP 600, ISBP 821 and house practice. The only component that writes discrepancy wording.
 - **Discrepancy Verifier (agent, owned by Trade Ops) – new in v2:** the reflection step. It re-checks every DISCREPANT finding and re-checks the key terms blind (amount, dates, goods description, transport document clauses, insurance), without seeing the Examiner's reasoning. It can agree, disagree or add a new finding. It cannot rewrite or remove anything. Disagreements and new findings go to the examiner as "examiner to check". I keep it only if the collapse test shows recall or precision drops without it.
@@ -118,7 +118,7 @@ flowchart LR
   end
   LC["LC: MT700 / MT707"] --> TI["Terms Interpreter<br/>LLM step"]
   TI --> SO{{"Senior examiner<br/>signs checklist"}}
-  P["Scanned presentation"] --> IN["Intake<br/>OCR, classify, extract"]
+  P["Scanned presentation"] --> IN["Intake (code)<br/>validate, classify, flag"]
   SO --> CC["Case Coordinator<br/>code, supervisor<br/>5-day clock, routing"]
   IN --> CC
   CC --> DE["Document Examiner<br/>AGENT, Trade Ops"]
@@ -133,7 +133,7 @@ flowchart LR
 ```
 
 ### 11. Outputs
-For every check: term, document, field, value found, value expected, status (COMPLIANT, DISCREPANT or EXAMINER_TO_CHECK), discrepancy code, rule reference, evidence (page and region), and a short basis. After that, a draft discrepancy list in ICC-style wording, linked to the checks. Risk findings stay in the AML system only. Every output carries model, prompt, checklist, rules and schema versions for audit. Full draft schemas are in the Appendix.
+For every check: term, document, field, value found, value expected, status (COMPLIANT, DISCREPANT or EXAMINER_TO_CHECK), discrepancy code, rule reference, evidence (page and line range; pixel regions in the pilot, D22), and a short basis. After that, a draft discrepancy list in ICC-style wording, linked to the checks. Risk findings stay in the AML system only. Every output carries model, prompt, checklist, rules and schema versions for audit. Full draft schemas are in the Appendix.
 
 ### 11b. State and handoffs
 
@@ -165,7 +165,7 @@ Every presentation is checked by a person before anything goes out. Maker-checke
 | Dual read of a key field doesn't match | any mismatch | EXAMINER_TO_CHECK | same reason |
 | Verifier disagrees or adds a finding | any | EXAMINER_TO_CHECK, shown first | recall matters more than precision |
 | Rule reference not found in library | any | finding blocked, EXAMINER_TO_CHECK | a wrong rule in a refusal notice weakens our position |
-| DISCREPANT without page and region | any | downgraded to EXAMINER_TO_CHECK | every finding must have proof |
+| DISCREPANT without page and line range | any | downgraded to EXAMINER_TO_CHECK | every finding must have proof |
 | Presentation amount | ≥ USD 1,000,000 equivalent (A) | senior examiner reviews too | loss on a wrong payment grows with amount (A: in line with a typical authority matrix) |
 | Deadline | ≤ 1 banking day left when output is ready | URGENT | missing the deadline loses the right to refuse (Art 16f) |
 | No decision | by day 4 | senior examiner takes over | leaves one day buffer |
@@ -212,7 +212,7 @@ Other risks:
 | Unreadable item marked COMPLIANT | 0 | silent pass is the worst failure | code |
 | Rule references that exist in the library | 100% | a wrong citation weakens a refusal | code |
 | Deadline calculation correct | 100% | it's deterministic code, so anything less is a bug | unit tests + golden set |
-| Every DISCREPANT has page and region | 100% | examiner must be able to verify in seconds | code |
+| Every DISCREPANT has page and line range | 100% | examiner must be able to verify in seconds | code |
 | Key-field read accuracy after dual read | ≥ 99% | amounts and dates drive most discrepancies | golden set |
 | Red-flag recall (Risk Reviewer) | ≥ 90% | missed TBML is a regulatory risk; AML analyst is the backstop | 100 AML-prepared cases |
 | AML referral rate | ≤ 5% of presentations | more than this floods the AML team | pilot data |
@@ -255,6 +255,9 @@ So time saving alone roughly breaks even at best and doesn't cover the high end.
     {"doc_id": "D1", "type": "COMMERCIAL_INVOICE", "pages": [1, 2],
      "ocr_text": "...", "fields": {"invoice_amount": {"value": "125000.00", "ocr_confidence": 0.97, "dual_read_match": true}}}
   ],
+  "correspondence": [
+    {"corr_id": "M1", "type": "APPLICANT_MESSAGE | COURT_ORDER | OTHER", "received": "2026-12-02", "text": "..."}
+  ],
   "prior_refusals": []
 }
 ```
@@ -272,7 +275,7 @@ Document `type` enum: DRAFT, COMMERCIAL_INVOICE, PACKING_LIST, BILL_OF_LADING, A
      "status": "COMPLIANT | DISCREPANT | EXAMINER_TO_CHECK",
      "discrepancy_code": "PORT_MISMATCH",
      "rule_ref": "UCP600-20a",
-     "evidence": {"page": 1, "region": [120, 340, 410, 365]},
+     "evidence": {"page": 1, "line_start": 12, "line_end": 13},
      "basis": "B/L port of loading differs from field 44E.",
      "confidence": 0.82}
   ],
@@ -287,21 +290,21 @@ Document `type` enum: DRAFT, COMMERCIAL_INVOICE, PACKING_LIST, BILL_OF_LADING, A
 **Discrepancy codes (enum):** LATE_PRESENTATION, CREDIT_EXPIRED, LATE_SHIPMENT, AMOUNT_EXCEEDS_CREDIT, AMOUNT_TOLERANCE, QUANTITY_TOLERANCE, UNIT_PRICE, GOODS_DESCRIPTION, DATA_CONFLICT, DOCUMENT_MISSING, ORIGINALS_COUNT, NOT_SIGNED, ISSUER_MISMATCH, APPLICANT_BENEFICIARY_DETAILS, CLAUSED_TRANSPORT_DOCUMENT, ON_BOARD_NOTATION, PORT_MISMATCH, PARTIAL_SHIPMENT, TRANSHIPMENT, CONSIGNEE_NOTIFY_PARTY, INSURANCE_COVER, INSURANCE_DATE, INSURANCE_RISKS, DRAFT_ERROR, ADDITIONAL_CONDITION_NOT_MET, OTHER.
 
 ### A3. Verifier output (draft)
-`{ check_id | null, verdict: AGREE | DISAGREE | NEW_FINDING, discrepancy_code, rule_ref, evidence{page, region}, basis }`
+`{ check_id | null, verdict: AGREE | DISAGREE | NEW_FINDING, discrepancy_code, rule_ref, evidence{page, line_start, line_end}, basis }`
 
 ### A4. Case output to the review queue (draft)
-`{ case_id, case_status: READY_FOR_EXAMINER | URGENT | SENIOR_REVIEW | ON_HOLD | LEGAL_HOLD | NEEDS_MANUAL, deadline, banking_days_left, checks_to_see_first[], draft_discrepancies[], unreadable_items[], verifier_disagreements[], injection_detected, guardrail_events[], versions{} }`
-ON_HOLD shows no reason to trade ops.
+`{ case_id, as_of, case_status: READY_FOR_EXAMINER | URGENT | SENIOR_REVIEW | ON_HOLD | LEGAL_HOLD | NEEDS_MANUAL, priority_flags[URGENT | SENIOR_REVIEW], aml_hold: true | false, deadline, banking_days_left, senior_takeover_due, checks[], checks_to_see_first[], draft_discrepancies[], unreadable_items[], verifier_disagreements[], injection_detected, guardrail_events[], versions{} }`
+ON_HOLD shows no reason to trade ops. Status precedence: LEGAL_HOLD > ON_HOLD > NEEDS_MANUAL > URGENT > SENIOR_REVIEW > READY_FOR_EXAMINER; `priority_flags[]` keeps urgency visible on a held case and never carries an AML reason (D7).
 
 ### A5. Risk output (AML store only)
 `{ case_id, red_flags[{code, evidence, source, severity: LOW | MEDIUM | HIGH}], screening_refs[], refer: true | false, versions{} }`
 
 **Red-flag codes (enum):** PRICE_ANOMALY, QUANTITY_ANOMALY, GOODS_INCONSISTENT_WITH_CLIENT_PROFILE, DUAL_USE_GOODS, SANCTIONS_SCREENING_HIT, VESSEL_RISK, ROUTING_ANOMALY, PARTY_RISK, DOCUMENT_ALTERATION_SIGNS, OTHER.
 
-### A6. Open questions for me
-1. Is USD 1,000,000 the right senior-review tier, or should it follow our authority matrix by client risk?
-2. Should the Verifier re-check all checks blind, or only DISCREPANT ones plus the key terms (cheaper)?
-3. Which holiday calendar applies when the place of presentation and our processing centre differ?
-4. An MT707 arrives after documents are presented and the beneficiary hasn't accepted it yet: which checklist version do we examine against? (Art 10)
-5. Where will the model be hosted for production, and does that meet the bank's data policy?
-6. Who owns rules-library updates when ICC publishes new opinions?
+### A6. Open questions (all resolved, see `docs/decisions.md`)
+1. Is USD 1,000,000 the right senior-review tier, or should it follow our authority matrix by client risk? **Resolved (D30.1):** keep USD 1,000,000 equivalent (A).
+2. Should the Verifier re-check all checks blind, or only DISCREPANT ones plus the key terms (cheaper)? **Resolved (D30.2):** all DISCREPANT checks plus the key terms, blind.
+3. Which holiday calendar applies when the place of presentation and our processing centre differ? **Resolved (D30.3):** place of presentation only.
+4. An MT707 arrives after documents are presented and the beneficiary hasn't accepted it yet: which checklist version do we examine against? (Art 10) **Resolved (D30.4):** the latest checklist whose amendments are accepted; an unaccepted MT707 is shown as EXAMINER_TO_CHECK (`AMENDMENT_NOT_ACCEPTED`).
+5. Where will the model be hosted for production, and does that meet the bank's data policy? **Resolved (D30.5):** production item, out of build scope.
+6. Who owns rules-library updates when ICC publishes new opinions? **Resolved (D30.6):** Trade Ops policy owns `rules/`; changes need the product owner's OK.
