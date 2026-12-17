@@ -14,7 +14,7 @@ for _p in (REPO, REPO / "schemas"):
     sys.path.insert(0, str(_p))
 import validate as V  # noqa: E402
 from aml.store import Store  # noqa: E402
-from aml.tools import RiskSession  # noqa: E402
+from aml.tools import RiskSession, RiskToolError  # noqa: E402
 from coordinator import desk, handoff, intake, stub  # noqa: E402
 from coordinator.routing import next_trade  # noqa: E402
 from coordinator.state import DeskError, Workspace  # noqa: E402
@@ -43,6 +43,11 @@ def ws(tmp_path):
 def risk_submits(ws, refer=False, flags=(), case=CASE):
     h = RiskSession(ws).handlers()
     task = h["get_risk_task"](dict(SV, case_id=case))
+    for tool, args in stub.risk_lookups(task):               # D65
+        try:
+            h[tool](args)
+        except RiskToolError:
+            pass                                             # no data for stub goods: the call still counts
     h["submit_risk_record"](dict(stub.risk_record(task), refer=refer, red_flags=list(flags)))
 
 
@@ -115,16 +120,11 @@ def test_start_creates_state_and_logs_intake(ws):
         desk.start(ws, CASE)
 
 
-@pytest.mark.parametrize("change,message", [
-    (lambda p: p.update(amount=125000.0), "INPUT_INVALID"),
-    (lambda p: p.update(credit_ref="ILC-MOCK-0002"), "INPUT_INVALID"),
-    (lambda p: p.update(checklist_version="CL-ILC-MOCK-0001-v7"), "the credit gives CL-ILC-MOCK-0001-v1"),
-])
-def test_invalid_input_creates_nothing(tmp_path, change, message):
-    ws = Workspace(tmp_path / "desk", sample_copy(tmp_path, 1, change).parent)
-    with pytest.raises(DeskError, match=message):
-        desk.start(ws, CASE)
-    assert not ws.base.exists()
+def test_an_unknown_case_creates_nothing(ws):
+    """A mistyped case ID is refused. Input that exists but can't be used opens a case (test_guardrails.py, D61)."""
+    with pytest.raises(DeskError, match="no such case"):
+        desk.start(ws, "CASE-0099")
+    assert not ws.state_dir.exists()
 
 
 def test_intake_flags_key_fields_only():
@@ -349,10 +349,15 @@ def test_missing_evidence_is_accepted_but_downgraded(ws):
 # ---------------------------------------------------------------- limits
 
 def test_step_limit_seven(ws):
+    """Every agent fails once and then delivers, so nothing stops the case before the limit does (D60)."""
     desk.start(ws, CASE)
     play_risk(ws, "CLEAR")
-    for _ in range(6):
+    for due in ("TERMS_INTERPRETER", "DOCUMENT_EXAMINER", "DISCREPANCY_VERIFIER"):
         desk.accept(ws, CASE, failed=True)
+        stub.submit(ws, CASE, **({"verdict": "DISAGREE"} if due == "DISCREPANCY_VERIFIER" else {}))
+        desk.accept(ws, CASE)
+        if due == "TERMS_INTERPRETER":
+            desk.signoff(ws, CASE, "Senior Examiner A")
     state = ws.load(CASE)
     assert state["step_count"] == 7 and state["trade_status"] == "CLOSED" and desk.next_step(ws, CASE) == "DONE"
     out = output(ws)
@@ -364,11 +369,12 @@ def test_step_limit_seven(ws):
 
 def test_finishing_on_step_seven_is_not_a_limit_stop(ws):
     stub.advance(ws, CASE, "DOCUMENT_EXAMINER")
-    for _ in range(3):
+    for opts in ({}, {"verdict": "DISAGREE"}):
         desk.accept(ws, CASE, failed=True)
-    for _ in range(2):
-        stub.submit(ws, CASE)
+        stub.submit(ws, CASE, **opts)
         desk.accept(ws, CASE)
+    stub.submit(ws, CASE)                                    # the rework is step 7
+    desk.accept(ws, CASE)
     assert ws.load(CASE)["step_count"] == 7 and desk.next_step(ws, CASE) == "DONE"
     assert output(ws)["case_status"] == "ON_HOLD" and output(ws)["guardrail_events"] == []   # advance() fails the risk track
 
@@ -497,7 +503,7 @@ def test_no_red_flag_term_reaches_the_trade_side(ws, risk):
     terms, allow = V.tipping_off()
     store = Store(base=ws.base).root
     files = [p for p in ws.base.rglob("*") if p.is_file() and store not in p.parents]
-    assert {p.parent.name for p in files} == {"state", "traces"}
+    assert {p.relative_to(ws.base).as_posix().split("/")[0] for p in files} == {"state", "traces", "review_queue.json"}
     for p in files:
         text = p.read_text(encoding="utf-8")
         assert not V.matched_terms(text, terms, allow), p

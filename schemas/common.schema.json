@@ -53,14 +53,14 @@
     "priority_flag": {"enum": ["URGENT", "SENIOR_REVIEW"]},
     "status_reason": {"enum": [
       "KILL_SWITCH", "MODEL_UNAVAILABLE", "TRIGGER_NOT_SUPPORTED", "HANDOFF_LIMIT", "NO_STATE_CHANGE",
-      "HANDOFF_REJECTED", "INPUT_INVALID", "LEGAL_TRIGGER"],
+      "HANDOFF_REJECTED", "INPUT_INVALID", "LEGAL_TRIGGER", "OUTPUT_BLOCKED"],
       "description": "Never set when case_status is ON_HOLD (no reason shown to trade ops)."},
     "unreadable_reason": {"enum": [
       "LOW_OCR_CONFIDENCE", "DUAL_READ_MISMATCH", "NON_ENGLISH_DOCUMENT", "PAGE_ILLEGIBLE", "PAGE_MISSING"]},
     "override_reason": {"enum": [
       "LOW_OCR_CONFIDENCE", "DUAL_READ_MISMATCH", "NON_ENGLISH_DOCUMENT", "RULE_REF_NOT_IN_LIBRARY",
       "RULE_REF_NOT_ALLOWED_FOR_CODE", "MISSING_EVIDENCE", "VERIFIER_DISPUTE_UNRESOLVED",
-      "AMENDMENT_NOT_ACCEPTED", "FLAGGED_FIELD_MARKED_COMPLIANT"]},
+      "AMENDMENT_NOT_ACCEPTED", "FLAGGED_FIELD_MARKED_COMPLIANT", "INJECTION_DETECTED", "NOT_VERIFIED"]},
     "component": {"enum": ["COORDINATOR", "INTAKE", "TERMS_INTERPRETER", "DOCUMENT_EXAMINER", "DISCREPANCY_VERIFIER"],
       "description": "Trade-side components only. The Trade Risk Reviewer never appears in trade state or output."},
 
@@ -137,6 +137,29 @@
         "reason": {"$ref": "#/$defs/override_reason"}
       }
     },
+    "also_docs": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["doc_id", "evidence"],
+        "properties": {
+          "doc_id": {"$ref": "#/$defs/doc_id"},
+          "evidence": {"$ref": "#/$defs/evidence"}
+        }
+      },
+      "description": "COMPLIANT checks only: other documents the same result was read on, each with its own page and lines (D63)."
+    },
+    "coverage_gap": {
+      "type": "object", "additionalProperties": false,
+      "required": ["term_id", "doc_id", "reason", "status"],
+      "properties": {
+        "term_id": {"$ref": "#/$defs/term_id"},
+        "doc_id": {"anyOf": [{"$ref": "#/$defs/doc_id"}, {"type": "null"}]},
+        "reason": {"enum": ["NOT_EXAMINED", "NO_DOCUMENT_PRESENTED"]},
+        "status": {"const": "EXAMINER_TO_CHECK"}
+      },
+      "description": "A checklist term nobody checked on a document it applies to (D63)."
+    },
     "guardrail_event": {
       "type": "object", "additionalProperties": false,
       "required": ["type", "component", "detail", "step"],
@@ -144,7 +167,7 @@
         "type": {"enum": [
           "INJECTION_DETECTED", "BLOCKED_TERM_IN_OUTPUT", "HANDOFF_REJECTED", "TOOL_NOT_ALLOWED",
           "RULE_REF_BLOCKED", "EVIDENCE_MISSING", "KEY_FIELD_DOWNGRADED", "LEGAL_TRIGGER", "KILL_SWITCH",
-          "LOOP_LIMIT", "NO_STATE_CHANGE", "TRIGGER_NOT_SUPPORTED"]},
+          "LOOP_LIMIT", "NO_STATE_CHANGE", "TRIGGER_NOT_SUPPORTED", "INPUT_INVALID"]},
         "component": {"$ref": "#/$defs/component"},
         "detail": {"type": "string", "maxLength": 300, "description": "Never names a blocked term."},
         "step": {"type": "integer", "minimum": 0}

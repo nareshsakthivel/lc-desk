@@ -6,25 +6,26 @@
   "type": "object", "additionalProperties": false,
   "required": ["schema_version", "case_id", "as_of", "presentation_date", "case_status", "priority_flags", "aml_hold",
                "deadline", "banking_days_left", "senior_takeover_due", "checks", "gate_overrides",
-               "checks_to_see_first", "draft_discrepancies", "unreadable_items", "verifier_disagreements",
+               "checks_to_see_first", "coverage_gaps", "draft_discrepancies", "unreadable_items", "verifier_disagreements",
                "injection_detected", "guardrail_events", "versions"],
   "properties": {
     "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
     "case_id": {"$ref": "common.schema.json#/$defs/case_id"},
-    "as_of": {"$ref": "common.schema.json#/$defs/iso_date"},
-    "presentation_date": {"$ref": "common.schema.json#/$defs/iso_date"},
+    "as_of": {"anyOf": [{"$ref": "common.schema.json#/$defs/iso_date"}, {"type": "null"}]},
+    "presentation_date": {"anyOf": [{"$ref": "common.schema.json#/$defs/iso_date"}, {"type": "null"}]},
     "case_status": {"$ref": "common.schema.json#/$defs/case_status"},
     "status_reason": {"$ref": "common.schema.json#/$defs/status_reason"},
     "notice": {"const": "AUTOMATED PROCESSING WAS STOPPED. TREAT AUTOMATED SCREENING AS NOT COMPLETED. STANDARD MANUAL SANCTIONS/AML SCREENING IS REQUIRED BEFORE ANY PAYMENT OR REFUSAL.",
-      "description": "On every case stopped by the kill switch, and on no other (D41). One fixed sentence, so it says nothing about a single case."},
+      "description": "On every case closed before the case was fully processed: kill switch (D41), legal hold and invalid input (D54), and on no other. One fixed sentence, so it says nothing about a single case."},
     "priority_flags": {"type": "array", "uniqueItems": true, "items": {"$ref": "common.schema.json#/$defs/priority_flag"}},
     "aml_hold": {"type": "boolean"},
-    "deadline": {"$ref": "common.schema.json#/$defs/iso_date"},
-    "banking_days_left": {"type": "integer", "minimum": 0},
-    "senior_takeover_due": {"$ref": "common.schema.json#/$defs/iso_date"},
+    "deadline": {"anyOf": [{"$ref": "common.schema.json#/$defs/iso_date"}, {"type": "null"}]},
+    "banking_days_left": {"type": ["integer", "null"], "minimum": 0},
+    "senior_takeover_due": {"anyOf": [{"$ref": "common.schema.json#/$defs/iso_date"}, {"type": "null"}]},
     "checks": {"type": "array", "items": {"$ref": "#/$defs/case_check"}},
     "gate_overrides": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/gate_override"}},
     "checks_to_see_first": {"type": "array", "uniqueItems": true, "items": {"$ref": "common.schema.json#/$defs/check_id"}},
+    "coverage_gaps": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/coverage_gap"}},
     "draft_discrepancies": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/draft_discrepancy"}},
     "unreadable_items": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/unreadable_item"}},
     "verifier_disagreements": {"type": "array", "items": {"$ref": "#/$defs/verifier_disagreement"}},
@@ -38,7 +39,10 @@
     {"if": {"properties": {"case_status": {"const": "ON_HOLD"}}, "required": ["case_status"]},
      "then": {"not": {"required": ["status_reason"]}, "properties": {"aml_hold": {"const": true}}}},
     {"if": {"properties": {"aml_hold": {"const": true}}, "required": ["aml_hold"]},
-     "then": {"properties": {"case_status": {"enum": ["ON_HOLD", "LEGAL_HOLD"]}}}}
+     "then": {"properties": {"case_status": {"enum": ["ON_HOLD", "LEGAL_HOLD"]}}}},
+    {"if": {"not": {"properties": {"status_reason": {"const": "INPUT_INVALID"}}, "required": ["status_reason"]}},
+     "then": {"properties": {"as_of": {"type": "string"}, "presentation_date": {"type": "string"}, "deadline": {"type": "string"},
+                             "banking_days_left": {"type": "integer"}, "senior_takeover_due": {"type": "string"}}}}
   ],
   "$defs": {
     "case_check": {
@@ -58,7 +62,8 @@
         "rule_ref": {"anyOf": [{"$ref": "common.schema.json#/$defs/rule_ref"}, {"type": "null"}]},
         "evidence": {"$ref": "common.schema.json#/$defs/nullable_evidence"},
         "basis": {"$ref": "common.schema.json#/$defs/basis"},
-        "confidence": {"$ref": "common.schema.json#/$defs/confidence"}
+        "confidence": {"$ref": "common.schema.json#/$defs/confidence"},
+        "also_docs": {"$ref": "common.schema.json#/$defs/also_docs"}
       }
     },
     "verifier_disagreement": {

@@ -28,7 +28,8 @@
         "status": {"$ref": "common.schema.json#/$defs/check_status"},
         "discrepancy_code": {"anyOf": [{"$ref": "common.schema.json#/$defs/discrepancy_code"}, {"type": "null"}]},
         "rule_ref": {"anyOf": [{"$ref": "common.schema.json#/$defs/rule_ref"}, {"type": "null"}]},
-        "evidence": {"$ref": "common.schema.json#/$defs/nullable_evidence"}
+        "evidence": {"$ref": "common.schema.json#/$defs/nullable_evidence"},
+        "also_docs": {"$ref": "common.schema.json#/$defs/also_docs"}
       }
     }
   }

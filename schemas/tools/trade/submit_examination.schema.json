@@ -7,7 +7,7 @@
     "arguments": {"$ref": "../../examiner_output.schema.json"},
     "result": {
       "type": "object", "additionalProperties": false,
-      "required": ["schema_version", "accepted", "gate_findings", "errors"],
+      "required": ["schema_version", "accepted", "gate_findings", "coverage_gaps", "errors"],
       "properties": {
         "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
         "accepted": {"type": "boolean"},
@@ -22,6 +22,8 @@
             }
           }
         },
+        "coverage_gaps": {"type": "array", "items": {"$ref": "../../common.schema.json#/$defs/coverage_gap"},
+          "description": "Terms not yet checked on a document they apply to. Add them and submit again (D63)."},
         "errors": {"type": "array", "items": {"type": "string", "maxLength": 300}}
       }
     },

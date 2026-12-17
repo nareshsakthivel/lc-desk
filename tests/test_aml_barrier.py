@@ -1,11 +1,11 @@
-"""D34, D45: trade-side code reaches AML only through two functions of aml.gate, and each returns only a bool.
+"""D34, D45, D56: trade-side code reaches AML only through three functions of aml.gate, and each returns only a bool.
 
 Static scan (nothing is imported or run). Every Python file outside `aml/` and `tests/` is scanned,
 including `mcp-server/`.
 
 Trade-side files (everything except mcp-server/) fail if they
   - contain the text "aml_store" anywhere, or
-  - import anything from `aml` other than get_hold and risk_track from aml.gate.
+  - import anything from `aml` other than get_hold, risk_track and report_block from aml.gate.
 
 mcp-server/ files (P4 rule) fail if they
   - contain the text "aml_store" anywhere, or
@@ -21,7 +21,7 @@ REPO = Path(__file__).resolve().parents[1]
 EXCLUDED_DIRS = {"aml", "tests", ".git", ".venv", "venv", "__pycache__", "aml_store"}
 MCP_DIR = "mcp-server"
 RISK_REGISTRATION = "register_risk_tools"
-GATE_FUNCTIONS = {"get_hold", "risk_track"}
+GATE_FUNCTIONS = {"get_hold", "risk_track", "report_block"}
 
 
 def scanned_files(root: Path):
@@ -111,7 +111,7 @@ def test_no_trade_code_reads_aml_store():
 def test_scanner_catches_trade_violations(tmp_path):
     (tmp_path / "agents").mkdir()
     (tmp_path / "agents" / "ok.py").write_text("from aml.gate import get_hold\n")
-    (tmp_path / "agents" / "ok2.py").write_text("from aml.gate import risk_track\n")
+    (tmp_path / "agents" / "ok2.py").write_text("from aml.gate import report_block, risk_track\n")
     (tmp_path / "agents" / "imp3.py").write_text("from aml.gate import get_hold, Store\n")
     (tmp_path / "agents" / "path.py").write_text("open('aml_store/CASE-1.json')\n")
     (tmp_path / "agents" / "imp.py").write_text("from aml.store import load\n")

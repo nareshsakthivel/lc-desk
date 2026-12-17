@@ -10,5 +10,6 @@
   },
   "invalid_03_expiry_before_issue.json": {
     "reject": "EXPIRY_BEFORE_ISSUE"
-  }
+  },
+  "valid_04_sanctions_clause.json": {}
 }

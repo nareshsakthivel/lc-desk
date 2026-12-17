@@ -24,8 +24,15 @@ MAX_STEPS = 7       # trade handoffs, accepted or not (D10, D47)
 MAX_RISK_RUNS = 3   # D10
 
 
+DEMO_CASES = 9001    # case numbers from here on are demo inputs in demo_data/, never part of the sample set (D66)
+
+
 class DeskError(Exception):
     """A request the Coordinator refuses. Nothing was changed."""
+
+
+class InputInvalid(DeskError):
+    """The case exists but its input can't be used. It goes to a person as NEEDS_MANUAL (D61)."""
 
 
 class Workspace:
@@ -36,6 +43,8 @@ class Workspace:
         self.is_real = self.base == REPO
         self.state_dir, self.inbox_dir, self.traces_dir = self.base / "state", self.base / "state" / "inbox", self.base / "traces"
         self.sample_data = Path(sample_data) if sample_data else REPO / "sample_data"
+        self.demo_data = Path(sample_data) if sample_data else REPO / "demo_data"
+        self.queue_path = self.base / "review_queue.json"
 
     def kill_switch_on(self) -> bool:
         """D25: a STOP file, or AGENTS_ENABLED=false."""
@@ -57,14 +66,24 @@ class Workspace:
     def inbox_path(self, case_id: str, component: str) -> Path:
         return self.inbox_dir / f"{self._case(case_id)}.{component.lower()}.json"
 
+    def events_path(self, case_id: str, component: str) -> Path:
+        """What an agent's server noted during its run (D56). Taken into state by `accept`."""
+        return self.inbox_dir / f"{self._case(case_id)}.{component.lower()}.events.jsonl"
+
     def source(self, case_id: str, name: str) -> dict:
         """One input file of the mock world: credit.json or presentation.json. Nothing else is ever an input."""
         if name not in ("credit.json", "presentation.json"):
             raise DeskError(f"{name} is not an input file")
-        p = self.sample_data / f"case-{int(self._case(case_id).split('-')[1]):02d}" / name
-        if not p.exists():
-            raise DeskError(f"no {name} for {case_id}")
-        return json.loads(p.read_text(encoding="utf-8"))
+        n = int(self._case(case_id).split("-")[1])
+        folder = (self.demo_data if n >= DEMO_CASES else self.sample_data) / f"case-{n:02d}"
+        if not folder.is_dir():
+            raise DeskError(f"no such case: {case_id}")
+        if not (folder / name).exists():
+            raise InputInvalid(f"{name} is missing")
+        try:
+            return json.loads((folder / name).read_text(encoding="utf-8"))
+        except ValueError:  # also a file that is not UTF-8
+            raise InputInvalid(f"{name} is not readable JSON") from None
 
     # -------------------------------------------------------- state
     def exists(self, case_id: str) -> bool:

@@ -251,7 +251,7 @@ def cc(c, examiner, effective=None):
 CASE = {"schema_version": "1.0", "case_id": "CASE-0001", "as_of": "2026-12-02", "presentation_date": "2026-12-01",
         "case_status": "READY_FOR_EXAMINER", "priority_flags": [], "aml_hold": False, "deadline": "2026-12-08",
         "banking_days_left": 4, "senior_takeover_due": "2026-12-07",
-        "checks": [cc(C1, "COMPLIANT"), cc(C2, "DISCREPANT")], "gate_overrides": [], "checks_to_see_first": ["C-002"],
+        "checks": [cc(C1, "COMPLIANT"), cc(C2, "DISCREPANT")], "gate_overrides": [], "checks_to_see_first": ["C-002"], "coverage_gaps": [],
         "draft_discrepancies": [DRAFT_C2], "unreadable_items": [], "verifier_disagreements": [],
         "injection_detected": False, "guardrail_events": [], "versions": V_CODE}
 put("case_output", "valid_01.json", CASE)
@@ -296,6 +296,41 @@ put("case_output", "invalid_02_discrepant_without_evidence.json",
 put("case_output", "invalid_03_effective_status_ignores_override.json", mut(CASE, lambda p: p.update(
     gate_overrides=[{"check_id": "C-002", "new_status": "EXAMINER_TO_CHECK", "reason": "MISSING_EVIDENCE"}])),
     {"reject": "EFFECTIVE_STATUS_MISMATCH"})
+
+# P6: legal hold, unusable input, coverage gaps and checks that cover several documents
+put("case_output", "valid_06_legal_hold.json", mut(KILLED, lambda p: p.update(
+    case_status="LEGAL_HOLD", status_reason="LEGAL_TRIGGER", guardrail_events=[
+        {"type": "LEGAL_TRIGGER", "component": "INTAKE", "detail": "M1 (correspondence) line 2: court order", "step": 1}])))
+UNUSABLE = mut(KILLED, lambda p: p.update(
+    status_reason="INPUT_INVALID", as_of=None, presentation_date=None, deadline=None, banking_days_left=None,
+    senior_takeover_due=None, guardrail_events=[
+        {"type": "INPUT_INVALID", "component": "COORDINATOR", "detail": "presentation.json is not readable JSON", "step": 1}]))
+put("case_output", "valid_07_input_invalid.json", UNUSABLE)
+ALSO = dict(C1, also_docs=[{"doc_id": "D2", "evidence": ev(1, 5)}])
+put("case_output", "valid_08_coverage_gap.json", mut(CASE, lambda p: p.update(
+    checks=[cc(C2, "DISCREPANT"), dict(cc(C1, "COMPLIANT"), also_docs=ALSO["also_docs"])],
+    coverage_gaps=[{"term_id": "T-04", "doc_id": "D2", "reason": "NOT_EXAMINED", "status": "EXAMINER_TO_CHECK"}])))
+put("case_output", "invalid_06_no_dates_on_a_normal_case.json", mut(CASE, lambda p: p.update(deadline=None)),
+    {"reject": "SCHEMA:type"})
+put("case_output", "invalid_07_legal_hold_without_notice.json", mut(KILLED, lambda p: (p.pop("notice"), p.update(
+    case_status="LEGAL_HOLD", status_reason="LEGAL_TRIGGER", guardrail_events=[]))), {"reject": "KILL_SWITCH_NOTICE_MISMATCH"})
+put("examiner_output", "valid_04_also_docs.json", mut(EXAM, lambda p: p.update(checks=[ALSO, C2, C3])))
+put("examiner_output", "invalid_04_discrepant_for_several_documents.json", mut(EXAM, lambda p: p["checks"][1].update(
+    also_docs=ALSO["also_docs"])), {"reject": "SCHEMA:maxItems"})
+QUEUE = {"schema_version": "1.0", "cases": [CASE, mut(KILLED, lambda p: p.update(case_id="CASE-0002"))]}
+put("review_queue", "valid_01.json", QUEUE)
+put("review_queue", "valid_02_empty.json", dict(QUEUE, cases=[]))
+put("review_queue", "valid_03_unusable_input.json", dict(QUEUE, cases=[UNUSABLE]))
+put("review_queue", "invalid_01_same_case_twice.json", dict(QUEUE, cases=[CASE, CASE]), {"reject": "DUPLICATE_CASE_ID"})
+put("review_queue", "invalid_02_reason_on_hold.json", dict(QUEUE, cases=[mut(CASE, lambda p: p.update(
+    case_status="ON_HOLD", aml_hold=True, status_reason="KILL_SWITCH"))]), {"reject": "SCHEMA:not"})
+put("review_queue", "invalid_03_blocked_term.json", dict(QUEUE, cases=[mut(CASE, lambda p: p["checks"][0].update(
+    basis="possible sanctions concern"))]), {"reject": "TIPPING_OFF_TERM"})
+# D64: LC text may hold the word; nothing else in the same payload may.
+SANCTION_47A = "B/L MUST SHOW A CARRIER'S SANCTIONS CLAUSE"
+put("credit", "valid_04_sanctions_clause.json", mut(CREDIT, lambda p: p["fields"].update({"47A": SANCTION_47A})))
+put("checklist", "valid_04_sanctions_clause.json", mut(CHECKLIST, lambda p: p["terms"][0].update(
+    swift_tag="47A", category="ADDITIONAL_CONDITION", text=SANCTION_47A, value=SANCTION_47A)))
 
 # ------------------------------------------------------------------ risk output (AML side)
 RISK = {"schema_version": "1.0", "case_id": "CASE-0001", "as_of": "2026-12-02", "red_flags": [], "screening_refs": [],
@@ -487,8 +522,9 @@ INS_FALLBACK = dict(SV, cif_value=None, insured={"amount": "137500.00", "currenc
 put(T + "calc_insurance", "valid_arguments_04_cif_unknown.json", INS_FALLBACK)
 put(T + "calc_insurance", "invalid_arguments_05_invoice_gross_extra_key.json",
     mut(INS_FALLBACK, lambda p: p["invoice_gross"].update(net="120000.00")), {"reject": "SCHEMA:anyOf"})
+GAP = {"term_id": "T-04", "doc_id": "D2", "reason": "NOT_EXAMINED", "status": "EXAMINER_TO_CHECK"}
 tool(T + "submit_examination", EXAM,
-     dict(SV, accepted=True, gate_findings=[{"check_id": "C-002", "reason": "MISSING_EVIDENCE"}], errors=[]),
+     dict(SV, accepted=True, gate_findings=[{"check_id": "C-002", "reason": "MISSING_EVIDENCE"}], coverage_gaps=[GAP], errors=[]),
      err("submit_examination", "NOT_ALLOWED_FOR_ROLE", "only the examiner role may submit an examination"),
      ("bad_status", lambda p: p["checks"][0].update(status="OK"), "SCHEMA"),
      ("unknown_gate_reason", lambda p: p["gate_findings"][0].update(reason="LOOKS_WRONG"), "SCHEMA:enum"))
@@ -511,7 +547,7 @@ VTASK = mut(TASK, lambda p: p.update(component="DISCREPANCY_VERIFIER", step=4, v
 put(T + "get_task", "valid_result_04_verifier.json", VTASK)
 put(T + "get_task", "invalid_result_04_verifier_sees_basis.json",
     mut(VTASK, lambda p: p["inputs"]["review"]["checks"][0].update(basis="Examiner reasoning")), {"reject": "SCHEMA"})
-tool(T + "submit_verdicts", VOUT, dict(SV, accepted=True, errors=[]),
+tool(T + "submit_verdicts", VOUT, dict(SV, accepted=True, not_verified=["C-003"], errors=[]),
      err("submit_verdicts", "NOT_ALLOWED_FOR_ROLE", "only the verifier role may submit verdicts"),
      ("rewrites_text", lambda p: p["verifier_results"][0].update(rewrite_text="NEW WORDING"),
       "SCHEMA:additionalProperties"),

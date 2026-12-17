@@ -1,4 +1,4 @@
-"""The one AML gate (D34, D45): trade code's only access to the AML side. Two functions, and only a bool ever comes back.
+"""The one AML gate (D34, D45, D56): trade code's only access to the AML side. Three functions, and only a bool comes back.
 
 get_hold(case_id)                        True: the case goes ON_HOLD with no reason shown.
     hold = (record says refer: true  OR  an alert exists)  AND  not released
@@ -7,6 +7,9 @@ risk_track(case_id, event, run, as_of)   True: the risk track is closed.
     OPENED      a new case: anything an earlier run left is archived                     -> False
     RUN_ENDED   is there a valid record from this run? Changes nothing                   -> True / False
     RUN_FAILED  the run ended without one. Logged; on run 3 an analyst alert is written  -> True on run 3, else False
+report_block(case_id, ..., places)       True: the AML side has noted that a blocked term was stopped on the trade side.
+    Kept apart from the D33 alerts, because those set a hold and this must not: a word an agent copied from a document says
+    nothing about the case.
 
 The Coordinator asks get_hold only after the risk track has closed (D32). True from risk_track says only that it ended:
 a clean result, a referral and a third failure all look the same.
@@ -60,4 +63,15 @@ def risk_track(case_id: str, event: str, run: int, as_of: str, store: Store | No
         return False
     store.write_alert({"schema_version": "1.0", "case_id": case_id, "as_of": as_of, "alert_type": "RISK_REVIEW_FAILED",
                        "attempts": MAX_RISK_RUNS})
+    return True
+
+
+def report_block(case_id: str, as_of: str, component: str, step: int, places: list[str], store: Store | None = None,
+                 base=None) -> bool:
+    store = store or Store(base=base)
+    try:
+        store.append_block({"schema_version": "1.0", "case_id": case_id, "as_of": as_of, "alert_type": "BLOCKED_TERM",
+                            "component": component, "step": step, "places": list(places)})
+    except (StoreError, OSError):
+        return False
     return True

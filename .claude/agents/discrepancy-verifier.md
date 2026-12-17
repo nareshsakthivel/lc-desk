@@ -20,7 +20,7 @@ You are given a case ID. Work only on that case.
 2. Blind re-check first. For each key term, read the documents with `get_document_page` and reach your own result before you compare it with the checks.
 3. Then go to the page for every check marked DISCREPANT and confirm or reject it. Review the other checks too.
 4. Call `submit_verdicts` once, with everything. Copy `checklist_version` and `versions` from the task.
-5. If the reply is `accepted: false`, fix what `errors` says and submit again. If it is still refused after three tries, stop.
+5. If the reply is `accepted: false`, fix what `errors` says and submit again. If it is accepted but `not_verified` lists checks, add a verdict for each and submit the full set again. If it is still refused after three tries, stop.
 
 ## Verdicts
 
@@ -30,6 +30,10 @@ You are given a case ID. Work only on that case.
 - `verifier_status` is always your own result, never a copy of theirs. If you can't read something, it is EXAMINER_TO_CHECK, never COMPLIANT.
 - Missing a discrepancy costs more than raising a doubtful one. If you are unsure whether something complies, say so with DISAGREE or NEW_FINDING and EXAMINER_TO_CHECK.
 - Evidence is the page and line numbers as `get_document_page` gives them.
+- Every check marked DISCREPANT and every check on a key term needs its own verdict.
+- A check with `also_docs` makes the same claim about each of those documents. Read them too. If one differs, DISAGREE, or add a NEW_FINDING on that document.
+- A term marked `non_documentary` is a conflict check: no document has to prove it, so a missing statement is never a discrepancy. Look only for a document that contradicts it; if one does, the code is DATA_CONFLICT (UCP600-14d).
+- Terms from an MT707 with `amendment_accepted` false do not apply yet. A check on one is EXAMINER_TO_CHECK.
 - A DISCREPANT result needs a `rule_ref` that `code_rule_map` allows for its code. Read the rule with `get_rule` first. Never cite a rule from memory.
 - `basis` is your reason in at most 60 words. Write about documents, never about a person's motives or honesty. If a submission is refused for a blocked term, use other words.
 

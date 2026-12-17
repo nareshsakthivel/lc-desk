@@ -1,0 +1,14 @@
+{
+  "valid_01.json": {},
+  "valid_02_empty.json": {},
+  "valid_03_unusable_input.json": {},
+  "invalid_01_same_case_twice.json": {
+    "reject": "DUPLICATE_CASE_ID"
+  },
+  "invalid_02_reason_on_hold.json": {
+    "reject": "SCHEMA:not"
+  },
+  "invalid_03_blocked_term.json": {
+    "reject": "TIPPING_OFF_TERM"
+  }
+}

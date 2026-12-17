@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/review_queue.schema.json",
+  "title": "review_queue.json: what the examiner sees (D32, D57)",
+  "description": "One record per closed case, each a full case output. Sorted by status precedence (D7), then deadline, then case_id.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "cases"],
+  "properties": {
+    "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+    "cases": {"type": "array", "items": {"$ref": "case_output.schema.json"}}
+  }
+}

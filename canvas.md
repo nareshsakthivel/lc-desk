@@ -105,7 +105,7 @@ Three agents, one LLM step, one code supervisor, one code intake.
 
 **Why separate agents:** owners and knowledge are different; the Verifier needs a clean context to judge independently; and red-flag details must never go into a refusal notice (tipping off).
 
-**Information barrier:** the Risk Reviewer writes only to the AML store. The coordinator gets one value from it: `aml_hold` true/false, through one AML-side function `get_hold(case_id)`, and from `risk_track` only whether that track has ended (D45); no other trade code reads the AML store, and a test enforces this (D34). Trade state, traces, the review queue and the discrepancy list never hold red-flag detail.
+**Information barrier:** the Risk Reviewer writes only to the AML store. The coordinator gets one value from it: `aml_hold` true/false, through one AML-side function `get_hold(case_id)`, and from `risk_track` only whether that track has ended (D45). `report_block` tells AML where a blocked term was stopped, never which, and never sets a hold (D56). No other trade code reads the AML store, and a test enforces this (D34). Trade state, traces, the review queue and the discrepancy list never hold red-flag detail.
 
 **Patterns used:** pipeline, parallel agents, tool use, reflection, human sign-off gate.
 
@@ -146,7 +146,8 @@ For every check: term, document, field, value found, value expected, status (COM
 | `checks[]`, `draft_discrepancies[]`, `unreadable_items[]` | Document Examiner | Verifier, Coordinator |
 | `verifier_results[]` | Discrepancy Verifier | Coordinator, Examiner (one rework) |
 | `gate_overrides[]` (check_id, new_status, reason) | Coordinator (guardrail code), D31 | review queue (as `effective_status`) |
-| `injection_detected`, `guardrail_events[]` | Coordinator (guardrail code) | review queue |
+| `injection_detected`, `guardrail_events[]`, `coverage_gaps[]` | Coordinator (guardrail code) | review queue |
+| `checklist_returned`, `checklist_returns[]` | Coordinator, from the senior examiner's action (D62) | Terms Interpreter |
 | `aml_hold` | Coordinator, from `get_hold` only (D34) | review queue (shown only as "on hold") |
 | red flags, screening refs, referral | Trade Risk Reviewer, **in the AML store only** | AML analyst |
 
@@ -170,7 +171,11 @@ Every presentation is checked by a person before anything goes out. Maker-checke
 | Presentation amount | ≥ USD 1,000,000 equivalent (A) | senior examiner reviews too | loss on a wrong payment grows with amount (A: in line with a typical authority matrix) |
 | Deadline | ≤ 1 banking day left when output is ready | URGENT | missing the deadline loses the right to refuse (Art 16f) |
 | No decision | by day 4 | senior examiner takes over | leaves one day buffer |
-| Injection detected | any | text ignored, `injection_detected=true`, examiner told | documents are untrusted input |
+| Injection detected | any | text ignored, `injection_detected=true`, examiner told where; every COMPLIANT check on that document becomes EXAMINER_TO_CHECK (D55) | an injection is there to force a false COMPLIANT |
+| Term not examined on a document it applies to | any | listed in `coverage_gaps[]` as EXAMINER_TO_CHECK (D63) | a gap nobody sees is a silent pass |
+| DISCREPANT or key-term check without a Verifier verdict | any | EXAMINER_TO_CHECK (D63) | same reason |
+| Blocked AML wording in a trade output | any | refused, event without the term, alert to AML (D56) | no tipping off |
+| Input missing or invalid | any | NEEDS_MANUAL, `INPUT_INVALID` (D61) | the 5-day clock runs anyway |
 | Fraud, stop-payment or court-order wording | any | LEGAL_HOLD, no more model calls | fraud exception is a legal call, not an examination call |
 | `aml_hold` true | any | ON_HOLD, ops see no reason | no tipping off |
 | Risk Reviewer fails 3 times | 3 runs | ON_HOLD, no reason (same as a real hold); alert in AML store for manual screening (D33) | NEEDS_MANUAL would let ops clear an unscreened case |
@@ -299,7 +304,8 @@ The Examiner reports `injection_suspected`; only guardrail code sets `injection_
 `{ check_id | null, verdict: AGREE | DISAGREE | NEW_FINDING, discrepancy_code, rule_ref, evidence{page, line_start, line_end}, basis }`
 
 ### A4. Case output to the review queue (draft)
-`{ case_id, as_of, case_status: READY_FOR_EXAMINER | URGENT | SENIOR_REVIEW | ON_HOLD | LEGAL_HOLD | NEEDS_MANUAL, priority_flags[URGENT | SENIOR_REVIEW], aml_hold: true | false, deadline, banking_days_left, senior_takeover_due, checks[] (each with examiner_status and effective_status, D31), gate_overrides[{check_id, new_status, reason}], checks_to_see_first[] (every EXAMINER_TO_CHECK check, open disputes first, D52), draft_discrepancies[], unreadable_items[], verifier_disagreements[], injection_detected, guardrail_events[], versions{} }`
+`{ case_id, as_of, case_status: READY_FOR_EXAMINER | URGENT | SENIOR_REVIEW | ON_HOLD | LEGAL_HOLD | NEEDS_MANUAL, priority_flags[URGENT | SENIOR_REVIEW], aml_hold: true | false, deadline, banking_days_left, senior_takeover_due, checks[] (each with examiner_status and effective_status, D31), gate_overrides[{check_id, new_status, reason}], checks_to_see_first[] (every EXAMINER_TO_CHECK check, open disputes first, D52), draft_discrepancies[], unreadable_items[], verifier_disagreements[], coverage_gaps[{term_id, doc_id, reason, status}] (D63), injection_detected, guardrail_events[], versions{} }`
+A COMPLIANT check may list more documents in `also_docs[{doc_id, evidence}]` (D63). `review_queue.json` is `{schema_version, cases[]}` in order of status, deadline and case ID (D57).
 ON_HOLD shows no reason to trade ops. The case is written only after the risk branch finishes (D32). Status precedence: LEGAL_HOLD > ON_HOLD > NEEDS_MANUAL > URGENT > SENIOR_REVIEW > READY_FOR_EXAMINER; `priority_flags[]` keeps urgency visible on a held case and never carries an AML reason (D7).
 
 ### A5. Risk output (AML store only)

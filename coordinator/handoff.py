@@ -1,5 +1,8 @@
 """One handoff: check it, queue it (the submit tool), merge it (accept).
 
+What happens during an agent's run but is not a submission (a blocked term, a refused tool) is noted beside the inbox and
+taken into state by `accept` (D56), because only the Coordinator writes guardrail_events.
+
 The submit tool and `accept` call the same check(), so an agent can fix its own mistakes before its run ends, and the
 Coordinator still trusts nothing it finds in the inbox (D46). A rejected handoff is counted and logged, and merges no
 agent field (D47).
@@ -10,6 +13,7 @@ import copy
 import json
 import re
 
+from coordinator import coverage
 from coordinator.agents import AGENTS, versions
 from coordinator.state import V, DeskError, Workspace, owned_hash, owners, safe_message, sha256, write_json
 from coordinator.tasks import open_task
@@ -54,7 +58,24 @@ def agrees(check: dict, result: dict) -> bool:
         (check["status"] != "DISCREPANT" or check["discrepancy_code"] == result["discrepancy_code"])
 
 
+def answers(check: dict, result: dict) -> bool:
+    """While the Verifier works, any verdict on a check counts: a DISAGREE is an answer too."""
+    return result["check_id"] == check["check_id"] or agrees(check, result)
+
+
 # ---------------------------------------------------------------- checks
+
+BLOCKED = "blocked term"  # how safe_message names one, without saying which
+
+
+def _blocked(node) -> set:
+    terms, allow = V.tipping_off()
+    return {t for _, text in V._strings(node) for t in V.matched_terms(text, terms, allow)}
+
+
+def blocked_places(errors: list[str]) -> list[str]:
+    return [e.split(" at ", 1)[1] for e in errors if e.startswith(f"{BLOCKED} at ")]
+
 
 def _ownership(component: str, payload: dict) -> list[str]:
     own = owners()
@@ -91,7 +112,11 @@ def _against_state(state: dict, component: str, payload: dict, task: dict) -> li
         same("CREDIT_REF", cl["credit_ref"], state["credit_ref"])
         same("CHECKLIST_VERSION", cl["checklist_version"], task["inputs"]["checklist_version"])
         refs = {a["mt707_ref"]: a["amendment_accepted"] for a in task["inputs"]["credit"]["amendments"]}
-        for t in cl["terms"]:
+        in_credit = _blocked(task["inputs"]["credit"])
+        for i, t in enumerate(cl["terms"]):
+            for k in ("text", "value"):  # D64: LC text is exempt, but only words the LC really has
+                if _blocked(t[k]) - in_credit:
+                    out.append(f"{BLOCKED} at $.checklist.terms[{i}].{k}")
             if t["amendment_ref"] is not None and refs.get(t["amendment_ref"]) is not t["amendment_accepted"]:
                 out.append(f"AMENDMENT_MISMATCH: {t['term_id']} does not match the credit's {t['amendment_ref']}")
         return out
@@ -104,6 +129,8 @@ def _against_state(state: dict, component: str, payload: dict, task: dict) -> li
         if r["term_id"] is not None and r["term_id"] not in terms:
             out.append(f"UNKNOWN_TERM_ID: {where} cites {r['term_id']}")
         out += _evidence(docs, r["doc_id"], r["evidence"], where)
+        for other in r.get("also_docs", []):
+            out += _evidence(docs, other["doc_id"], other["evidence"], where)
     if component == "DISCREPANCY_VERIFIER":
         known = {c["check_id"] for c in state["checks"]}
         out += [f"UNKNOWN_CHECK_ID: {r['check_id']}" for r in rows if r["check_id"] is not None and r["check_id"] not in known]
@@ -112,6 +139,7 @@ def _against_state(state: dict, component: str, payload: dict, task: dict) -> li
     for u in payload["unreadable_items"]:
         if u["doc_id"] not in docs or u["page"] not in (None, *docs[u["doc_id"]]["pages"]):
             out.append(f"UNKNOWN_DOC_ID: unreadable item cites {u['doc_id']} page {u['page']}")
+    out += coverage.flag_errors(state["documents"], payload)  # D59
     for loc in payload.get("injection_locations", []):
         out += _evidence(docs, loc["doc_id"], loc["evidence"], "injection location")
     if payload["round"] == 2 and "checks" in state:  # D48
@@ -147,6 +175,44 @@ def _stamped(component: str, payload: dict, stamp: dict) -> dict:
     return out
 
 
+# ---------------------------------------------------------------- notes from a run (D56)
+
+NOTE_TYPES = ("BLOCKED_TERM_IN_OUTPUT", "TOOL_NOT_ALLOWED")
+
+
+def note(ws: Workspace, case_id: str, component: str, kind: str, detail: str, step: int) -> None:
+    p = ws.events_path(case_id, component)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps({"type": kind, "component": component, "detail": detail[:300], "step": step}) + "\n")
+
+
+def read_notes(ws: Workspace, case_id: str, component: str) -> list[dict]:
+    """Only notes our own server could have written; anything else in the file is ignored."""
+    p = ws.events_path(case_id, component)
+    out = []
+    for line in p.read_text(encoding="utf-8").splitlines() if p.exists() else []:
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(e, dict) and set(e) == {"type", "component", "detail", "step"} and e["type"] in NOTE_TYPES \
+                and e["component"] == component and isinstance(e["detail"], str) and isinstance(e["step"], int) \
+                and not _blocked(e["detail"]):
+            out.append(e)
+    return out
+
+
+def note_blocked(ws: Workspace, state: dict, component: str, errors: list[str]) -> None:
+    """One note per refused submission. It says where, never which word."""
+    places = blocked_places(errors)
+    if places:
+        tries = 1 + sum(1 for e in read_notes(ws, state["case_id"], component)
+                        if e["type"] == "BLOCKED_TERM_IN_OUTPUT" and e["step"] == state["step_count"] + 1)
+        note(ws, state["case_id"], component, "BLOCKED_TERM_IN_OUTPUT",
+             f"submission {tries} refused: blocked term at {', '.join(places)}", state["step_count"] + 1)
+
+
 # ---------------------------------------------------------------- submit (called by the MCP submit tools)
 
 def submit(ws: Workspace, component: str, payload: dict, elapsed_ms: int = 0) -> tuple[list[str], list[dict]]:
@@ -159,7 +225,18 @@ def submit(ws: Workspace, component: str, payload: dict, elapsed_ms: int = 0) ->
         write_json(ws.inbox_path(state["case_id"], component), {
             "schema_version": "1.0", "case_id": state["case_id"], "component": component, "step": task["step"],
             "input_hash": task["input_hash"], "elapsed_ms": elapsed_ms, "payload": payload})
+    note_blocked(ws, state, component, errors)
     return errors, gates
+
+
+def still_missing(ws: Workspace, component: str, payload: dict) -> list:
+    """What an accepted submission leaves open, so the agent can add it and submit again (D63)."""
+    state = ws.load(payload["case_id"])
+    if component == "DOCUMENT_EXAMINER":
+        return coverage.gaps(state["checklist"], state["documents"], payload["checks"])
+    if component == "DISCREPANCY_VERIFIER":
+        return coverage.not_verified(state["checklist"], state["checks"], payload["verifier_results"], answers, same_place)
+    return []
 
 
 # ---------------------------------------------------------------- accept (called by the Coordinator only)
@@ -216,6 +293,8 @@ def take(ws: Workspace, state: dict, component: str, failed: bool) -> tuple[dict
         new.update(fields)
         if component == "DOCUMENT_EXAMINER" and task["inputs"]["round"] == 2:
             new["rework_done"] = True
+        if component == "TERMS_INTERPRETER":
+            new["checklist_returned"] = False  # D62: the new draft is what waits for a signature now
         _merge_versions(new["versions"], task["versions"])
         errors = [safe_message(f) for f in V.validate("state", new) if f.severity == V.ERROR]
         if errors:

@@ -15,7 +15,7 @@ def next_trade(state: dict) -> str | None:
     """The trade component due next, WAITING, or None when the trade track is closed."""
     if state["trade_status"] == "CLOSED":
         return None
-    if "checklist" not in state:
+    if "checklist" not in state or state.get("checklist_returned"):
         return "TERMS_INTERPRETER"
     if not state["checklist_signed_off"]:
         return WAITING

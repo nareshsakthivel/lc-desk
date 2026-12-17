@@ -45,14 +45,16 @@
         "rule_ref": {"anyOf": [{"$ref": "common.schema.json#/$defs/rule_ref"}, {"type": "null"}]},
         "evidence": {"$ref": "common.schema.json#/$defs/nullable_evidence"},
         "basis": {"$ref": "common.schema.json#/$defs/basis"},
-        "confidence": {"$ref": "common.schema.json#/$defs/confidence"}
+        "confidence": {"$ref": "common.schema.json#/$defs/confidence"},
+        "also_docs": {"$ref": "common.schema.json#/$defs/also_docs"}
       },
       "allOf": [
         {"if": {"properties": {"status": {"const": "DISCREPANT"}}, "required": ["status"]},
          "then": {"properties": {"discrepancy_code": {"$ref": "common.schema.json#/$defs/discrepancy_code"},
                                  "rule_ref": {"$ref": "common.schema.json#/$defs/rule_ref"}}}},
         {"if": {"properties": {"status": {"const": "COMPLIANT"}}, "required": ["status"]},
-         "then": {"properties": {"discrepancy_code": {"type": "null"}}}}
+         "then": {"properties": {"discrepancy_code": {"type": "null"}}},
+         "else": {"properties": {"also_docs": {"maxItems": 0}}}}
       ]
     }
   }

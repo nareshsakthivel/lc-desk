@@ -22,14 +22,18 @@ def _common(state: dict) -> dict:
 
 def interpreter_inputs(ws: Workspace, state: dict) -> dict:
     credit = ws.source(state["case_id"], "credit.json")
-    return {"credit": credit, "checklist_version": checklist_version(credit), "rule_index": rule_index()}
+    inputs = {"credit": credit, "checklist_version": checklist_version(credit), "rule_index": rule_index()}
+    if state.get("checklist_returned"):  # D62
+        inputs["returned"] = {"note": state["checklist_returns"][-1]["note"], "previous": state["checklist"]}
+    return inputs
 
 
 def examiner_inputs(ws: Workspace, state: dict) -> dict:
     rework = "verifier_results" in state
     previous = {k: state[k] for k in ("checks", "draft_discrepancies", "unreadable_items")} if rework else None
     return {"round": 2 if rework else 1, **_common(state), "prior_refusals": state["prior_refusals"], "previous": previous,
-            "verifier_results": state["verifier_results"] if rework else []}
+            # D63: AGREE verdicts need no answer. Leaving them out keeps the task inside one tool result.
+            "verifier_results": [r for r in state["verifier_results"] if r["verdict"] != "AGREE"] if rework else []}
 
 
 def verifier_inputs(ws: Workspace, state: dict) -> dict:

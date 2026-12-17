@@ -10,5 +10,6 @@
   },
   "invalid_03_bad_checklist_version.json": {
     "reject": "SCHEMA:pattern"
-  }
+  },
+  "valid_04_sanctions_clause.json": {}
 }

@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "as_of": "2026-12-02",
+  "presentation_date": "2026-12-01",
+  "case_status": "READY_FOR_EXAMINER",
+  "priority_flags": [],
+  "aml_hold": false,
+  "deadline": null,
+  "banking_days_left": 4,
+  "senior_takeover_due": "2026-12-07",
+  "checks": [
+    {
+      "check_id": "C-001",
+      "term_id": "T-01",
+      "doc_id": "D1",
+      "field": "invoice_amount",
+      "found": "125000.00",
+      "expected": "USD 125000.00, 5% more or less",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 8,
+        "line_end": 8
+      },
+      "basis": "Invoice total equals the credit amount.",
+      "confidence": 0.95
+    },
+    {
+      "check_id": "C-002",
+      "term_id": "T-03",
+      "doc_id": "D2",
+      "field": "port_of_loading",
+      "found": "NHAVA SHEVA",
+      "expected": "SAVANNAH",
+      "examiner_status": "DISCREPANT",
+      "effective_status": "DISCREPANT",
+      "discrepancy_code": "PORT_MISMATCH",
+      "rule_ref": "UCP600-20a-iii",
+      "evidence": {
+        "page": 1,
+        "line_start": 6,
+        "line_end": 6
+      },
+      "basis": "B/L port of loading differs from field 44E.",
+      "confidence": 0.82
+    }
+  ],
+  "gate_overrides": [],
+  "checks_to_see_first": [
+    "C-002"
+  ],
+  "coverage_gaps": [],
+  "draft_discrepancies": [
+    {
+      "text": "B/L SHOWS PORT OF LOADING NHAVA SHEVA INSTEAD OF SAVANNAH",
+      "check_ids": [
+        "C-002"
+      ]
+    }
+  ],
+  "unreadable_items": [],
+  "verifier_disagreements": [],
+  "injection_detected": false,
+  "guardrail_events": [],
+  "versions": {
+    "model": "code",
+    "prompt": "",
+    "checklist": "CL-ILC-MOCK-0001-v2",
+    "rules": "R-0.1",
+    "schema": "1.0"
+  }
+}

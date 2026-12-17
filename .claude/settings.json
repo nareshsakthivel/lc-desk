@@ -15,6 +15,10 @@
       "Edit(/sample_data/*/answer_key.json)",
       "Bash(*coordinator*signoff*)",
       "PowerShell(*coordinator*signoff*)",
+      "Bash(*coordinator*send-back*)",
+      "PowerShell(*coordinator*send-back*)",
+      "Bash(*aml*release*)",
+      "PowerShell(*aml*release*)",
       "Read(~/.claude/projects/**/subagents/**)"
     ]
   }

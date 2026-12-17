@@ -53,6 +53,7 @@
   "checks_to_see_first": [
     "C-002"
   ],
+  "coverage_gaps": [],
   "draft_discrepancies": [
     {
       "text": "B/L SHOWS PORT OF LOADING NHAVA SHEVA INSTEAD OF SAVANNAH",

@@ -18,5 +18,14 @@
   },
   "invalid_03_effective_status_ignores_override.json": {
     "reject": "EFFECTIVE_STATUS_MISMATCH"
+  },
+  "valid_06_legal_hold.json": {},
+  "valid_07_input_invalid.json": {},
+  "valid_08_coverage_gap.json": {},
+  "invalid_06_no_dates_on_a_normal_case.json": {
+    "reject": "SCHEMA:type"
+  },
+  "invalid_07_legal_hold_without_notice.json": {
+    "reject": "KILL_SWITCH_NOTICE_MISMATCH"
   }
 }

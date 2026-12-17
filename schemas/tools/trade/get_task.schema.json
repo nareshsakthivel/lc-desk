@@ -38,7 +38,15 @@
       "properties": {
         "credit": {"$ref": "../../credit.schema.json"},
         "checklist_version": {"$ref": "../../common.schema.json#/$defs/checklist_version"},
-        "rule_index": {"$ref": "#/$defs/rule_index"}
+        "rule_index": {"$ref": "#/$defs/rule_index"},
+        "returned": {
+          "type": "object", "additionalProperties": false,
+          "required": ["note", "previous"],
+          "properties": {
+            "note": {"type": "string", "maxLength": 2000, "description": "From the senior examiner who sent the draft back (D62)."},
+            "previous": {"$ref": "../../checklist.schema.json"}
+          }
+        }
       },
       "description": "LC only. No presentation data (canvas §9)."
     },
@@ -53,7 +61,7 @@
         "documents": {"type": "array", "items": {"$ref": "#/$defs/task_document"}},
         "prior_refusals": {"type": "array", "items": {"$ref": "../../input.schema.json#/$defs/prior_refusal"}},
         "previous": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/previous"}], "description": "Round 2 only: the Examiner's own round 1 output."},
-        "verifier_results": {"type": "array", "items": {"$ref": "../../verifier_output.schema.json#/$defs/result"}, "description": "Round 2 only."},
+        "verifier_results": {"type": "array", "items": {"$ref": "../../verifier_output.schema.json#/$defs/result"}, "description": "Round 2 only: DISAGREE and NEW_FINDING. AGREE verdicts need no answer and are left out (D63)."},
         "rule_index": {"$ref": "#/$defs/rule_index"},
         "code_rule_map": {"$ref": "#/$defs/code_rule_map"}
       }

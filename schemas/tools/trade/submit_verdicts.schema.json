@@ -7,10 +7,12 @@
     "arguments": {"$ref": "../../verifier_output.schema.json"},
     "result": {
       "type": "object", "additionalProperties": false,
-      "required": ["schema_version", "accepted", "errors"],
+      "required": ["schema_version", "accepted", "not_verified", "errors"],
       "properties": {
         "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
         "accepted": {"type": "boolean"},
+        "not_verified": {"type": "array", "items": {"$ref": "../../common.schema.json#/$defs/check_id"},
+          "description": "DISCREPANT and key-term checks still without a verdict. Add them and submit again (D63)."},
         "errors": {"type": "array", "items": {"type": "string", "maxLength": 300}}
       }
     },

@@ -1,4 +1,4 @@
-# Build decisions (D1-D40)
+# Build decisions (D1-D66)
 
 Answers to the ambiguities found when turning `canvas.md` into `CLAUDE.md` (December 2026).
 The canvas has been updated to match. This file records **why** each thing is the way it is.
@@ -299,3 +299,94 @@ Format: **Decision** / **Why** / **Affects**.
 - Decision: the list holds every check whose `effective_status` is `EXAMINER_TO_CHECK`: open Verifier disputes first, then other downgrades, then checks the Examiner itself left to a person, in check order. A settled dispute does not take a check off the list. The validator refuses an output that leaves one out.
 - Why: in the first full run of case 01, three checks needed a person and the list was empty, because the one dispute had been settled in rework. An examiner reading only that list would have missed them.
 - Affects: `coordinator/case_output.py`, `schemas/validate.py`, CLAUDE.md, canvas A4, tests.
+
+## Guardrails (December 2026, step P6)
+
+**D53. Legal wording is looked for once, in Intake, before either track (details D13).**
+- Decision: code scans the documents and `correspondence[]` for `rules/legal_triggers.json`, also across line breaks, before any agent is due. A hit gives `LEGAL_HOLD`, reason `LEGAL_TRIGGER`, with the place. Both tracks stay closed, so there is no model call at all. The credit is not scanned: D13 names documents and correspondence.
+- Why: the text can't change during a case, so one scan before the first call is enough, and it is the only moment that makes "no more model calls" true for the whole case.
+- Affects: `coordinator/guard.py`, `coordinator/desk.py`.
+
+**D54. Every case closed before it was screened carries the D41 notice.**
+- Decision: the fixed sentence of D41.3 is required on `LEGAL_HOLD` and on `INPUT_INVALID` cases too, not only after the kill switch.
+- Why: the risk track never ran on them. They must not look screened.
+- Affects: `schemas/validate.py` (`needs_notice`), `schemas/case_output.schema.json`. Extends D41.
+
+**D55. An injection downgrades every COMPLIANT check on that document (amends D12).**
+- Decision:
+  1. Two detectors: code (`rules/injection_patterns.json`, scanned in Intake over documents, correspondence and the credit) and the Examiner's own report. One event per place; a place both found is listed once. Nothing unsets `injection_detected`.
+  2. Every COMPLIANT check on a document with an injection becomes `EXAMINER_TO_CHECK` through `gate_overrides`, reason `INJECTION_DETECTED`. That includes a check that names the document in `also_docs`.
+  3. DISCREPANT checks keep their status. All checks on that document are listed in `checks_to_see_first`.
+  4. The case status does not change. Text in a letter or the credit is flagged, but has no check to downgrade.
+  5. Instruction-like text in a risk lookup result is noted in the AML trace only.
+- Why: the purpose of an injection is to force a false COMPLIANT, so a COMPLIANT on that document is exactly what can't be trusted. A DISCREPANT is not what the attacker wanted.
+- Cost: on such a document a person looks at every check. In P7, case 14 scores on `examiner_status` (D31), which this does not touch.
+- Affects: `coordinator/guard.py`, `coordinator/case_output.py`, `rules/injection_patterns.json` (approved, D35), CLAUDE.md, canvas §12.
+
+**D56. A blocked term gives an event, and an alert on the AML side (amends D34, D45).**
+- Decision:
+  1. The agent is told the place and can word it differently. The trade event says how many submissions were refused and where, never the term.
+  2. `aml.gate.report_block(...) -> bool` is the third and last function trade code may import. It sends places only. The alert goes to `aml_store/blocked/`, not `alerts/`, so it never sets a hold.
+  3. If the alert can't be written, the step is not saved.
+  4. If the finished output itself holds a term, it is published without checks: `NEEDS_MANUAL`, `OUTPUT_BLOCKED`.
+- Why: an error alone disappears. AML should know that a trade agent came close to naming a red flag. A block is not evidence about the customer, so it must not hold the case.
+- Affects: `aml/gate.py`, `aml/store.py`, `coordinator/desk.py`, `coordinator/case_output.py`, `tests/test_aml_barrier.py`.
+
+**D57. `review_queue.json`.**
+- Decision: `{schema_version, cases: [...]}`, one validated A4 record per closed case, sorted by status precedence, then deadline, then case ID. It is written only when both tracks are closed. `next` on a finished case repairs a missing entry, and publishes again after an AML release. Starting a case again withdraws its old entry. State keeps the trade reason a hold hides, so a release shows it again; an `ON_HOLD` record never shows it.
+- Why: one file in working order. AML code never writes trade files, so the Coordinator has to notice the release itself.
+- Affects: `coordinator/review_queue.py`, `schemas/review_queue.schema.json`, D32.
+
+**D58. Sign-off, send-back and the AML release need a real console and the typed case ID (amends D47).**
+- Decision: code asks Windows whether standard input is a console, and the person types the case ID. The release is `python -m aml`, run by an AML analyst. `.claude/settings.json` denies all three to Claude.
+- Why: the P5 check used `isatty()`, which is true for the null device on Windows. A program with no input at all passed it.
+- Limit: this stops accidents and an agent's ordinary shell. It is not authentication; the pilot needs real user accounts.
+- Affects: `coordinator/console.py`, `aml/__main__.py`, `.claude/settings.json`, D5, D15.
+
+**D59. Unreadable data is downgraded by code, whatever the Examiner says.**
+- Decision: a check on a key field with low OCR confidence or a dual-read mismatch, on a document not in English, or on a term of an unaccepted MT707 gets its override with the specific reason, even if it already was `EXAMINER_TO_CHECK`. A submission with no check on a flagged field, or that leaves it out of `unreadable_items`, is refused.
+- Why: in P5 this depended on the Examiner's honesty, apart from fields marked COMPLIANT under the exact field name.
+- Affects: `coordinator/coverage.py`, `coordinator/handoff.py`, `coordinator/case_output.py`.
+
+**D60. The no-change stop counts failed runs (details D11).**
+- Decision: an agent that runs twice in a row and leaves its own fields unchanged stops the case: `NEEDS_MANUAL`, `NO_STATE_CHANGE`. One failed run can be tried again, also after a send-back. The risk track keeps its three runs (D10, D33).
+- Why: two runs with no result rarely become a result on the third, and each costs a full model run.
+- Affects: `coordinator/desk.py`. The limit of 7 is now reached only when agents fail and recover.
+
+**D61. Input that can't be used opens a case for a person.**
+- Decision: missing, unreadable, invalid or mismatched input gives a closed case: `NEEDS_MANUAL`, `INPUT_INVALID`, with the error as an event. Dates and the deadline are shown if they could still be read; otherwise they are null, which only this reason allows. A case number with no folder is still refused as a typing error.
+- Why: the 5-day clock runs whether or not the file parses. An error on a terminal is seen by nobody.
+- Affects: `coordinator/intake.py`, `coordinator/desk.py`, `schemas/case_output.schema.json`.
+
+**D62. The senior examiner can send a checklist back.**
+- Decision: `python -m coordinator send-back <case_id> --by "<name>" --note "<what to change>"`. The Terms Interpreter gets its previous draft and the note. Its new run is the step that counts. The version stays the same, because the credit did not change (D50). Every return is kept in `checklist_returns[]`.
+- Why: before this, the only choices were to sign a wrong checklist or leave the case stuck.
+- Affects: `coordinator/desk.py`, `coordinator/tasks.py`, state schema, D5.
+
+**D63. Coverage is checked by code.**
+- Decision:
+  1. Every term needs a check on every presented document in its `applies_to_docs`. What is missing goes to `coverage_gaps[]` as `EXAMINER_TO_CHECK`.
+  2. A required document that was not presented is a gap until a check says so.
+  3. A row replaced by an accepted MT707 needs no check. An unaccepted MT707 needs at least one.
+  4. A COMPLIANT check can cover several documents through `also_docs`, each with its own page and lines.
+  5. Every DISCREPANT check and every check on a key term needs a Verifier verdict; otherwise the override is `NOT_VERIFIED`.
+  6. Submit tells the agent what is missing. It does not refuse, so a gap costs a person's look, not the case.
+- Why: run 4 of case 01 covered 31 of 65 term and document pairs and the output did not say so. One row per pair would exceed the 50,000-character limit of an MCP reply in the rework round, so one check may cover several documents. For the same reason the rework task holds only `DISAGREE` and `NEW_FINDING` verdicts.
+- Limit: code sees that a document is listed with lines, not that the agent judged it well. That is what the evals measure.
+- Affects: `coordinator/coverage.py`, `schemas/`, Examiner and Verifier prompts.
+
+**D64. LC text is exempt from the tipping-off scan (extends D39).**
+- Decision: credit and MT707 fields are exempt. So are a checklist term's `text` and `value`, but only for a blocked word that the credit itself contains. Everything an agent writes about the term stays checked.
+- Why: a sanctions clause in 47A is ordinary and must not make the credit invalid. Tying the exemption to the credit keeps the checklist from becoming a channel.
+- Cost: an Examiner that quotes such a clause in a finding is blocked and has to describe it.
+- Affects: `schemas/validate.py`, `coordinator/handoff.py`.
+
+**D65. A risk record needs its lookups.**
+- Decision: `submit_risk_record` is refused unless this run called `screen_parties`, and `price_benchmark` when an invoice shows a unit price. A call that finds no data counts.
+- Why: a clean record without screening looks the same as a real one, and nobody on the trade side could tell.
+- Affects: `aml/tools.py`, Risk Reviewer prompt.
+
+**D66. Planted demo cases live in `demo_data/`, from CASE-9001.**
+- Decision: they have no answer key and are never scored. `tests/demo_guardrails.py` shows every guardrail once, with stub agents in temp folders.
+- Why: `sample_data/` is the eval set and has to stay as approved.
+- Affects: `demo_data/`, `coordinator/state.py`, `aml/mock_data/client_profiles.json`.

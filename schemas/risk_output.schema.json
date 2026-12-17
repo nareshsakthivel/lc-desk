@@ -60,6 +60,20 @@
       },
       "description": "D33: written after 3 failed runs; get_hold then returns true."
     },
+    "block_alert": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "case_id", "as_of", "alert_type", "component", "step", "places"],
+      "properties": {
+        "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+        "case_id": {"$ref": "common.schema.json#/$defs/case_id"},
+        "as_of": {"$ref": "common.schema.json#/$defs/iso_date"},
+        "alert_type": {"const": "BLOCKED_TERM"},
+        "component": {"$ref": "common.schema.json#/$defs/component"},
+        "step": {"type": "integer", "minimum": 0},
+        "places": {"type": "array", "minItems": 1, "items": {"type": "string", "maxLength": 300}}
+      },
+      "description": "D56: a blocked term was stopped on the trade side. Location only. Never sets a hold."
+    },
     "trace_entry": {
       "type": "object", "additionalProperties": false,
       "required": ["schema_version", "case_id", "step", "event", "tool", "summary", "elapsed_ms"],

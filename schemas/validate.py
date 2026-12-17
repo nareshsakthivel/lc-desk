@@ -16,7 +16,7 @@ Code checks (what JSON Schema can't express):
     deadline after presentation_date; every DISCREPANT has evidence page and lines; every rule_ref exists in
     rules/rules.json and is allowed for its discrepancy_code (rules/code_rule_map.json); decimals match the currency
     (rules/currency_minor_units.json); basis <= 60 words; no tipping-off term (rules/tipping_off_terms.json) in any
-    trade payload except raw document text and incoming correspondence text (D39); plus id integrity, effective_status = override or examiner
+    trade payload except raw document text, incoming correspondence text (D39) and LC text (D64); plus id integrity, effective_status = override or examiner
     status, unreadable never COMPLIANT, URGENT flag <=> banking_days_left <= 1, status/flag precedence (D7);
     answer keys: accepted_rule_refs contain rule_ref and are allowed for the code, every unreadable item has an
     EXAMINER_TO_CHECK expected check.
@@ -301,9 +301,31 @@ def check_basis(payload) -> list[Finding]:
 # text of incoming correspondence (applicant messages, court orders; legal-trigger scanning still applies to it, D13),
 # and the lines get_document_page returns. Everything agents and the Coordinator write stays checked.
 RAW_DOCUMENT_KINDS = {"input", "state"}
+# D64: the text of the credit is the issuing bank's, not ours, so it is exempt in the same way: the credit itself, and
+# `text` / `value` of a checklist term, which are copied from it. coordinator/handoff.py refuses a checklist whose blocked
+# word is not in the credit. Where each payload kind keeps its credit and its checklists:
+CREDIT_AT = {"credit": ((),), "tools/trade/get_task:result": (("inputs", "credit"),)}
+CHECKLIST_AT = {"checklist": ((),), "state": (("checklist",),), "tools/trade/submit_checklist:arguments": (("checklist",),),
+                "tools/trade/get_task:result": (("inputs", "checklist"), ("inputs", "returned", "previous"))}
+
+
+def is_credit_text(kind: str, parts: tuple) -> bool:
+    for at in CREDIT_AT.get(kind, ()):
+        if parts[:len(at)] == at:
+            rest = parts[len(at):]
+            if rest in (("applicant",), ("beneficiary",)) or (len(rest) == 2 and rest[0] == "fields") or \
+                    (len(rest) == 4 and rest[0] == "amendments" and rest[2] == "fields"):
+                return True
+    for at in CHECKLIST_AT.get(kind, ()):
+        rest = parts[len(at):]
+        if parts[:len(at)] == at and len(rest) == 3 and rest[0] == "terms" and rest[2] in ("text", "value"):
+            return True
+    return False
 
 
 def is_raw_document_text(kind: str, parts: tuple) -> bool:
+    if is_credit_text(kind, parts):
+        return True
     if kind in RAW_DOCUMENT_KINDS and len(parts) == 3 and parts[0] == "correspondence" \
             and isinstance(parts[1], int) and parts[2] == "text":
         return True
@@ -393,6 +415,7 @@ def check_examiner_like(checks, unreadable, prefix=("checks",)) -> list[Finding]
 
 
 def check_dates(payload, prefix=()) -> list[Finding]:
+    """Dates are null only on a case whose input could not be read (D61)."""
     out = []
     pd, dl, asof = payload.get("presentation_date"), payload.get("deadline"), payload.get("as_of")
     if pd and dl and _d(dl) <= _d(pd):
@@ -493,15 +516,31 @@ def checks_case(p) -> list[Finding]:
             out.append(Finding(ERROR, "SEE_FIRST_MISSING", "$.checks_to_see_first",
                                f"{c['check_id']} is EXAMINER_TO_CHECK but not shown first (D17, D52)"))
 
-    pd, dl, sto = _d(p["presentation_date"]), _d(p["deadline"]), _d(p["senior_takeover_due"])
-    if not (pd < sto <= dl):
+    pd, dl, sto = p["presentation_date"], p["deadline"], p["senior_takeover_due"]
+    if pd and dl and sto and not (_d(pd) < _d(sto) <= _d(dl)):
         out.append(Finding(ERROR, "SENIOR_TAKEOVER_OUT_OF_RANGE", "$.senior_takeover_due",
                            f"{sto} not after {pd} and on or before {dl} (D14)"))
-    out += check_flags_and_status(p["priority_flags"], p["case_status"], p["banking_days_left"])
-    stopped = p.get("status_reason") == "KILL_SWITCH" or any(e["type"] == "KILL_SWITCH" for e in p["guardrail_events"])
-    if stopped != ("notice" in p):
+    if p["banking_days_left"] is not None:
+        out += check_flags_and_status(p["priority_flags"], p["case_status"], p["banking_days_left"])
+    if needs_notice(p) != ("notice" in p):
         out.append(Finding(ERROR, "KILL_SWITCH_NOTICE_MISMATCH", "$.notice",
-                           "the notice must be on every case stopped by the kill switch, and on no other (D41)"))
+                           "the notice must be on every case closed early (kill switch, legal hold, invalid input), and on "
+                           "no other (D41, D54)"))
+    return out
+
+
+def needs_notice(case: dict) -> bool:
+    """D41, D54: cases closed by something the trade side can see, before every check had run."""
+    return case["case_status"] == "LEGAL_HOLD" or case.get("status_reason") in ("KILL_SWITCH", "INPUT_INVALID") or \
+        any(e["type"] == "KILL_SWITCH" for e in case["guardrail_events"])
+
+
+def checks_queue(p) -> list[Finding]:
+    """Every record in the queue must pass as a case output by itself."""
+    out, ids = [], [c["case_id"] for c in p["cases"]]
+    out += [Finding(ERROR, "DUPLICATE_CASE_ID", "$.cases", i) for i in sorted(set(ids)) if ids.count(i) > 1]
+    for i, c in enumerate(p["cases"]):
+        out += [Finding(f.severity, f.code, f"$.cases[{i}]{f.path[1:]}", f.message) for f in code_checks("case_output", None, c)]
     return out
 
 
@@ -560,6 +599,8 @@ KIND_CHECKS = {
 
 def code_checks(name: str, part: str | None, payload) -> list[Finding]:
     kind = code_kind(name, part)
+    if kind == "review_queue":
+        return checks_queue(payload)
     severity = GATE if kind in GATE_KINDS else ERROR
     skip = (("checks",),) if kind == "case_output" else ()  # case_output checks are judged against gate_overrides
     out = check_decimals(payload) + check_basis(payload)

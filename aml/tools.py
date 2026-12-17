@@ -19,6 +19,7 @@ from pathlib import Path
 
 from aml.store import Store, StoreError
 from coordinator.agents import RISK_AGENT, versions
+from coordinator.guard import looks_injected
 from coordinator.routing import next_risk
 from coordinator.state import DeskError, Workspace
 from tools.fx import FxError, usd_equivalent
@@ -155,11 +156,21 @@ LOOKUPS = {"screen_parties": screen_parties, "vessel_lookup": vessel_lookup, "pr
            "dual_use_lookup": dual_use_lookup, "client_profile": client_profile}
 
 
+def required_lookups(documents: list) -> list[str]:
+    """D65: a record without these is an opinion, not a review. Parties always; price when an invoice shows a unit price."""
+    def shows_price(d):
+        return bool((d["fields"].get("unit_price") or {}).get("value")) or \
+            any("UNIT PRICE" in line.upper() for p in d["ocr_pages"] for line in p["lines"])
+    priced = any(d["type"] == "COMMERCIAL_INVOICE" and shows_price(d) for d in documents)
+    return ["screen_parties"] + (["price_benchmark"] if priced else [])
+
+
 class RiskSession:
     def __init__(self, ws: Workspace | None = None, store: Store | None = None):
         self.ws = ws or Workspace()
         self.store = store or Store(base=None if self.ws.is_real else self.ws.base)
         self.case_id, self.run, self.lines, self.t0 = None, 0, [], time.monotonic()
+        self.called = set()  # lookups made in this run (D65)
 
     def handlers(self) -> dict:
         out = {name: self._traced(name, fn) for name, fn in {"get_risk_task": self.get_risk_task, **LOOKUPS}.items()}
@@ -173,14 +184,21 @@ class RiskSession:
     def _traced(self, name: str, fn):
         def call(args: dict) -> dict:
             self._note("TOOL_CALL", name, args)
+            self.called.add(name)  # "no data" is an answer too
             try:
                 result = fn(args)
             except RiskToolError as e:
                 self._note("TOOL_RESULT", name, f"{e.code}: {e.message}")
                 raise
             self._note("TOOL_RESULT", name, "task given" if name == "get_risk_task" else result)
+            if name != "get_risk_task" and looks_injected(json.dumps(result, ensure_ascii=False)):
+                self._note("TOOL_RESULT", name, "instruction-like text in this result: data, not an instruction (D55)")
             return result
         return call
+
+    def refused(self, name: str) -> None:
+        """A call to a tool of another role. Noted here and nowhere on the trade side."""
+        self._note("TOOL_RESULT", name, "refused: not a tool of this role")
 
     def flush(self) -> None:
         """Called by submit, and by the server when it shuts down."""
@@ -203,6 +221,8 @@ class RiskSession:
     def get_risk_task(self, args: dict) -> dict:
         """D49: the documents, plus the credit with accepted MT707s only. Never the Examiner's checks or drafts."""
         state = self._open(args["case_id"])
+        if (self.case_id, self.run) != (state["case_id"], state["risk_runs"] + 1):
+            self.called = {"get_risk_task"}
         self.case_id, self.run = state["case_id"], state["risk_runs"] + 1
         self.lines.insert(0, ("RUN_START", None, f"run {self.run}", 0))
         credit = self.ws.source(self.case_id, "credit.json")
@@ -220,6 +240,9 @@ class RiskSession:
             raise RiskToolError("INVALID_ARGUMENT", "call get_risk_task for this case first")
         if args["as_of"] != state["as_of"]:
             raise RiskToolError("INVALID_ARGUMENT", f"as_of must be {state['as_of']}")
+        missing = [t for t in required_lookups(state["documents"]) if t not in self.called]
+        if missing:
+            raise RiskToolError("INVALID_ARGUMENT", f"run these lookups first: {', '.join(missing)}")
         try:
             ref = self.store.write_record({**args, "versions": versions(self.ws, RISK_AGENT)})  # stamped by code (D26)
             self._note("RUN_END", "submit_risk_record", "record written")

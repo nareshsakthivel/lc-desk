@@ -7,5 +7,13 @@
       "reason": "LOOKS_WRONG"
     }
   ],
+  "coverage_gaps": [
+    {
+      "term_id": "T-04",
+      "doc_id": "D2",
+      "reason": "NOT_EXAMINED",
+      "status": "EXAMINER_TO_CHECK"
+    }
+  ],
   "errors": []
 }

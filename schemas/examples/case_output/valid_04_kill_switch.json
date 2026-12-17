@@ -12,6 +12,7 @@
   "checks": [],
   "gate_overrides": [],
   "checks_to_see_first": [],
+  "coverage_gaps": [],
   "draft_discrepancies": [],
   "unreadable_items": [],
   "verifier_disagreements": [],

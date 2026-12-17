@@ -3,7 +3,8 @@
 Layout under the store root:
     <case_id>.json              risk record (risk_output.schema.json)
     traces/<case_id>.jsonl      risk trace, one JSON object per line (D24)
-    alerts/<case_id>.json       Risk Reviewer failed 3 times (D33)
+    alerts/<case_id>.json       Risk Reviewer failed 3 times (D33); sets a hold
+    blocked/<case_id>.jsonl     a blocked term was stopped on the trade side (D56); never sets a hold
     releases/<case_id>.json     released by an AML analyst (D15; the aml-release step is P6)
     archive/<case_id>/<n>/      files of an earlier run of the same case, moved here when the case is started again
 
@@ -60,7 +61,8 @@ class Store:
         """Move anything an earlier run left behind, so it can never be read as this run's result. Nothing is deleted."""
         case_id = self._case(case_id)
         old = [p for p in (self._path(f"{case_id}.json"), self._path("traces", f"{case_id}.jsonl"),
-                           self._path("alerts", f"{case_id}.json"), self._path("releases", f"{case_id}.json")) if p.exists()]
+                           self._path("alerts", f"{case_id}.json"), self._path("blocked", f"{case_id}.jsonl"),
+                           self._path("releases", f"{case_id}.json")) if p.exists()]
         if not old:
             return
         folder = self._path("archive", case_id)
@@ -99,6 +101,21 @@ class Store:
 
     def has_alert(self, case_id: str) -> bool:
         return self._path("alerts", f"{self._case(case_id)}.json").exists()
+
+    def read_alert(self, case_id: str) -> dict | None:
+        p = self._path("alerts", f"{self._case(case_id)}.json")
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+    def append_block(self, entry: dict) -> None:
+        """D56. A separate folder: has_alert() must not see these, or a blocked word would look like a hold."""
+        p = self._path("blocked", f"{self._case(entry['case_id'])}.jsonl")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+    def read_blocks(self, case_id: str) -> list[dict]:
+        p = self._path("blocked", f"{self._case(case_id)}.jsonl")
+        return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()] if p.exists() else []
 
     def write_release(self, case_id: str, released_by: str, as_of: str) -> None:
         self._write_json(self._path("releases", f"{self._case(case_id)}.json"),

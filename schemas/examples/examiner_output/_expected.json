@@ -15,5 +15,9 @@
   },
   "invalid_03_basis_too_long.json": {
     "reject": "BASIS_TOO_LONG"
+  },
+  "valid_04_also_docs.json": {},
+  "invalid_04_discrepant_for_several_documents.json": {
+    "reject": "SCHEMA:maxItems"
   }
 }

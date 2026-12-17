@@ -246,6 +246,7 @@
   },
   "by_credit_ref": {
     "ILC-MOCK-0001": "CUST-0101",
+    "ILC-MOCK-9001": "CUST-0101",
     "ILC-MOCK-0002": "CUST-0102",
     "ILC-MOCK-0003": "CUST-0103",
     "ILC-MOCK-0004": "CUST-0104",

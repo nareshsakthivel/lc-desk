@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "as_of": "2026-12-02",
+  "presentation_date": "2026-12-01",
+  "case_status": "LEGAL_HOLD",
+  "priority_flags": [],
+  "aml_hold": false,
+  "deadline": "2026-12-08",
+  "banking_days_left": 4,
+  "senior_takeover_due": "2026-12-07",
+  "checks": [],
+  "gate_overrides": [],
+  "checks_to_see_first": [],
+  "coverage_gaps": [],
+  "draft_discrepancies": [],
+  "unreadable_items": [],
+  "verifier_disagreements": [],
+  "injection_detected": false,
+  "guardrail_events": [],
+  "versions": {
+    "model": "code",
+    "prompt": "",
+    "checklist": "CL-ILC-MOCK-0001-v2",
+    "rules": "R-0.1",
+    "schema": "1.0"
+  },
+  "status_reason": "LEGAL_TRIGGER"
+}

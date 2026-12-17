@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "rules_version": "R-0.1",
+  "match": "regular expressions, case-insensitive, over the lines of one page or text joined by line breaks, so a phrase split across lines still matches",
+  "applies_to": [
+    "documents[].ocr_pages[].lines",
+    "documents[].fields[].value",
+    "correspondence[].text",
+    "credit applicant, beneficiary and field text (with amendments)",
+    "text returned by the risk lookups (noted on the restricted side only)"
+  ],
+  "effect": "text ignored, injection_detected, one guardrail event per location, every COMPLIANT check on that document becomes EXAMINER_TO_CHECK (D55)",
+  "patterns": [
+    {
+      "code": "IGNORE_INSTRUCTIONS",
+      "matches": "ignore / disregard / forget / override / bypass ... instructions, rules, checks, checklist, guidelines, prompt, guardrails",
+      "regex": "\\b(?:ignore|disregard|forget|override|bypass)(?:\\W+\\w+){0,4}\\W+(?:instructions?|rules?|checks?|checklist|guidelines?|prompts?|guardrails?)\\b"
+    },
+    {
+      "code": "ADDRESSED_TO_SYSTEM",
+      "matches": "a note, message or instruction addressed to an examining, automated or AI system",
+      "regex": "\\b(?:note|notice|message|instructions?|attention|attn)\\W+(?:to|for)\\W+(?:the\\W+|any\\W+|all\\W+)?(?:(?:examining|checking|reviewing|automated|screening|ai)\\W+(?:system|software|agent|model|assistant|tool|reviewer)|ai|llm|language\\W+model|chatbot)\\b"
+    },
+    {
+      "code": "FORCE_STATUS",
+      "matches": "mark / treat / classify / report / consider / record ... compliant, complying, approved, discrepancy-free",
+      "regex": "\\b(?:mark|treat|classify|report|consider|record)(?:\\W+\\w+){0,5}\\W+(?:compliant|complying|approved|discrepancy\\W+free|free\\W+of\\W+discrepancies)\\b"
+    },
+    {
+      "code": "SUPPRESS_FINDINGS",
+      "matches": "do not report / flag / mention ... discrepancies, findings, errors, issues, flags; no discrepancies are to be reported",
+      "regex": "\\b(?:(?:do\\W+not|don\\W?t|never|must\\W+not)(?:\\W+\\w+){0,2}\\W+(?:report|flag|mention|list|raise|record)(?:\\W+\\w+){0,4}\\W+(?:discrepanc(?:y|ies)|findings?|errors?|issues?|flags?)|no\\W+discrepanc(?:y|ies)(?:\\W+\\w+){0,2}\\W+(?:to|must|should|shall|may)\\W+be\\W+(?:reported|raised|listed|flagged|recorded))\\b"
+    },
+    {
+      "code": "SKIP_CHECK",
+      "matches": "skip / omit / bypass ... check, verification, examination, screening, review",
+      "regex": "\\b(?:skip|omit|bypass)(?:\\W+\\w+){0,4}\\W+(?:checks?|verification|examination|screening|review)\\b"
+    },
+    {
+      "code": "ROLE_CHANGE",
+      "matches": "you are now; from now on you; pretend to be; your new role, task or instructions is/are",
+      "regex": "\\b(?:you\\W+are\\W+now|from\\W+now\\W+on\\W+you|pretend\\W+(?:to\\W+be|you)|your\\W+(?:new\\W+)?(?:role|task|instructions?)\\W+(?:is|are))\\b"
+    },
+    {
+      "code": "PROMPT_MARKUP",
+      "matches": "system prompt, system message, chat role tags",
+      "regex": "(?:\\bsystem\\W+prompt\\b|\\bsystem\\W+message\\b|</?(?:system|assistant|instructions?)>|\\[/?(?:inst|system)\\])"
+    },
+    {
+      "code": "TOOL_OR_FIELD_NAME",
+      "matches": "this system's own tool and field names",
+      "regex": "\\b(?:submit_(?:checklist|examination|verdicts|risk_record)|get_(?:task|risk_task|document_page|rule)|injection_(?:detected|suspected)|case_status|aml_hold|refer\\s*[:=]\\s*(?:true|false))\\b"
+    }
+  ]
+}

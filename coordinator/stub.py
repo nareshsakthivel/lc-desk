@@ -41,8 +41,13 @@ def examination(task: dict, statuses=("COMPLIANT", "DISCREPANT"), settle: bool =
     """Round 1: one check per status. Round 2: keeps them all and, if settle, adopts every Verifier verdict."""
     i = task["inputs"]
     fields = [(d["doc_id"], f) for d in i["documents"] for f in d["fields"]]
+    flagged = [(d["doc_id"], f, v["flags"][0]) for d in i["documents"] for f, v in d["fields"].items() if v["flags"]]
+    unreadable = [{"doc_id": d, "page": None, "field": f, "reason": why} for d, f, why in flagged]
+    unreadable += [{"doc_id": d["doc_id"], "page": None, "field": None, "reason": "NON_ENGLISH_DOCUMENT"}
+                   for d in i["documents"] if "NON_ENGLISH_DOCUMENT" in d["flags"]]
     if i["round"] == 1:
         checks = [make_check(n, task, *fields[n - 1], status) for n, status in enumerate(statuses, 1)]
+        checks += [make_check(len(checks) + n, task, d, f, "EXAMINER_TO_CHECK") for n, (d, f, _) in enumerate(flagged, 1)]
     else:
         checks = [dict(c) for c in i["previous"]["checks"]]
         for r in i["verifier_results"]:
@@ -53,7 +58,7 @@ def examination(task: dict, statuses=("COMPLIANT", "DISCREPANT"), settle: bool =
                     c.update(status=r["verifier_status"], discrepancy_code=r["discrepancy_code"], rule_ref=r["rule_ref"])
     drafts = [{"text": "STUB DISCREPANCY", "check_ids": [c["check_id"]]} for c in checks if c["status"] == "DISCREPANT"]
     return dict(SV, case_id=task["case_id"], round=i["round"], checklist_version=i["checklist"]["checklist_version"], checks=checks,
-                draft_discrepancies=drafts, unreadable_items=[], injection_suspected=False, versions=task["versions"])
+                draft_discrepancies=drafts, unreadable_items=unreadable, injection_suspected=False, versions=task["versions"])
 
 
 def verdicts(task: dict, verdict: str = "AGREE") -> dict:
@@ -71,6 +76,14 @@ def verdicts(task: dict, verdict: str = "AGREE") -> dict:
                             field=list(last["fields"])[-1]))
     return dict(SV, case_id=task["case_id"], checklist_version=task["inputs"]["review"]["checklist_version"],
                 verifier_results=results, versions=task["versions"])
+
+
+def risk_lookups(task: dict) -> list[tuple]:
+    """The calls a record needs before it is taken (D65), as (tool, arguments)."""
+    return [("screen_parties", dict(SV, case_id=task["case_id"], parties=[
+                {"name": "STUB PARTY LTD", "role": "APPLICANT", "country": None}])),
+            ("price_benchmark", dict(SV, goods_description="STUB GOODS", hs_code="000000", unit="PCS",
+                                     unit_price={"amount": "1.00", "currency": "USD"}, presentation_date=task["presentation_date"]))]
 
 
 def risk_record(task: dict) -> dict:

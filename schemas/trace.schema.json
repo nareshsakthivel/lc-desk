@@ -10,7 +10,7 @@
     "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
     "case_id": {"$ref": "common.schema.json#/$defs/case_id"},
     "step": {"type": "integer", "minimum": 0, "maximum": 7},
-    "event": {"enum": ["HANDOFF", "CHECKLIST_SIGNED_OFF", "CASE_CLOSED"]},
+    "event": {"enum": ["HANDOFF", "CHECKLIST_SIGNED_OFF", "CHECKLIST_SENT_BACK", "GUARDRAIL", "CASE_CLOSED", "CASE_REPUBLISHED"]},
     "component": {"$ref": "common.schema.json#/$defs/component"},
     "fields_written": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}},
     "input_hash": {"anyOf": [{"$ref": "common.schema.json#/$defs/sha256"}, {"type": "null"}]},

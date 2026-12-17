@@ -1,5 +1,8 @@
 {
   "schema_version": "1.0",
   "accepted": true,
+  "not_verified": [
+    "C-003"
+  ],
   "errors": []
 }

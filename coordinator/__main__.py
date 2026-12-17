@@ -1,4 +1,4 @@
-"""python -m coordinator start|next|accept|signoff CASE-0001, and sync-agents."""
+"""python -m coordinator start|next|accept|signoff|send-back CASE-0001, and sync-agents."""
 from __future__ import annotations
 
 import argparse
@@ -41,13 +41,16 @@ def main(argv=None) -> int:
     ap.add_argument("--base-dir", default=str(REPO), help="plumbing tests only: keep state, traces and the risk side elsewhere")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, text in (("start", "run Intake and open both tracks"), ("next", "print the agent to run, WAITING_FOR_SIGNOFF or DONE"),
-                       ("accept", "take the waiting submission"), ("signoff", "senior examiner signs the checklist off")):
+                       ("accept", "take the waiting submission"), ("signoff", "senior examiner signs the checklist off"),
+                       ("send-back", "senior examiner sends the draft checklist back with a note")):
         p = sub.add_parser(name, help=text)
         p.add_argument("case")
         if name == "accept":
             p.add_argument("--failed", action="store_true", help="the agent's run ended without a submission")
-        if name == "signoff":
+        if name in ("signoff", "send-back"):
             p.add_argument("--by", required=True, metavar="NAME")
+        if name == "send-back":
+            p.add_argument("--note", required=True, help="what the new draft must change")
     sub.add_parser("sync-agents", help="copy the model ID from coordinator/config.json into the agent files")
     a = ap.parse_args(argv)
     ws = Workspace(a.base_dir)
@@ -62,6 +65,10 @@ def main(argv=None) -> int:
         elif a.cmd == "signoff":
             desk.signoff(ws, a.case, a.by)
             print(f"checklist signed off for {a.case}")
+        elif a.cmd == "send-back":
+            state = desk.send_back(ws, a.case, a.by, a.note)
+            print(f"checklist sent back for {a.case}; " + ("no steps left, the case goes to a person" if state["status_reason"]
+                                                           else "run next to start the new draft"))
         else:
             print("updated: " + (", ".join(agents.sync()) or "nothing, all agent files already match"))
     except DeskError as e:

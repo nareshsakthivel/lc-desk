@@ -123,15 +123,23 @@ class TradeDesk:
     """The trade tools that read the case, plus the role's one writing tool. One per server process."""
 
     def __init__(self, ws: Workspace, role: str):
-        self.ws, self.component, self.t0 = ws, COMPONENT.get(role), time.monotonic()
+        self.ws, self.component, self.t0, self.case_id = ws, COMPONENT.get(role), time.monotonic(), None
 
     def handlers(self) -> dict:
         return {"get_task": self.get_task, "get_document_page": self.get_document_page, "submit_checklist": self.submit,
-                "submit_examination": self.submit_examination, "submit_verdicts": self.submit}
+                "submit_examination": self.submit_examination, "submit_verdicts": self.submit_verdicts}
 
     def get_task(self, args):
         self.t0 = time.monotonic()
-        return tasks.open_task(self.ws, self.ws.load(args["case_id"]), self.component)
+        task = tasks.open_task(self.ws, self.ws.load(args["case_id"]), self.component)
+        self.case_id = task["case_id"]
+        return task
+
+    def refused(self, name: str) -> None:
+        """Note a call to another role's tool for the Coordinator. The tool is not named: some names are blocked terms."""
+        if self.case_id is not None:
+            handoff.note(self.ws, self.case_id, self.component, "TOOL_NOT_ALLOWED", "called a tool that belongs to another role",
+                         self.ws.load(self.case_id)["step_count"] + 1)
 
     def get_document_page(self, args):
         """Intake's copy in state, so every agent sees the lines the case was started with (D36)."""
@@ -153,7 +161,15 @@ class TradeDesk:
 
     def submit_examination(self, args):
         errors, gates = self._submit(args)
-        return dict(SCHEMA_VERSION, accepted=not errors, gate_findings=gates, errors=errors)
+        return dict(SCHEMA_VERSION, accepted=not errors, gate_findings=gates, coverage_gaps=self._missing(args, errors),
+                    errors=errors)
+
+    def submit_verdicts(self, args):
+        errors, _ = self._submit(args)
+        return dict(SCHEMA_VERSION, accepted=not errors, not_verified=self._missing(args, errors), errors=errors)
+
+    def _missing(self, args, errors):
+        return [] if errors else handoff.still_missing(self.ws, self.component, args)
 
 
 # ---------------------------------------------------------------- calculators (P4b): deterministic code in tools/
@@ -244,6 +260,7 @@ class Server:
             raise ValueError(f"unknown role {role!r}")
         self.role, self.ws, self.handlers = role, ws or Workspace(), {}
         self.on_close = lambda: None
+        self.on_refused = lambda name: None
 
     def register(self, name: str, handler) -> None:
         if name not in CATALOGUE or self.role not in CATALOGUE[name]["roles"]:
@@ -269,6 +286,7 @@ class Server:
         if self.ws.kill_switch_on():
             return self._error(name, "KILL_SWITCH", "agents are disabled (kill switch)"), True
         if name not in self.handlers:
+            self.on_refused(name)
             return self._error(name, "NOT_ALLOWED_FOR_ROLE", f"{name} is not available to this server's role"), True
         schema = CATALOGUE[name]["schema"]
         if not isinstance(args, dict):
@@ -322,7 +340,10 @@ class Server:
 
 
 def register_trade_tools(server: Server) -> None:
-    handlers = {**TRADE_HANDLERS, **TradeDesk(server.ws, server.role).handlers()}
+    trade = TradeDesk(server.ws, server.role)
+    handlers = {**TRADE_HANDLERS, **trade.handlers()}
+    if trade.component:
+        server.on_refused = trade.refused
     for name in sorted(tools_for_role(server.role)):
         if name in handlers:
             server.register(name, handlers[name])
@@ -334,7 +355,7 @@ def register_risk_tools(server: Server) -> None:
     session = RiskSession(server.ws)
     for name, handler in session.handlers().items():
         server.register(name, handler)
-    server.on_close = session.flush
+    server.on_close, server.on_refused = session.flush, session.refused
 
 
 def build_server(role: str, ws: Workspace | None = None) -> Server:
@@ -469,7 +490,11 @@ def stub_arguments(role: str, name: str, client) -> dict | None:
         return dict(SCHEMA_VERSION, case_id=CASE, doc_id="D1", page=1)
     if name == SUBMITS[role]:
         task, _ = client.call(TASK_TOOLS[role], dict(SCHEMA_VERSION, case_id=CASE))
-        return stub.risk_record(task) if role == "risk" else stub.PAYLOAD[COMPONENT[role]](task)
+        if role == "risk":
+            for tool, args in stub.risk_lookups(task):
+                client.call(tool, args)
+            return stub.risk_record(task)
+        return stub.PAYLOAD[COMPONENT[role]](task)
     return None
 
 

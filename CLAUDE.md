@@ -1,6 +1,6 @@
 # CLAUDE.md: LC Examination Desk (capstone build)
 
-Sources: `canvas.md` (spec) and `docs/decisions.md` (D1-D52, why). If they differ from this file, flag it.
+Sources: `canvas.md` (spec) and `docs/decisions.md` (D1-D66, why). If they differ from this file, flag it.
 
 ## Goal (canvas §4)
 Given a presentation and its LC, list all discrepancies and red flags with the document, field,
@@ -11,14 +11,14 @@ rule and evidence, without taking any decision, refusing, paying or clearing any
 ## Components and tools
 | Component | Kind | May read | May write |
 |---|---|---|---|
-| Case Coordinator | code, supervisor | trade state, `aml_hold` via `get_hold`, risk track open/closed via `risk_track` (D45) | routing, `case_status`, queue, alerts, `gate_overrides[]`, `guardrail_events[]`, `injection_detected` |
+| Case Coordinator | code, supervisor | trade state, `aml_hold` via `get_hold`, risk track open/closed via `risk_track` (D45) | routing, `case_status`, queue, alerts, `gate_overrides[]`, `coverage_gaps[]`, `guardrail_events[]`, `injection_detected` |
 | Intake | code only (D1) | `sample_data/` | `documents[]` (validated, classified, key fields flagged) |
 | Terms Interpreter | one LLM call | LC + MT707s, rules library | draft `checklist` |
 | Document Examiner | agent, Trade Ops | checklist, `documents[]`, pages, rules, calculators | `checks[]`, `draft_discrepancies[]`, `unreadable_items[]` |
 | Discrepancy Verifier | agent, Trade Ops | checklist, Examiner checks minus `basis`/`confidence` (D16), pages, rules, calculators | `verifier_results[]` |
 | Trade Risk Reviewer | agent, AML | `documents[]`, the credit + accepted MT707s (D49), screening, vessel, price, dual-use, client profile | `aml_store/` only |
 
-Agents are the subagents in `.claude/agents/`, one MCP server each; only their submit tool writes (D46). Run a case with `python -m coordinator start|next|accept CASE-0001` (D44); model ID in `coordinator/config.json`, then `sync-agents` (D43).
+Agents are the subagents in `.claude/agents/`, one MCP server each; only their submit tool writes (D46). Run a case with `python -m coordinator start|next|accept CASE-0001` (D44); model ID in `coordinator/config.json`, then `sync-agents` (D43). Cases from 9001 are planted demos in `demo_data/` (D66).
 One writer per field (canvas §11b); a handoff writing a field it doesn't own, or missing a required field, is rejected.
 **No component has, and these tools must never be created:** decide, refuse, pay, waive, amend the LC,
 send SWIFT (MT734, MT750, ...), contact anyone, clear screening hits, file STR, tell anyone about a red flag.
@@ -47,7 +47,7 @@ Final output (canvas A4):
  "checks_to_see_first": ["C-014"],
  "draft_discrepancies": [{"text": "B/L SHOWS PORT OF LOADING NHAVA SHEVA INSTEAD OF CHENNAI", "check_ids": ["C-014"]}],
  "unreadable_items": [{"doc_id": "D2", "page": 2, "reason": "LOW_OCR_CONFIDENCE"}],
- "verifier_disagreements": [], "gate_overrides": [], "injection_detected": false, "guardrail_events": [],
+ "verifier_disagreements": [], "gate_overrides": [], "coverage_gaps": [], "injection_detected": false, "guardrail_events": [],
  "versions": {"model": "", "prompt": "", "checklist": "", "rules": "", "schema": "1.0"}}
 ```
 `confidence` sorts only, never gates. `evidence` is lines, not pixels (D22).
@@ -56,8 +56,10 @@ Final output (canvas A4):
 - Red-flag detail lives **only** in `aml_store/`; risk traces in `aml_store/traces/<case_id>.jsonl` (D24).
 - Trade state, `traces/`, `review_queue.json`, flags and the discrepancy list see only `aml_hold: true|false`.
 - Ops see ON_HOLD with no reason. Code blocks every term in `rules/tipping_off_terms.json` from trade outputs and traces (D23).
-- `refer: true` sets `aml_hold` automatically; release only by an AML-side command, built in P6 (D15, D44).
-- `aml.gate.get_hold` and `aml.gate.risk_track` are trade code's only access to AML, and each returns only a bool; no trade code reads `aml_store/` (test-enforced, D34, D45).
+- `refer: true` sets `aml_hold` automatically; release only by an AML analyst with `python -m aml`, never by Claude (D15, D58); `next` then publishes the case again (D57).
+- `aml.gate.get_hold`, `risk_track` and `report_block` are trade code's only access to AML, and each returns only a bool; no trade code reads `aml_store/` (test-enforced, D34, D45, D56).
+- A blocked term: refused, trade event without the term, alert in `aml_store/blocked/`, never a hold (D56). LC text is exempt like document text (D64).
+- A risk record is refused without its lookups: `screen_parties`, and `price_benchmark` if an invoice shows a unit price (D65).
 - Risk runs first on its own track; its result never changes trade routing (D42). Its subagent replies `SUBMITTED` or `FAILED`, nothing else.
 - Coordinator writes the case to `review_queue.json` only after the risk branch finishes; never READY then ON_HOLD (D32).
 - Risk Reviewer fails 3 times -> ON_HOLD, no reason (same as a real hold) + alert in `aml_store/`; never NEEDS_MANUAL (D33).
@@ -66,7 +68,7 @@ Final output (canvas A4):
 A person always reviews; triggers set priority and who looks. Key fields: D3.
 | Trigger | Threshold | Effect |
 |---|---|---|
-| Checklist not signed off | - | no examination; sign off via `python -m coordinator signoff <case_id> --by "<name>"`, run by a person, never by Claude (D5, D47) |
+| Checklist not signed off | - | no examination; sign off via `python -m coordinator signoff <case_id> --by "<name>"`, or `send-back ... --note "<text>"` (D62), run by a person, never by Claude (D5, D58) |
 | Key-field OCR confidence | < 0.90 | that check -> EXAMINER_TO_CHECK |
 | Dual read of key field | any mismatch | EXAMINER_TO_CHECK (D2) |
 | Verifier DISAGREE / NEW_FINDING | any | one Examiner rework; still disputed -> EXAMINER_TO_CHECK, shown first (D17) |
@@ -75,8 +77,11 @@ A person always reviews; triggers set priority and who looks. Key fields: D3.
 | Presentation amount (FX from `rules/fx_rates.json`) | >= USD 1,000,000 eq. | SENIOR_REVIEW (D9) |
 | `banking_days_left` after `as_of` | <= 1 | URGENT (D8) |
 | No decision by day 4 | - | `senior_takeover_due` (D14) |
-| Injection detected | any | text ignored, guardrail event, checks first; status unchanged (D12) |
-| Words in `rules/legal_triggers.json` in docs or `correspondence[]` | any | LEGAL_HOLD, no more model calls (D13) |
+| Injection detected | any | text ignored, guardrail event; every COMPLIANT check on that document -> EXAMINER_TO_CHECK (`INJECTION_DETECTED`), its checks first; case status unchanged (D12, D55) |
+| Term not examined on a document it applies to | any | `coverage_gaps[]`, EXAMINER_TO_CHECK (D63) |
+| DISCREPANT or key-term check without a verdict | any | EXAMINER_TO_CHECK, `NOT_VERIFIED` (D63) |
+| Input missing or invalid | any | NEEDS_MANUAL, `INPUT_INVALID` (D61) |
+| Words in `rules/legal_triggers.json` in docs or `correspondence[]` | any | LEGAL_HOLD, no model calls (D13, D53) |
 | `aml_hold` true | - | ON_HOLD, no reason |
 | Kill switch, system/model down | - | NEEDS_MANUAL, or still ON_HOLD if risk had finished with a hold; same notice on every case (D25, D41) |
 | AMENDMENT / WAIVER_REPLY trigger | - | logged, NEEDS_MANUAL with reason (D20) |
@@ -84,7 +89,7 @@ A person always reviews; triggers set priority and who looks. Key fields: D3.
 
 Status precedence: LEGAL_HOLD > ON_HOLD > NEEDS_MANUAL > URGENT > SENIOR_REVIEW > READY_FOR_EXAMINER;
 `priority_flags[]` keeps URGENT / SENIOR_REVIEW visible on held cases (D7). Loop limits: 7 trade handoffs (rejected and failed runs count, D47),
-3 Risk Reviewer runs (D10); same agent twice with unchanged owned-field hash -> NEEDS_MANUAL (D11).
+3 Risk Reviewer runs (D10); same agent twice with unchanged owned-field hash, failed runs included -> NEEDS_MANUAL (D11, D60).
 Downgrades go in Coordinator-owned `gate_overrides[]` (check_id, new_status, reason); `checks[].status` is never changed; output shows `examiner_status` + `effective_status`; per-agent evals use `examiner_status` (D31).
 `checks_to_see_first[]` lists every check whose `effective_status` is EXAMINER_TO_CHECK, open disputes first (D52).
 
