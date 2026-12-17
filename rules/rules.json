@@ -1,9 +1,10 @@
 {
   "schema_version": "1.0",
-  "rules_version": "R-0.1",
+  "rules_version": "R-0.2",
   "rules": {
     "UCP600-2":       {"source": "UCP 600 Art 2",          "summary": "A complying presentation is one that matches the credit terms, the applicable UCP articles and international standard banking practice."},
     "UCP600-6c":      {"source": "UCP 600 Art 6(c)",       "summary": "A credit must not be made available by a draft drawn on the applicant."},
+    "UCP600-6d":      {"source": "UCP 600 Art 6(d)",       "summary": "The credit has to give a last date for presenting documents; a date given for payment or negotiation is read as that date. Documents go to the place of the bank the credit is available with (any bank's place if available with any bank), and the issuing bank's place always counts too."},
     "UCP600-6e":      {"source": "UCP 600 Art 6(e)",       "summary": "Documents must be presented on or before the expiry date of the credit (subject to the Art 29a extension)."},
     "UCP600-14a":     {"source": "UCP 600 Art 14(a)",      "summary": "Banks examine the documents alone to decide whether they appear on their face to comply."},
     "UCP600-14b":     {"source": "UCP 600 Art 14(b)",      "summary": "The issuing bank has at most five banking days after the day of presentation to decide whether the presentation complies."},
@@ -17,6 +18,7 @@
     "UCP600-14j":     {"source": "UCP 600 Art 14(j)",      "summary": "Applicant and beneficiary addresses need not match the credit but must be in the same country; when the applicant's address appears as consignee or notify party on a transport document, it must be as stated in the credit."},
     "UCP600-16d":     {"source": "UCP 600 Art 16(c)-(d)",  "summary": "A refusal must be given in a single notice listing every discrepancy, no later than the fifth banking day after presentation."},
     "UCP600-17a":     {"source": "UCP 600 Art 17(a)",      "summary": "At least one original of each document stipulated in the credit must be presented."},
+    "UCP600-17e":     {"source": "UCP 600 Art 17(e)",      "summary": "When the credit asks for a document in duplicate, in two folds or similar, one original plus the rest as copies is enough, unless the document itself says otherwise."},
     "UCP600-18a":     {"source": "UCP 600 Art 18(a)",      "summary": "The commercial invoice must appear to be issued by the beneficiary, be made out in the applicant's name and be in the credit's currency; it need not be signed."},
     "UCP600-18b":     {"source": "UCP 600 Art 18(b)",      "summary": "A bank may accept a commercial invoice issued for more than the credit permits, and that decision binds all parties, provided it has not honoured or negotiated more than the credit permits."},
     "UCP600-18c":     {"source": "UCP 600 Art 18(c)",      "summary": "The goods description on the commercial invoice must correspond with the description in the credit."},
@@ -31,6 +33,7 @@
     "UCP600-28e":     {"source": "UCP 600 Art 28(e)",      "summary": "The insurance document's date must be no later than the shipment date, unless it shows cover effective from no later than shipment."},
     "UCP600-28f-i":   {"source": "UCP 600 Art 28(f)(i)",   "summary": "The insurance document must show the amount of cover in the same currency as the credit."},
     "UCP600-28f-ii":  {"source": "UCP 600 Art 28(f)(ii)",  "summary": "If the credit gives no cover amount, it must be at least 110% of the CIF or CIP value; if that value can't be found, use the larger of the amount drawn and the invoice's gross value."},
+    "UCP600-28f-iii": {"source": "UCP 600 Art 28(f)(iii)", "summary": "Cover must run at least from where the goods are loaded or taken in charge to where they are discharged or finally delivered, as the credit names those places."},
     "UCP600-28g":     {"source": "UCP 600 Art 28(g)",      "summary": "The credit should state the type of insurance and any extra risks; if it uses vague terms such as 'usual risks', the insurance document is accepted whatever risks it leaves out."},
     "UCP600-28h":     {"source": "UCP 600 Art 28(h)",      "summary": "When the credit asks for 'all risks' cover, an insurance document with any 'all risks' notation or clause is accepted, whatever its heading and even if it excludes some risks."},
     "UCP600-29a":     {"source": "UCP 600 Art 29(a)",      "summary": "If the expiry date or last day for presentation falls on a day the bank is closed for reasons other than force majeure, it moves to the next banking day."},

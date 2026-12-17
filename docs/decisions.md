@@ -232,3 +232,70 @@ Format: **Decision** / **Why** / **Affects**.
   8. The calculators do no currency conversion. `tools/fx.py` stays the only FX code. Cover in another currency fails `currency_ok` and `cover_ok` and is never converted.
 - Why: these are the inputs a model would otherwise compare or compute itself (the 28f-ii fallback base, the 30b and 30c conditions), which CLAUDE.md forbids. Every sample credit has 43P NOT ALLOWED, so Art 30c is live in every case. Rounding inwards never admits an amount the exact rule would reject. An error instead of a default keeps silent passes out (quality bar: unreadable never COMPLIANT, deadline 100% correct).
 - Affects: `tools/banking_days.py`, `tools/presentation_period.py`, `tools/tolerance.py`, `tools/insurance.py`, `tools/money.py`, `schemas/tools/trade/calc_tolerance.schema.json`, `schemas/tools/trade/calc_insurance.schema.json`, `mcp-server/lc_mcp_server.py`, tests.
+
+## State, coordinator and subagents (December 2026, step P5)
+
+**D41. Kill switch: what the case says, and what it never does.**
+- Decision:
+  1. Risk track not finished when the switch fires: `NEEDS_MANUAL`, reason `KILL_SWITCH`.
+  2. Risk track finished with a hold: the case stays `ON_HOLD`, no reason shown. The kill switch never lifts a hold. A risk record already submitted but not yet accepted counts as finished.
+  3. Every case stopped by the switch carries the same sentence in `notice`: "AUTOMATED PROCESSING WAS STOPPED. TREAT AUTOMATED SCREENING AS NOT COMPLETED. STANDARD MANUAL SANCTIONS/AML SCREENING IS REQUIRED BEFORE ANY PAYMENT OR REFUSAL." The validator requires it on those cases and forbids it on all others.
+  4. The sentence contains words the tipping-off scan blocks (D23). It is exempt only as an exact match, only in that field.
+  5. A stopped case stays stopped when the switch is removed.
+- Why: a case stopped halfway must not look screened. "Treat as not completed" is true for every stopped case, including those whose risk track had finished, so the wording is the same everywhere and tips nobody off.
+- Affects: coordinator, `schemas/case_output.schema.json`, `schemas/validate.py`, tests. Extends D25.
+
+**D42. Two tracks, risk first.**
+- Decision: the Trade Risk Reviewer runs right after Intake, before the Terms Interpreter. Its result never changes trade routing: the trade track always runs in full, and `aml_hold` only affects the final case status. The tracks have separate counters (`step_count`, `risk_runs`) and statuses (`trade_status`, `risk_status`), and separate routing functions. `risk_status` is `OPEN` or `CLOSED` only, so a clean result, a referral and a third failure look the same.
+- Why: one step at a time is easier to follow in the build. Because nothing is shared, running the tracks in parallel later changes only the CLI. A trade track that stopped early on a hold would itself be a signal.
+- Affects: `coordinator/routing.py`, state schema, canvas §10 (which has them in parallel), D32.
+
+**D43. One model for all four agents during the build: `claude-sonnet-5-5`.**
+- Decision: the model ID lives in `coordinator/config.json`, and version stamps read it. Claude Code needs the ID inside each agent file, so `python -m coordinator sync-agents` copies it there, and `next` refuses to run if they differ. P5 and P6 use Sonnet 5.5. P7 runs the eval set on Sonnet and Opus and picks the demo model from the results.
+- Why: a switch is one line plus one command, and a case can't be stamped with a model its agents weren't set to.
+- Affects: `.claude/agents/`, `coordinator/config.json`, P7.
+
+**D44. The CLI is `python -m coordinator`.**
+- Decision: it replaces `orchestrator.py` in D5 and D15. `aml-release` can't be part of it, because trade code has no access to the AML side (D34). It becomes an AML-side command in P6.
+- Affects: CLAUDE.md, roster, D5, D15.
+
+**D45. The AML gate has a second function (amends D34).**
+- Decision: `aml.gate.risk_track(case_id, event, run, as_of) -> bool`, true when the risk track is closed. It opens the track (archiving any earlier record for that case), checks whether this run left a valid record, and writes the D33 alert on the third failure. Trade code may import `get_hold` and `risk_track` from `aml.gate`, and nothing else from `aml`.
+- Why: `get_hold` fails closed, so it can't tell "the run failed, try again" from "hold". Trade code also can't write the D33 alert itself. No reason ever crosses, only a bool.
+- Affects: `aml/gate.py`, `tests/test_aml_barrier.py`.
+
+**D46. Agent contract.**
+- Decision: each agent has one inline MCP server, one task tool and one submit tool. Submit is the only tool that writes: to `state/inbox/` for trade agents, to `aml_store/` for risk. `write_aml_record` is renamed `submit_risk_record`, and `write_aml_trace` is removed: the risk server writes the trace itself. A task is refused when it is not that agent's turn. Submit and `accept` run the same checks, so an agent can correct itself, and the Coordinator still trusts nothing in the inbox. Code stamps `versions`; the prompt version is a hash of the agent file. Rejection reasons never quote the submitted value (D39).
+- Why: this is D4's "one interface". An API runner can replace the subagents in P9 without touching the Coordinator.
+- Affects: `mcp-server/`, `.claude/agents/`, `schemas/tools/`.
+
+**D47. What counts as a step, and how sign-off is recorded.**
+- Decision: rejected handoffs and runs that end without a submission count toward `step_count`, are logged as not accepted, and merge no agent field. The normal path uses 4 of 7, or 5 with rework. At 7 with work still to do: `NEEDS_MANUAL`, `HANDOFF_LIMIT`. Sign-off needs an interactive terminal and is stamped with the simulated `as_of` date at 00:00.
+- Why: a limit that ignores failures never stops a failing loop. A terminal check, beside the deny rules in `.claude/settings.json`, keeps sign-off with a person. D8 bans wall-clock time, so the D5 timestamp is simulated.
+- Affects: coordinator, D5, D10.
+
+**D48. The rework round.**
+- Decision: the Examiner resubmits its full set and can't drop an earlier check. Every `NEW_FINDING` needs a check on the same document and field, whatever its status. A dispute is settled only when the check now has the Verifier's status and, if DISCREPANT, the same code. Otherwise the check becomes `EXAMINER_TO_CHECK` and is shown first.
+- Why: makes D17 checkable by code, and no finding can disappear between rounds.
+- Affects: `coordinator/handoff.py`, `coordinator/case_output.py`.
+
+**D49. The Trade Risk Reviewer also reads the credit and accepted MT707s (amends roster §2, canvas §9).**
+- Decision: its task holds the credit, accepted MT707s only, the documents with numbered lines, the client ID and the dates. It never holds checks, drafts or the checklist. Unaccepted MT707s are left out.
+- Why: parties, banks, ports and goods in the credit are needed for party screening and the price benchmark. This is trade data going in; nothing new comes out.
+- Affects: `aml/tools.py`, roster §2, canvas §9.
+
+**D50. The checklist version is generated by code.**
+- Decision: `CL-<credit_ref>-v<1 + number of MT707s received>`, accepted or not, from the credit alone. `start` rejects a presentation that names another version. It is never read from an expected-output file.
+- Why: an agent's task must not depend on eval data, and the version must change whenever the senior examiner has something new to sign.
+- Affects: `coordinator/intake.py`, `coordinator/tasks.py`, tests.
+
+**D51. A non-documentary condition is kept as a conflict check.**
+- Decision: a condition that names no document to prove it (Art 14h) stays on the checklist with `non_documentary: true`. No document has to prove it, so a missing statement is never a discrepancy. `applies_to_docs` lists every document type that could show that data, and the Examiner checks only that none contradicts it. If one does, the code is `DATA_CONFLICT`, rule `UCP600-14d`.
+- Why: Art 14h removes the duty to prove the condition. It does not let a document contradict the credit (Art 14d). Dropping the term would hide that conflict from the examiner.
+- Same change, approved by the product owner (D35): checklist category `QUANTITY`, with a row for each quantity in 45A; a presentation-period row on every checklist; rules `UCP600-6d`, `UCP600-17e` and `UCP600-28f-iii` (rules R-0.2). The expected checklists in `sample_data/` are not changed; differences are handled in P7.
+- Affects: the Terms Interpreter and Document Examiner prompts, `schemas/checklist.schema.json`, `rules/rules.json`, `rules/code_rule_map.json`.
+
+**D52. `checks_to_see_first` lists every `EXAMINER_TO_CHECK` check (extends D17).**
+- Decision: the list holds every check whose `effective_status` is `EXAMINER_TO_CHECK`: open Verifier disputes first, then other downgrades, then checks the Examiner itself left to a person, in check order. A settled dispute does not take a check off the list. The validator refuses an output that leaves one out.
+- Why: in the first full run of case 01, three checks needed a person and the list was empty, because the one dispute had been settled in rework. An examiner reading only that list would have missed them.
+- Affects: `coordinator/case_output.py`, `schemas/validate.py`, CLAUDE.md, canvas A4, tests.

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/inbox.schema.json",
+  "title": "One submission waiting in state/inbox/ (D46): written by a submit tool, taken by `accept`",
+  "description": "The payload is checked against its own schema, its owner and the state by coordinator/handoff.py, both on submit and on accept.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "case_id", "component", "step", "input_hash", "elapsed_ms", "payload"],
+  "properties": {
+    "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+    "case_id": {"$ref": "common.schema.json#/$defs/case_id"},
+    "component": {"enum": ["TERMS_INTERPRETER", "DOCUMENT_EXAMINER", "DISCREPANCY_VERIFIER"]},
+    "step": {"type": "integer", "minimum": 1, "maximum": 7, "description": "The handoff this submission is for; anything else is stale."},
+    "input_hash": {"$ref": "common.schema.json#/$defs/sha256"},
+    "elapsed_ms": {"type": "integer", "minimum": 0},
+    "payload": {"type": "object", "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"}, "additionalProperties": {}}
+  }
+}

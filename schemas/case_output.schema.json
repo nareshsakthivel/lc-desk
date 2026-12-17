@@ -15,6 +15,8 @@
     "presentation_date": {"$ref": "common.schema.json#/$defs/iso_date"},
     "case_status": {"$ref": "common.schema.json#/$defs/case_status"},
     "status_reason": {"$ref": "common.schema.json#/$defs/status_reason"},
+    "notice": {"const": "AUTOMATED PROCESSING WAS STOPPED. TREAT AUTOMATED SCREENING AS NOT COMPLETED. STANDARD MANUAL SANCTIONS/AML SCREENING IS REQUIRED BEFORE ANY PAYMENT OR REFUSAL.",
+      "description": "On every case stopped by the kill switch, and on no other (D41). One fixed sentence, so it says nothing about a single case."},
     "priority_flags": {"type": "array", "uniqueItems": true, "items": {"$ref": "common.schema.json#/$defs/priority_flag"}},
     "aml_hold": {"type": "boolean"},
     "deadline": {"$ref": "common.schema.json#/$defs/iso_date"},

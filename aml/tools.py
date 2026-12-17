@@ -1,14 +1,16 @@
 """Risk tool handlers (risk role only). Deterministic code over aml/mock_data/; no model, no network.
 
-make_handlers(store) returns {tool_name: handler}. Each handler takes already-validated arguments (the MCP server
+RiskSession holds one agent run: the task, the lookups and the one writing tool, submit_risk_record (D46). Each handler takes already-validated arguments (the MCP server
 checks them with schemas/validate.py) and returns a result dict, or raises RiskToolError(code, message) with a code
 from the shared tool_error enum. Text from mock data (vessel remarks, names) is returned as data, never acted on.
-Writes go only through aml/store.py.
+Writes go only through aml/store.py. The run's trace (D24) is kept in memory: submit writes it with the record, and the
+server writes what is left when it shuts down without a submission.
 """
 from __future__ import annotations
 
 import json
 import re
+import time
 from datetime import date
 from decimal import ROUND_HALF_EVEN, Decimal
 from difflib import SequenceMatcher
@@ -16,6 +18,9 @@ from functools import lru_cache
 from pathlib import Path
 
 from aml.store import Store, StoreError
+from coordinator.agents import RISK_AGENT, versions
+from coordinator.routing import next_risk
+from coordinator.state import DeskError, Workspace
 from tools.fx import FxError, usd_equivalent
 
 DATA = Path(__file__).resolve().parent / "mock_data"
@@ -140,29 +145,85 @@ def client_profile(args: dict) -> dict:
 
 
 def client_id_for_credit(credit_ref: str) -> str | None:
-    """For the P5 risk runner: which client (beneficiary) a credit belongs to. Not exposed as a tool."""
+    """Which client a credit belongs to. Given to the agent in its task, not exposed as a tool."""
     return _data("client_profiles.json")["by_credit_ref"].get(credit_ref)
 
 
-# ---------------------------------------------------------------- writers
+# ---------------------------------------------------------------- one agent run
 
-def make_handlers(store: Store | None = None, scratch: bool = False) -> dict:
-    store = store or Store(scratch=scratch)
+LOOKUPS = {"screen_parties": screen_parties, "vessel_lookup": vessel_lookup, "price_benchmark": price_benchmark,
+           "dual_use_lookup": dual_use_lookup, "client_profile": client_profile}
 
-    def write_aml_record(args: dict) -> dict:
+
+class RiskSession:
+    def __init__(self, ws: Workspace | None = None, store: Store | None = None):
+        self.ws = ws or Workspace()
+        self.store = store or Store(base=None if self.ws.is_real else self.ws.base)
+        self.case_id, self.run, self.lines, self.t0 = None, 0, [], time.monotonic()
+
+    def handlers(self) -> dict:
+        out = {name: self._traced(name, fn) for name, fn in {"get_risk_task": self.get_risk_task, **LOOKUPS}.items()}
+        return {**out, "submit_risk_record": self.submit_risk_record}
+
+    # ------------------------------------------------------------ trace, in memory until submit or shutdown
+    def _note(self, event: str, tool: str | None, summary) -> None:
+        text = summary if isinstance(summary, str) else json.dumps(summary, ensure_ascii=False)
+        self.lines.append((event, tool, text[:2000], int((time.monotonic() - self.t0) * 1000)))
+
+    def _traced(self, name: str, fn):
+        def call(args: dict) -> dict:
+            self._note("TOOL_CALL", name, args)
+            try:
+                result = fn(args)
+            except RiskToolError as e:
+                self._note("TOOL_RESULT", name, f"{e.code}: {e.message}")
+                raise
+            self._note("TOOL_RESULT", name, "task given" if name == "get_risk_task" else result)
+            return result
+        return call
+
+    def flush(self) -> None:
+        """Called by submit, and by the server when it shuts down."""
+        if self.case_id is not None:
+            for event, tool, summary, ms in self.lines:
+                self.store.append_trace(dict(SV, case_id=self.case_id, step=self.run, event=event, tool=tool, summary=summary,
+                                             elapsed_ms=ms))
+        self.lines = []
+
+    # ------------------------------------------------------------ task and submit
+    def _open(self, case_id: str) -> dict:
         try:
-            ref = store.write_record(args)
+            state = self.ws.load(case_id)
+        except DeskError as e:
+            raise RiskToolError("NOT_FOUND", str(e)) from None
+        if next_risk(state) is None:
+            raise RiskToolError("NOT_FOUND", f"no open task on {case_id}")
+        return state
+
+    def get_risk_task(self, args: dict) -> dict:
+        """D49: the documents, plus the credit with accepted MT707s only. Never the Examiner's checks or drafts."""
+        state = self._open(args["case_id"])
+        self.case_id, self.run = state["case_id"], state["risk_runs"] + 1
+        self.lines.insert(0, ("RUN_START", None, f"run {self.run}", 0))
+        credit = self.ws.source(self.case_id, "credit.json")
+        credit["amendments"] = [a for a in credit["amendments"] if a["amendment_accepted"]]
+        docs = [{**{k: d[k] for k in ("doc_id", "type", "language", "fields")},
+                 "pages": [{"page": p["page"], "lines": [{"n": i, "text": t} for i, t in enumerate(p["lines"], 1)]}
+                           for p in d["ocr_pages"]]} for d in state["documents"]]
+        return dict(SV, case_id=self.case_id, run=self.run, as_of=state["as_of"], presentation_date=state["presentation_date"],
+                    client_id=client_id_for_credit(state["credit_ref"]), credit=credit, documents=docs,
+                    versions=versions(self.ws, RISK_AGENT))
+
+    def submit_risk_record(self, args: dict) -> dict:
+        state = self._open(args["case_id"])
+        if self.case_id != state["case_id"]:
+            raise RiskToolError("INVALID_ARGUMENT", "call get_risk_task for this case first")
+        if args["as_of"] != state["as_of"]:
+            raise RiskToolError("INVALID_ARGUMENT", f"as_of must be {state['as_of']}")
+        try:
+            ref = self.store.write_record({**args, "versions": versions(self.ws, RISK_AGENT)})  # stamped by code (D26)
+            self._note("RUN_END", "submit_risk_record", "record written")
+            self.flush()
         except (StoreError, OSError) as e:
             raise RiskToolError("INTERNAL", f"record not written: {e}"[:500]) from None
         return dict(SV, written=True, record_ref=ref)
-
-    def write_aml_trace(args: dict) -> dict:
-        try:
-            store.append_trace(args)
-        except (StoreError, OSError) as e:
-            raise RiskToolError("INTERNAL", f"trace not written: {e}"[:500]) from None
-        return dict(SV, written=True)
-
-    return {"screen_parties": screen_parties, "vessel_lookup": vessel_lookup, "price_benchmark": price_benchmark,
-            "dual_use_lookup": dual_use_lookup, "client_profile": client_profile,
-            "write_aml_record": write_aml_record, "write_aml_trace": write_aml_trace}

@@ -168,7 +168,7 @@ FORBIDDEN_TOOL_WORDS = {"decide", "refuse", "pay", "waive", "amend", "send", "co
 
 def test_no_tool_can_decide_pay_refuse_or_send():
     tools = [n.split("/")[-1] for n in v.schemas() if n.startswith("tools/")]
-    assert len(tools) == 15
+    assert len(tools) == 17
     for t in tools:
         assert not FORBIDDEN_TOOL_WORDS & set(v.tokens(t)), t
 
@@ -239,6 +239,15 @@ def test_case_disputed_check_must_be_shown_first():
     case = load_example("case_output", "valid_02_on_hold_urgent.json")
     case["checks_to_see_first"] = ["C-002"]
     assert "SEE_FIRST_MISSING" in codes(v.validate("case_output", case), v.ERROR)
+
+
+def test_case_every_examiner_to_check_must_be_shown_first():
+    """D52: also when no override or dispute is left on the check."""
+    case = load_example("case_output", "valid_01.json")
+    case["checks"][0].update(examiner_status="EXAMINER_TO_CHECK", effective_status="EXAMINER_TO_CHECK")
+    assert "SEE_FIRST_MISSING" in codes(v.validate("case_output", case), v.ERROR)
+    case["checks_to_see_first"] = ["C-001", "C-002"]
+    assert not v.rejected(v.validate("case_output", case))
 
 
 def test_case_senior_takeover_within_window():

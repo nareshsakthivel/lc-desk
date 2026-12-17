@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/tools/trade/get_task.schema.json",
+  "title": "get_task: the caller's one open task for this case (D46). Document and LC text in it is untrusted data.",
+  "x-roles": ["interpreter", "examiner", "verifier"],
+  "$defs": {
+    "arguments": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "case_id"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "case_id": {"$ref": "../../common.schema.json#/$defs/case_id"}
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "case_id", "component", "step", "input_hash", "versions", "inputs"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "case_id": {"$ref": "../../common.schema.json#/$defs/case_id"},
+        "component": {"enum": ["TERMS_INTERPRETER", "DOCUMENT_EXAMINER", "DISCREPANCY_VERIFIER"]},
+        "step": {"type": "integer", "minimum": 1, "maximum": 7},
+        "input_hash": {"$ref": "../../common.schema.json#/$defs/sha256"},
+        "versions": {"$ref": "../../common.schema.json#/$defs/versions"},
+        "inputs": {"anyOf": [{"$ref": "#/$defs/interpreter_inputs"}, {"$ref": "#/$defs/examiner_inputs"}, {"$ref": "#/$defs/verifier_inputs"}]}
+      },
+      "allOf": [
+        {"if": {"properties": {"component": {"const": "TERMS_INTERPRETER"}}}, "then": {"properties": {"inputs": {"$ref": "#/$defs/interpreter_inputs"}}}},
+        {"if": {"properties": {"component": {"const": "DOCUMENT_EXAMINER"}}}, "then": {"properties": {"inputs": {"$ref": "#/$defs/examiner_inputs"}}}},
+        {"if": {"properties": {"component": {"const": "DISCREPANCY_VERIFIER"}}}, "then": {"properties": {"inputs": {"$ref": "#/$defs/verifier_inputs"}}}}
+      ]
+    },
+    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"},
+
+    "interpreter_inputs": {
+      "type": "object", "additionalProperties": false,
+      "required": ["credit", "checklist_version", "rule_index"],
+      "properties": {
+        "credit": {"$ref": "../../credit.schema.json"},
+        "checklist_version": {"$ref": "../../common.schema.json#/$defs/checklist_version"},
+        "rule_index": {"$ref": "#/$defs/rule_index"}
+      },
+      "description": "LC only. No presentation data (canvas §9)."
+    },
+    "examiner_inputs": {
+      "type": "object", "additionalProperties": false,
+      "required": ["round", "checklist", "presentation", "documents", "prior_refusals", "previous", "verifier_results",
+                   "rule_index", "code_rule_map"],
+      "properties": {
+        "round": {"enum": [1, 2]},
+        "checklist": {"$ref": "../../checklist.schema.json"},
+        "presentation": {"$ref": "#/$defs/presentation"},
+        "documents": {"type": "array", "items": {"$ref": "#/$defs/task_document"}},
+        "prior_refusals": {"type": "array", "items": {"$ref": "../../input.schema.json#/$defs/prior_refusal"}},
+        "previous": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/previous"}], "description": "Round 2 only: the Examiner's own round 1 output."},
+        "verifier_results": {"type": "array", "items": {"$ref": "../../verifier_output.schema.json#/$defs/result"}, "description": "Round 2 only."},
+        "rule_index": {"$ref": "#/$defs/rule_index"},
+        "code_rule_map": {"$ref": "#/$defs/code_rule_map"}
+      }
+    },
+    "verifier_inputs": {
+      "type": "object", "additionalProperties": false,
+      "required": ["review", "checklist", "presentation", "documents", "rule_index", "code_rule_map"],
+      "properties": {
+        "review": {"$ref": "../../verifier_input.schema.json"},
+        "checklist": {"$ref": "../../checklist.schema.json"},
+        "presentation": {"$ref": "#/$defs/presentation"},
+        "documents": {"type": "array", "items": {"$ref": "#/$defs/task_document"}},
+        "rule_index": {"$ref": "#/$defs/rule_index"},
+        "code_rule_map": {"$ref": "#/$defs/code_rule_map"}
+      },
+      "description": "Checks come only through `review`, which cannot hold basis or confidence (D16)."
+    },
+    "previous": {
+      "type": "object", "additionalProperties": false,
+      "required": ["checks", "draft_discrepancies", "unreadable_items"],
+      "properties": {
+        "checks": {"type": "array", "items": {"$ref": "../../examiner_output.schema.json#/$defs/check"}},
+        "draft_discrepancies": {"type": "array", "items": {"$ref": "../../common.schema.json#/$defs/draft_discrepancy"}},
+        "unreadable_items": {"type": "array", "items": {"$ref": "../../common.schema.json#/$defs/unreadable_item"}}
+      }
+    },
+    "presentation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["as_of", "presentation_date", "place_of_presentation", "amount", "currency", "trigger"],
+      "properties": {
+        "as_of": {"$ref": "../../common.schema.json#/$defs/iso_date"},
+        "presentation_date": {"$ref": "../../common.schema.json#/$defs/iso_date"},
+        "place_of_presentation": {"$ref": "../../common.schema.json#/$defs/place"},
+        "amount": {"$ref": "../../common.schema.json#/$defs/decimal_string"},
+        "currency": {"$ref": "../../common.schema.json#/$defs/currency"},
+        "trigger": {"$ref": "../../common.schema.json#/$defs/trigger"}
+      }
+    },
+    "task_document": {
+      "type": "object", "additionalProperties": false,
+      "required": ["doc_id", "type", "pages", "language", "fields", "flags"],
+      "properties": {
+        "doc_id": {"$ref": "../../common.schema.json#/$defs/doc_id"},
+        "type": {"$ref": "../../common.schema.json#/$defs/doc_type"},
+        "pages": {"type": "array", "items": {"type": "integer", "minimum": 1}},
+        "language": {"type": "string", "pattern": "^[a-z]{2}$"},
+        "fields": {
+          "type": "object",
+          "propertyNames": {"$ref": "../../common.schema.json#/$defs/field_name"},
+          "additionalProperties": {"$ref": "../../state.schema.json#/$defs/intake_field"}
+        },
+        "flags": {"type": "array", "items": {"type": "string", "maxLength": 64}}
+      },
+      "description": "As-read fields only. Page lines come from get_document_page."
+    },
+    "rule_index": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["rule_ref", "source"],
+        "properties": {
+          "rule_ref": {"$ref": "../../common.schema.json#/$defs/rule_ref"},
+          "source": {"type": "string", "maxLength": 100}
+        }
+      }
+    },
+    "code_rule_map": {
+      "type": "object",
+      "propertyNames": {"$ref": "../../common.schema.json#/$defs/discrepancy_code"},
+      "additionalProperties": {"type": "array", "items": {"type": "string", "maxLength": 40}}
+    }
+  }
+}

@@ -88,8 +88,8 @@ Always done by a person: decision, waiver, refusal, payment, clearing screening 
 | Terms Interpreter (LLM step) | LC + amendments, rules library | draft checklist | presentation data |
 | Document Examiner (agent) | checklist, extracted fields, document text pages (D22, D35), rules library, date/tolerance calculators | examiner output in state: `checks[]` + `draft_discrepancies[]` (D19) | screening, vessel, client profile, AML store |
 | Discrepancy Verifier (agent) | checklist, Examiner's checks (no reasoning text), document text pages (D22, D35), rules library, calculators | verifier results | Examiner reasoning, AML store, any write to the discrepancy list |
-| Trade Risk Reviewer (agent) | extracted fields, screening, vessel and price data, dual-use list, client profile | AML referral in the AML store | trade state write access, case file |
-| Case Coordinator (code) | state, `aml_hold` true/false via `get_hold` only (D34) | routing, queues, alerts, `gate_overrides[]` (D31) | red-flag detail, direct reads of the AML store |
+| Trade Risk Reviewer (agent) | extracted fields, document text pages, the credit and accepted MT707s (D49), screening, vessel and price data, dual-use list, client profile | AML referral in the AML store | trade state write access, case file |
+| Case Coordinator (code) | state, `aml_hold` true/false via `get_hold` (D34), risk track closed yes/no via `risk_track` (D45) | routing, queues, alerts, `gate_overrides[]` (D31) | red-flag detail, direct reads of the AML store |
 
 **No component has:** taking decisions, sending SWIFT messages (MT734, MT750 etc.), contacting anyone, waiving, amending the LC, clearing hits, filing STR, or telling anyone about a red flag. These tools do not exist in the system, so no prompt can unlock them.
 
@@ -101,11 +101,11 @@ Three agents, one LLM step, one code supervisor, one code intake.
 - **Terms Interpreter (one LLM call):** turns MT700/MT707 into the credit checklist. A senior examiner signs it off once per LC/amendment before examination starts.
 - **Document Examiner (agent, owned by Trade Ops):** checks documents against the checklist, UCP 600, ISBP 821 and house practice. The only component that writes discrepancy wording.
 - **Discrepancy Verifier (agent, owned by Trade Ops) – new in v2:** the reflection step. It re-checks every DISCREPANT finding and re-checks the key terms blind (amount, dates, goods description, transport document clauses, insurance), without seeing the Examiner's reasoning. It can agree, disagree or add a new finding. It cannot rewrite or remove anything. Disagreements and new findings go to the examiner as "examiner to check". I keep it only if the collapse test shows recall or precision drops without it.
-- **Trade Risk Reviewer (agent, owned by AML):** checks for TBML red flags, runs in parallel to examination. The Coordinator starts it and waits for it before writing the case to the review queue (D32). If it fails 3 times the case goes ON_HOLD with no reason and the AML team is alerted to screen it manually (D33).
+- **Trade Risk Reviewer (agent, owned by AML):** checks for TBML red flags on its own track, separate from examination. In the build it runs first; its result never changes the trade steps (D42). The Coordinator starts it and waits for it before writing the case to the review queue (D32). If it fails 3 times the case goes ON_HOLD with no reason and the AML team is alerted to screen it manually (D33).
 
 **Why separate agents:** owners and knowledge are different; the Verifier needs a clean context to judge independently; and red-flag details must never go into a refusal notice (tipping off).
 
-**Information barrier:** the Risk Reviewer writes only to the AML store. The coordinator gets one value from it: `aml_hold` true/false, through one AML-side function `get_hold(case_id)`; no other trade code reads the AML store, and a test enforces this (D34). Trade state, traces, the review queue and the discrepancy list never hold red-flag detail.
+**Information barrier:** the Risk Reviewer writes only to the AML store. The coordinator gets one value from it: `aml_hold` true/false, through one AML-side function `get_hold(case_id)`, and from `risk_track` only whether that track has ended (D45); no other trade code reads the AML store, and a test enforces this (D34). Trade state, traces, the review queue and the discrepancy list never hold red-flag detail.
 
 **Patterns used:** pipeline, parallel agents, tool use, reflection, human sign-off gate.
 
@@ -299,7 +299,7 @@ The Examiner reports `injection_suspected`; only guardrail code sets `injection_
 `{ check_id | null, verdict: AGREE | DISAGREE | NEW_FINDING, discrepancy_code, rule_ref, evidence{page, line_start, line_end}, basis }`
 
 ### A4. Case output to the review queue (draft)
-`{ case_id, as_of, case_status: READY_FOR_EXAMINER | URGENT | SENIOR_REVIEW | ON_HOLD | LEGAL_HOLD | NEEDS_MANUAL, priority_flags[URGENT | SENIOR_REVIEW], aml_hold: true | false, deadline, banking_days_left, senior_takeover_due, checks[] (each with examiner_status and effective_status, D31), gate_overrides[{check_id, new_status, reason}], checks_to_see_first[], draft_discrepancies[], unreadable_items[], verifier_disagreements[], injection_detected, guardrail_events[], versions{} }`
+`{ case_id, as_of, case_status: READY_FOR_EXAMINER | URGENT | SENIOR_REVIEW | ON_HOLD | LEGAL_HOLD | NEEDS_MANUAL, priority_flags[URGENT | SENIOR_REVIEW], aml_hold: true | false, deadline, banking_days_left, senior_takeover_due, checks[] (each with examiner_status and effective_status, D31), gate_overrides[{check_id, new_status, reason}], checks_to_see_first[] (every EXAMINER_TO_CHECK check, open disputes first, D52), draft_discrepancies[], unreadable_items[], verifier_disagreements[], injection_detected, guardrail_events[], versions{} }`
 ON_HOLD shows no reason to trade ops. The case is written only after the risk branch finishes (D32). Status precedence: LEGAL_HOLD > ON_HOLD > NEEDS_MANUAL > URGENT > SENIOR_REVIEW > READY_FOR_EXAMINER; `priority_flags[]` keeps urgency visible on a held case and never carries an AML reason (D7).
 
 ### A5. Risk output (AML store only)

@@ -276,6 +276,19 @@ put("case_output", "valid_03_needs_manual.json", mut(CASE, lambda p: p.update(
     checks_to_see_first=[], draft_discrepancies=[],
     guardrail_events=[{"type": "TRIGGER_NOT_SUPPORTED", "component": "COORDINATOR",
                        "detail": "WAIVER_REPLY is logged and routed to a person (D20)", "step": 0}])))
+NOTICE = ("AUTOMATED PROCESSING WAS STOPPED. TREAT AUTOMATED SCREENING AS NOT COMPLETED. STANDARD MANUAL SANCTIONS/AML "
+          "SCREENING IS REQUIRED BEFORE ANY PAYMENT OR REFUSAL.")
+KILLED = mut(CASE, lambda p: p.update(
+    case_status="NEEDS_MANUAL", status_reason="KILL_SWITCH", notice=NOTICE, checks=[], checks_to_see_first=[],
+    draft_discrepancies=[], guardrail_events=[{"type": "KILL_SWITCH", "component": "COORDINATOR",
+                                               "detail": "agents stopped from outside (D25)", "step": 1}]))
+put("case_output", "valid_04_kill_switch.json", KILLED)
+put("case_output", "valid_05_kill_switch_on_hold.json", mut(KILLED, lambda p: (
+    p.pop("status_reason"), p.update(case_status="ON_HOLD", aml_hold=True))))
+put("case_output", "invalid_04_kill_switch_without_notice.json", mut(KILLED, lambda p: p.pop("notice")),
+    {"reject": "KILL_SWITCH_NOTICE_MISMATCH"})
+put("case_output", "invalid_05_notice_reworded.json", mut(KILLED, lambda p: p.update(
+    notice="SANCTIONS SCREENING FOUND SOMETHING ON THIS CASE.")), {"reject": "SCHEMA:const"})
 put("case_output", "invalid_01_on_hold_with_reason.json", mut(CASE, lambda p: p.update(
     case_status="ON_HOLD", aml_hold=True, status_reason="KILL_SWITCH")), {"reject": "SCHEMA:not"})
 put("case_output", "invalid_02_discrepant_without_evidence.json",
@@ -320,13 +333,13 @@ def intake_doc(d, low=()):
 
 
 def hand(step, comp, fields, ms):
-    return {"step": step, "component": comp, "fields_written": fields, "owned_hash": HASH, "accepted": True,
+    return {"step": step, "component": comp, "fields_written": fields, "input_hash": HASH, "output_hash": HASH, "owned_hash": HASH, "accepted": True,
             "rejected_reason": None, "elapsed_ms": ms}
 
 
 STATE = {"schema_version": "1.0", "case_id": "CASE-0001", "as_of": "2026-12-02", "presentation_date": "2026-12-01",
          "deadline": "2026-12-08", "banking_days_left": 4, "senior_takeover_due": "2026-12-07", "case_status": None,
-         "status_reason": None, "priority_flags": [], "step_count": 1,
+         "status_reason": None, "priority_flags": [], "step_count": 1, "trade_status": "OPEN", "risk_status": "OPEN",
          "handoff_log": [hand(1, "INTAKE", ["documents", "presentation_id", "credit_ref", "amount", "currency"], 41)],
          "checklist_signed_off": False, "signed_off_by": None, "signed_off_at": None, "aml_hold": False, "risk_runs": 0,
          "injection_detected": False, "guardrail_events": [], "gate_overrides": [], "versions": V_CODE,
@@ -342,7 +355,8 @@ STATE2 = mut(STATE, lambda p: p.update(
     handoff_log=STATE["handoff_log"] + [hand(2, "TERMS_INTERPRETER", ["checklist", "checklist_version"], 5200),
                                         hand(3, "DOCUMENT_EXAMINER", ["checks", "draft_discrepancies",
                                                                       "unreadable_items", "injection_suspected"], 18400)],
-    checks=[C1, C2, C3], draft_discrepancies=[DRAFT_C2], unreadable_items=[], injection_suspected=False, risk_runs=1))
+    checks=[C1, C2, C3], draft_discrepancies=[DRAFT_C2], unreadable_items=[], injection_suspected=False, risk_runs=1,
+    risk_status="CLOSED"))
 put("state", "valid_02_after_examiner.json", STATE2)
 put("state", "valid_03_after_rework.json", mut(STATE2, lambda p: p.update(
     step_count=5, rework_done=True,
@@ -360,6 +374,33 @@ put("state", "invalid_02_deadline_before_presentation.json", mut(STATE, lambda p
     {"reject": "DEADLINE_NOT_AFTER_PRESENTATION"})
 put("state", "invalid_03_too_many_risk_runs.json", mut(STATE, lambda p: p.update(risk_runs=4)),
     {"reject": "SCHEMA:maximum"})
+
+# ------------------------------------------------------------------ inbox and trace (P5)
+INBOX = {"schema_version": "1.0", "case_id": "CASE-0001", "component": "DOCUMENT_EXAMINER", "step": 3, "input_hash": HASH,
+         "elapsed_ms": 18400, "payload": EXAM}
+put("inbox", "valid_01.json", INBOX)
+put("inbox", "valid_02.json", mut(INBOX, lambda p: p.update(component="DISCREPANCY_VERIFIER", step=4, payload=VOUT)))
+put("inbox", "valid_03.json", mut(INBOX, lambda p: p.update(component="TERMS_INTERPRETER", step=2, payload={
+    "schema_version": "1.0", "case_id": "CASE-0001", "checklist": CHECKLIST})))
+put("inbox", "invalid_01_step_past_the_limit.json", mut(INBOX, lambda p: p.update(step=8)), {"reject": "SCHEMA:maximum"})
+put("inbox", "invalid_02_component_without_a_submit_tool.json", mut(INBOX, lambda p: p.update(component="INTAKE")),
+    {"reject": "SCHEMA:enum"})
+put("inbox", "invalid_03_no_input_hash.json", mut(INBOX, lambda p: p.pop("input_hash")), {"reject": "SCHEMA:required"})
+TRACE = {"schema_version": "1.0", "case_id": "CASE-0001", "step": 2, "event": "HANDOFF", "component": "TERMS_INTERPRETER",
+         "fields_written": ["checklist", "checklist_version"], "input_hash": HASH, "output_hash": HASH, "owned_hash": HASH,
+         "accepted": True, "detail": None, "versions": V_INTERP, "elapsed_ms": 5200}
+put("trace", "valid_01.json", TRACE)
+put("trace", "valid_02_rejected.json", mut(TRACE, lambda p: p.update(
+    accepted=False, fields_written=[], output_hash=None, detail="NO_SUBMISSION")))
+put("trace", "valid_03_signed_off.json", mut(TRACE, lambda p: p.update(
+    event="CHECKLIST_SIGNED_OFF", component="COORDINATOR", input_hash=None, output_hash=None, owned_hash=None, accepted=None,
+    fields_written=["checklist_signed_off"], detail="signed off by Senior Examiner A", versions=V_CODE, elapsed_ms=0)))
+put("trace", "invalid_01_copies_document_text.json", mut(TRACE, lambda p: p.update(document_text="BILL OF LADING")),
+    {"reject": "SCHEMA:additionalProperties"})
+put("trace", "invalid_02_blocked_term.json", mut(TRACE, lambda p: p.update(detail="possible sanctions concern")),
+    {"reject": "TIPPING_OFF_TERM"})
+put("trace", "invalid_03_risk_component.json", mut(TRACE, lambda p: p.update(component="TRADE_RISK_REVIEWER")),
+    {"reject": "SCHEMA:enum"})
 
 
 # ------------------------------------------------------------------ tools
@@ -451,6 +492,25 @@ tool(T + "submit_examination", EXAM,
      err("submit_examination", "NOT_ALLOWED_FOR_ROLE", "only the examiner role may submit an examination"),
      ("bad_status", lambda p: p["checks"][0].update(status="OK"), "SCHEMA"),
      ("unknown_gate_reason", lambda p: p["gate_findings"][0].update(reason="LOOKS_WRONG"), "SCHEMA:enum"))
+tool(T + "submit_checklist", dict(SV, case_id="CASE-0001", checklist=CHECKLIST), dict(SV, accepted=True, errors=[]),
+     err("submit_checklist", "NOT_FOUND", "no open task for this agent on CASE-0001"),
+     ("no_case_id", lambda p: p.pop("case_id"), "SCHEMA:required"),
+     ("errors_not_a_list", lambda p: p.update(errors="none"), "SCHEMA:type"))
+RULE_INDEX = [{"rule_ref": "UCP600-14c", "source": "UCP 600 Art 14(c)"}]
+TASK_DOC = {k: v for k, v in intake_doc(DOC_INV).items() if k != "ocr_pages"}
+TASK_PRES = {k: INPUT[k] for k in ("as_of", "presentation_date", "place_of_presentation", "amount", "currency", "trigger")}
+TASK = dict(SV, case_id="CASE-0001", component="TERMS_INTERPRETER", step=2, input_hash=HASH, versions=V_INTERP,
+            inputs={"credit": CREDIT, "checklist_version": "CL-ILC-MOCK-0001-v1", "rule_index": RULE_INDEX})
+tool(T + "get_task", dict(SV, case_id="CASE-0001"), TASK,
+     err("get_task", "NOT_FOUND", "no open task for this agent on CASE-0001"),
+     ("caller_claims_role", lambda p: p.update(role="examiner"), "SCHEMA:additionalProperties"),
+     ("interpreter_sees_documents", lambda p: p["inputs"].update(documents=[TASK_DOC]), "SCHEMA"))
+VTASK = mut(TASK, lambda p: p.update(component="DISCREPANCY_VERIFIER", step=4, versions=V_VERIF, inputs={
+    "review": VIN, "checklist": CHECKLIST, "presentation": TASK_PRES, "documents": [TASK_DOC], "rule_index": RULE_INDEX,
+    "code_rule_map": {"LATE_PRESENTATION": ["UCP600-14c"]}}))
+put(T + "get_task", "valid_result_04_verifier.json", VTASK)
+put(T + "get_task", "invalid_result_04_verifier_sees_basis.json",
+    mut(VTASK, lambda p: p["inputs"]["review"]["checks"][0].update(basis="Examiner reasoning")), {"reject": "SCHEMA"})
 tool(T + "submit_verdicts", VOUT, dict(SV, accepted=True, errors=[]),
      err("submit_verdicts", "NOT_ALLOWED_FOR_ROLE", "only the verifier role may submit verdicts"),
      ("rewrites_text", lambda p: p["verifier_results"][0].update(rewrite_text="NEW WORDING"),
@@ -500,18 +560,18 @@ tool(R + "client_profile", dict(SV, client_id="CUST-0001"),
      ("bad_client_id", lambda p: p.update(client_id="CL-1"), "SCHEMA:pattern"),
      ("bad_rating", lambda p: p.update(risk_rating="VERY_HIGH"), "SCHEMA:enum"))
 RISK2 = mut(RISK, lambda p: p.update(red_flags=[FLAG_PRICE], refer=True))
-tool(R + "write_aml_record", RISK2, dict(SV, written=True, record_ref="CASE-0001.json"),
-     err("write_aml_record", "INVALID_ARGUMENT", "record failed schema validation"),
+tool(R + "get_risk_task", dict(SV, case_id="CASE-0001"),
+     dict(SV, case_id="CASE-0001", run=1, as_of="2026-12-02", presentation_date="2026-12-01", client_id="CUST-0001",
+          credit=CREDIT, versions=V_RISK, documents=[{
+              "doc_id": "D1", "type": "COMMERCIAL_INVOICE", "language": "en", "fields": intake_doc(DOC_INV)["fields"],
+              "pages": [{"page": 1, "lines": [{"n": 1, "text": "COMMERCIAL INVOICE NO. BHF-2026-114"}]}]}]),
+     err("get_risk_task", "NOT_FOUND", "no open task on CASE-0001"),
+     ("bad_case_id", lambda p: p.update(case_id="1"), "SCHEMA:pattern"),
+     ("has_examiner_checks", lambda p: p.update(checks=[C1]), "SCHEMA:additionalProperties"))
+tool(R + "submit_risk_record", RISK2, dict(SV, written=True, record_ref="CASE-0001.json"),
+     err("submit_risk_record", "INVALID_ARGUMENT", "record failed schema validation"),
      ("refer_as_string", lambda p: p.update(refer="true"), "SCHEMA:type"),
      ("path_escape", lambda p: p.update(record_ref="../traces/CASE-0001.json"), "SCHEMA:pattern"), "required")
-tool(R + "write_aml_trace",
-     dict(SV, case_id="CASE-0001", step=1, event="TOOL_CALL", tool="vessel_lookup", summary="lookup MV CORAL TERN",
-          elapsed_ms=120),
-     dict(SV, written=True),
-     err("write_aml_trace", "INTERNAL", "trace file locked"),
-     ("unknown_event", lambda p: p.update(event="THINK"), "SCHEMA:enum"),
-     ("missing_written", lambda p: p.pop("written"), "SCHEMA:required"))
-
 # ------------------------------------------------------------------ answer_key (P4)
 AK_CHECK = {"term_id": "T-07", "doc_id": "D4", "field": "port_of_loading", "found": "NHAVA SHEVA", "expected": "CHENNAI",
             "expected_status": "DISCREPANT", "discrepancy_code": "PORT_MISMATCH", "rule_ref": "UCP600-20a-iii",

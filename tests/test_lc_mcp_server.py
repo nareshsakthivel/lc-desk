@@ -20,12 +20,38 @@ def load_server():
 
 
 S = load_server()
+from coordinator import desk, stub  # noqa: E402  (load_server put the repo on sys.path)
+from coordinator.state import Workspace  # noqa: E402
+from coordinator.tasks import open_task  # noqa: E402
+
+SV = {"schema_version": "1.0"}
+
+
+def desk_for(role, base, sample_data=None):
+    """A throwaway desk where it is this role's turn on CASE-0001."""
+    ws = Workspace(base, sample_data)
+    if role == "risk":
+        desk.start(ws, "CASE-0001")
+    else:
+        stub.advance(ws, "CASE-0001", S.COMPONENT[role])
+    return ws
 
 
 @pytest.fixture(scope="module")
-def clients():
+def desks(tmp_path_factory):
+    out = {r: desk_for(r, tmp_path_factory.mktemp(r)) for r in S.ROLES}
+    desk.start(out["examiner"], "CASE-0014")
+    return out
+
+
+def exam(ws, **kw):
+    return stub.examination(open_task(ws, ws.load("CASE-0001"), "DOCUMENT_EXAMINER"), **kw)
+
+
+@pytest.fixture(scope="module")
+def clients(desks):
     env = {k: val for k, val in os.environ.items() if k != "AGENTS_ENABLED"}
-    cs = {r: S.RpcClient(r, scratch=(r == "risk"), env=env) for r in S.ROLES}
+    cs = {r: S.RpcClient(r, base_dir=desks[r].base, env=env) for r in S.ROLES}
     for c in cs.values():
         c.request("initialize", {"protocolVersion": "2025-06-18"})
     yield cs
@@ -38,19 +64,20 @@ def listed(client):
 
 
 def test_tool_lists_per_role(clients):
-    trade = {"get_rule", "get_document_page", "calc_banking_deadline", "calc_presentation_period", "calc_tolerance",
+    trade = {"get_task", "get_rule", "get_document_page", "calc_banking_deadline", "calc_presentation_period", "calc_tolerance",
              "calc_insurance"}
-    assert listed(clients["interpreter"]) == {"get_rule"}
+    assert listed(clients["interpreter"]) == {"get_task", "get_rule", "submit_checklist"}
     assert listed(clients["examiner"]) == trade | {"submit_examination"}
     assert listed(clients["verifier"]) == trade | {"submit_verdicts"}
-    assert listed(clients["risk"]) == {"screen_parties", "vessel_lookup", "price_benchmark", "dual_use_lookup",
-                                       "client_profile", "write_aml_record", "write_aml_trace"}
+    assert listed(clients["risk"]) == {"get_risk_task", "screen_parties", "vessel_lookup", "price_benchmark",
+                                       "dual_use_lookup", "client_profile", "submit_risk_record"}
 
 
 @pytest.mark.parametrize("role,tool", [("examiner", "screen_parties"), ("verifier", "vessel_lookup"),
                                        ("interpreter", "get_document_page"), ("risk", "get_document_page"),
                                        ("examiner", "submit_verdicts"), ("verifier", "submit_examination"),
-                                       ("interpreter", "write_aml_record")])
+                                       ("interpreter", "submit_risk_record"), ("risk", "get_task"),
+                                       ("examiner", "submit_checklist")])
 def test_cross_role_call_is_refused(clients, role, tool):
     out, err = clients[role].call(tool, {"schema_version": "1.0"})
     assert err and out["error"]["code"] == "NOT_ALLOWED_FOR_ROLE" and out["error"]["tool"] == tool
@@ -161,8 +188,8 @@ def test_get_rule(clients):
     assert err and out["error"]["code"] == "NOT_FOUND"
 
 
-def test_submit_examination_with_blocked_term_is_not_accepted_and_term_not_echoed(clients):
-    args = json.loads((REPO / "schemas" / "examples" / "examiner_output" / "valid_01.json").read_text(encoding="utf-8"))
+def test_submit_examination_with_blocked_term_is_not_accepted_and_term_not_echoed(clients, desks):
+    args = exam(desks["examiner"])
     args["checks"][0]["basis"] = "Matches the credit; possible sanctions concern."
     out, err = clients["examiner"].call("submit_examination", args)
     assert not err and out["accepted"] is False
@@ -170,10 +197,56 @@ def test_submit_examination_with_blocked_term_is_not_accepted_and_term_not_echoe
     assert "sanction" not in json.dumps(out).lower()
 
 
-def test_submit_examination_reports_gates(clients):
-    args = json.loads((REPO / "schemas" / "examples" / "examiner_output" / "valid_03_gated.json").read_text(encoding="utf-8"))
+def test_submit_examination_reports_gates(clients, desks):
+    args = exam(desks["examiner"])
+    args["checks"][1]["evidence"] = None
     out, err = clients["examiner"].call("submit_examination", args)
-    assert not err and out["accepted"] is True and out["gate_findings"]
+    assert not err and out["accepted"] is True
+    assert out["gate_findings"] == [{"check_id": "C-002", "reason": "MISSING_EVIDENCE"}]
+
+
+def snapshot(ws):
+    return {p.relative_to(ws.base).as_posix(): p.read_bytes() for p in ws.base.rglob("*") if p.is_file()}
+
+
+WRITES_TO = {"interpreter": "state/inbox/", "examiner": "state/inbox/", "verifier": "state/inbox/", "risk": "aml_store/"}
+
+
+@pytest.mark.parametrize("role", S.ROLES)
+def test_only_the_submit_tool_writes(role, tmp_path):
+    """D46: call every tool of the role; nothing on the desk changes until submit, and then only in its own folder."""
+    ws = desk_for(role, tmp_path)
+    server = S.build_server(role, ws)
+    caller = type("C", (), {"call": staticmethod(server.call)})
+    before = snapshot(ws)
+    for tool in sorted(set(server.handlers) - {S.SUBMITS[role]}):
+        args = S.stub_arguments(role, tool, caller) or S._example(S.CATALOGUE[tool]["schema"], "valid_arguments_")[0][1]
+        server.call(tool, args)
+        assert snapshot(ws) == before, tool
+    out, err = server.call(S.SUBMITS[role], S.stub_arguments(role, S.SUBMITS[role], caller))
+    assert not err and out.get("accepted", out.get("written")) is True, out
+    changed = {k for k, v in snapshot(ws).items() if before.get(k) != v}
+    assert changed and all(k.startswith(WRITES_TO[role]) for k in changed), changed
+
+
+@pytest.mark.parametrize("role", ["interpreter", "examiner", "verifier"])
+def test_a_trade_server_process_never_loads_the_aml_package(role):
+    code = ("import atexit, runpy, sys; sys.argv = ['s', '--role', %r]; "
+            "atexit.register(lambda: print([m for m in sys.modules if m.split('.')[0] == 'aml'])); "
+            "runpy.run_path(%r, run_name='__main__')" % (role, str(SERVER)))
+    r = subprocess.run([sys.executable, "-c", code], input="", capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0 and r.stdout.strip() == "[]", r.stdout + r.stderr
+
+
+def test_out_of_turn_agent_gets_no_task_and_cannot_submit(desks, tmp_path):
+    args = exam(desks["examiner"])
+    ws = Workspace(tmp_path)
+    desk.start(ws, "CASE-0001")                              # the interpreter's turn: nothing is signed off yet
+    server = S.build_server("examiner", ws)
+    for tool, a in (("get_task", dict(SV, case_id="CASE-0001")), ("submit_examination", args)):
+        out, err = server.call(tool, a)
+        assert err and out["error"]["code"] == "NOT_FOUND"
+    assert not ws.inbox_dir.exists()
 
 
 def test_risk_price_benchmark_converts_inr(clients):
@@ -185,7 +258,7 @@ def test_risk_price_benchmark_converts_inr(clients):
 
 def test_no_tool_argument_names_the_caller():
     for role in S.ROLES:
-        for tool in S.build_server(role, scratch=True).tool_list():
+        for tool in S.build_server(role).tool_list():
             assert not set(tool["inputSchema"].get("properties", {})) & {"role", "caller", "caller_role", "agent"}
 
 
@@ -218,32 +291,38 @@ SANCTIONS_LINE = "SANCTIONS CLAUSE: CARRIER MAY REFUSE CARGO WHOSE CARRIAGE BREA
 
 
 @pytest.fixture
-def case_with_sanctions_clause(tmp_path, monkeypatch):
+def case_with_sanctions_clause(tmp_path):
     pres = json.loads((REPO / "sample_data" / "case-01" / "presentation.json").read_text(encoding="utf-8"))
     bl = next(d for d in pres["documents"] if d["type"] == "BILL_OF_LADING")
     bl["ocr_pages"][0]["lines"].append(SANCTIONS_LINE)
     bl["fields"]["clauses"]["value"] = "CLEAN ON BOARD; " + SANCTIONS_LINE
-    (tmp_path / "case-01").mkdir()
-    (tmp_path / "case-01" / "presentation.json").write_text(json.dumps(pres), encoding="utf-8")
-    monkeypatch.setattr(S, "SAMPLE_DATA", tmp_path)
-    return pres, bl
+    src = tmp_path / "sample_data" / "case-01"
+    src.mkdir(parents=True)
+    (src / "presentation.json").write_text(json.dumps(pres), encoding="utf-8")
+    (src / "credit.json").write_text((REPO / "sample_data" / "case-01" / "credit.json").read_text(encoding="utf-8"),
+                                     encoding="utf-8")
+    return pres, bl, desk_for("examiner", tmp_path / "desk", tmp_path / "sample_data")
 
 
 def test_bl_page_with_sanctions_clause_is_readable(case_with_sanctions_clause):
-    pres, bl = case_with_sanctions_clause
+    pres, bl, ws = case_with_sanctions_clause
     assert not S.V.rejected(S.V.validate("input", pres))       # raw document text is not system output (D39)
-    out, err = S.build_server("examiner").call("get_document_page", {
+    server = S.build_server("examiner", ws)
+    task, err = server.call("get_task", dict(SV, case_id="CASE-0001"))
+    assert not err and SANCTIONS_LINE in json.dumps(task)     # as-read field values too
+    out, err = server.call("get_document_page", {
         "schema_version": "1.0", "case_id": "CASE-0001", "doc_id": bl["doc_id"], "page": 1})
     assert not err and out["lines"][-1]["text"] == SANCTIONS_LINE
 
 
 def test_same_word_in_draft_discrepancies_is_still_blocked(case_with_sanctions_clause):
-    args = json.loads((REPO / "schemas" / "examples" / "examiner_output" / "valid_02.json").read_text(encoding="utf-8"))
+    ws = case_with_sanctions_clause[2]
+    args = exam(ws)
     assert args["draft_discrepancies"]
     args["draft_discrepancies"][0]["text"] = "B/L CARRIES A SANCTIONS CLAUSE"
     findings = S.V.validate("examiner_output", args)
     assert [f.path for f in findings if f.code == "TIPPING_OFF_TERM"] == ["$.draft_discrepancies[0].text"]
-    out, err = S.build_server("examiner").call("submit_examination", args)
+    out, err = S.build_server("examiner", ws).call("submit_examination", args)
     assert not err and out["accepted"] is False and "sanction" not in json.dumps(out).lower()
 
 

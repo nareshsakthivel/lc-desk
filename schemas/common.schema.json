@@ -22,6 +22,7 @@
     "iso_datetime": {"type": "string", "format": "date-time",
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"},
 
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "case_id": {"type": "string", "pattern": "^CASE-[0-9]{4,}$"},
     "presentation_id": {"type": "string", "pattern": "^PRS-[0-9]{4,}$"},
     "credit_ref": {"type": "string", "pattern": "^[A-Z][A-Z0-9-]{2,39}$"},

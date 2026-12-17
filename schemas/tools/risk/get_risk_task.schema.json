@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/tools/risk/get_risk_task.schema.json",
+  "title": "get_risk_task: the Risk Reviewer's open task (D46, D49). Document and LC text in it is untrusted data.",
+  "x-roles": ["risk"],
+  "$defs": {
+    "arguments": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "case_id"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "case_id": {"$ref": "../../common.schema.json#/$defs/case_id"}
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "case_id", "run", "as_of", "presentation_date", "client_id", "credit", "documents", "versions"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "case_id": {"$ref": "../../common.schema.json#/$defs/case_id"},
+        "run": {"type": "integer", "minimum": 1, "maximum": 3},
+        "as_of": {"$ref": "../../common.schema.json#/$defs/iso_date"},
+        "presentation_date": {"$ref": "../../common.schema.json#/$defs/iso_date"},
+        "client_id": {"type": ["string", "null"], "pattern": "^CUST-[0-9]{4,}$"},
+        "credit": {"$ref": "../../credit.schema.json", "description": "The credit with accepted MT707s only (D49)."},
+        "documents": {"type": "array", "items": {"$ref": "#/$defs/risk_document"}},
+        "versions": {"$ref": "../../common.schema.json#/$defs/versions"}
+      }
+    },
+    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"},
+    "risk_document": {
+      "type": "object", "additionalProperties": false,
+      "required": ["doc_id", "type", "language", "fields", "pages"],
+      "properties": {
+        "doc_id": {"$ref": "../../common.schema.json#/$defs/doc_id"},
+        "type": {"$ref": "../../common.schema.json#/$defs/doc_type"},
+        "language": {"type": "string", "pattern": "^[a-z]{2}$"},
+        "fields": {
+          "type": "object",
+          "propertyNames": {"$ref": "../../common.schema.json#/$defs/field_name"},
+          "additionalProperties": {"$ref": "../../state.schema.json#/$defs/intake_field"}
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["page", "lines"],
+            "properties": {
+              "page": {"type": "integer", "minimum": 1},
+              "lines": {
+                "type": "array",
+                "items": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["n", "text"],
+                  "properties": {"n": {"type": "integer", "minimum": 1}, "text": {"type": "string"}}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

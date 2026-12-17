@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "step": 2,
+  "event": "HANDOFF",
+  "component": "TERMS_INTERPRETER",
+  "fields_written": [
+    "checklist",
+    "checklist_version"
+  ],
+  "input_hash": "3f5a0c9e7b2d4e6f8a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d9e1f3a5b7c9d1e3f",
+  "output_hash": "3f5a0c9e7b2d4e6f8a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d9e1f3a5b7c9d1e3f",
+  "owned_hash": "3f5a0c9e7b2d4e6f8a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d9e1f3a5b7c9d1e3f",
+  "accepted": true,
+  "detail": "possible sanctions concern",
+  "versions": {
+    "model": "stub",
+    "prompt": "interpreter-v1",
+    "checklist": "",
+    "rules": "R-0.1",
+    "schema": "1.0"
+  },
+  "elapsed_ms": 5200
+}

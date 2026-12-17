@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "step": 2,
+  "event": "CHECKLIST_SIGNED_OFF",
+  "component": "COORDINATOR",
+  "fields_written": [
+    "checklist_signed_off"
+  ],
+  "input_hash": null,
+  "output_hash": null,
+  "owned_hash": null,
+  "accepted": null,
+  "detail": "signed off by Senior Examiner A",
+  "versions": {
+    "model": "code",
+    "prompt": "",
+    "checklist": "CL-ILC-MOCK-0001-v2",
+    "rules": "R-0.1",
+    "schema": "1.0"
+  },
+  "elapsed_ms": 0
+}

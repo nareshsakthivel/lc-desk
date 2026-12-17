@@ -22,7 +22,7 @@
         "category": {"enum": [
           "CREDIT_AMOUNT", "CURRENCY", "TOLERANCE", "EXPIRY", "PLACE_OF_EXPIRY", "LATEST_SHIPMENT",
           "PRESENTATION_PERIOD", "PORT_OF_LOADING", "PORT_OF_DISCHARGE", "PARTIAL_SHIPMENT", "TRANSHIPMENT",
-          "GOODS_DESCRIPTION", "INCOTERM", "DOCUMENT_REQUIRED", "ADDITIONAL_CONDITION", "APPLICANT",
+          "GOODS_DESCRIPTION", "QUANTITY", "INCOTERM", "DOCUMENT_REQUIRED", "ADDITIONAL_CONDITION", "APPLICANT",
           "BENEFICIARY", "DRAFT", "INSURANCE", "OTHER"]},
         "text": {"type": "string", "minLength": 1, "maxLength": 4000, "description": "Term text as it appears in the LC."},
         "value": {"type": ["string", "null"], "maxLength": 1000, "description": "Normalised value, copied not computed."},
@@ -31,7 +31,7 @@
         "source_message": {"enum": ["MT700", "MT707"]},
         "amendment_ref": {"anyOf": [{"$ref": "common.schema.json#/$defs/mt707_ref"}, {"type": "null"}]},
         "amendment_accepted": {"type": ["boolean", "null"]},
-        "non_documentary": {"type": "boolean", "description": "Art 14h: no document stated, so disregarded."},
+        "non_documentary": {"type": "boolean", "description": "Art 14h: no document has to prove it. Kept as a conflict check: none may contradict it (Art 14d, D51)."},
         "rule_refs": {"type": "array", "uniqueItems": true, "items": {"$ref": "common.schema.json#/$defs/rule_ref"}}
       },
       "allOf": [

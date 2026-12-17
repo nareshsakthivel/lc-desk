@@ -1,0 +1,18 @@
+{
+  "valid_arguments_01.json": {},
+  "valid_result_02.json": {},
+  "valid_error_03.json": {},
+  "invalid_arguments_01_caller_claims_role.json": {
+    "reject": "SCHEMA:additionalProperties"
+  },
+  "invalid_result_02_interpreter_sees_documents.json": {
+    "reject": "SCHEMA"
+  },
+  "invalid_error_03_unknown_code.json": {
+    "reject": "SCHEMA:enum"
+  },
+  "valid_result_04_verifier.json": {},
+  "invalid_result_04_verifier_sees_basis.json": {
+    "reject": "SCHEMA"
+  }
+}

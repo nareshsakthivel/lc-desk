@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/trace.schema.json",
+  "title": "One line of traces/<case_id>.jsonl: trade side only (D24, D27, D39)",
+  "description": "Hashes, codes and counts. Document text is referenced, never copied. The risk track does not appear here at all.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "case_id", "step", "event", "component", "fields_written", "input_hash", "output_hash",
+               "owned_hash", "accepted", "detail", "versions", "elapsed_ms"],
+  "properties": {
+    "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
+    "case_id": {"$ref": "common.schema.json#/$defs/case_id"},
+    "step": {"type": "integer", "minimum": 0, "maximum": 7},
+    "event": {"enum": ["HANDOFF", "CHECKLIST_SIGNED_OFF", "CASE_CLOSED"]},
+    "component": {"$ref": "common.schema.json#/$defs/component"},
+    "fields_written": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}},
+    "input_hash": {"anyOf": [{"$ref": "common.schema.json#/$defs/sha256"}, {"type": "null"}]},
+    "output_hash": {"anyOf": [{"$ref": "common.schema.json#/$defs/sha256"}, {"type": "null"}]},
+    "owned_hash": {"anyOf": [{"$ref": "common.schema.json#/$defs/sha256"}, {"type": "null"}]},
+    "accepted": {"type": ["boolean", "null"]},
+    "detail": {"type": ["string", "null"], "maxLength": 300},
+    "versions": {"$ref": "common.schema.json#/$defs/versions"},
+    "elapsed_ms": {"type": "integer", "minimum": 0}
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "valid_01.json": {},
+  "valid_02.json": {},
+  "valid_03.json": {},
+  "invalid_01_step_past_the_limit.json": {
+    "reject": "SCHEMA:maximum"
+  },
+  "invalid_02_component_without_a_submit_tool.json": {
+    "reject": "SCHEMA:enum"
+  },
+  "invalid_03_no_input_hash.json": {
+    "reject": "SCHEMA:required"
+  }
+}

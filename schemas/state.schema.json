@@ -4,7 +4,7 @@
   "title": "Trade state: one writer per field (canvas §11b, D31)",
   "description": "Every property carries x-owner, the ONE component allowed to write it. The Trade Risk Reviewer owns nothing here, and no red-flag field may exist (checked by validate.py state_schema_problems).",
   "type": "object", "additionalProperties": false,
-  "required": ["schema_version", "case_id", "as_of", "step_count", "handoff_log", "checklist_signed_off",
+  "required": ["schema_version", "case_id", "as_of", "step_count", "trade_status", "risk_status", "handoff_log", "checklist_signed_off",
                "aml_hold", "injection_detected", "guardrail_events", "gate_overrides", "versions"],
   "properties": {
     "schema_version": {"x-owner": "COORDINATOR", "$ref": "common.schema.json#/$defs/schema_version"},
@@ -18,7 +18,12 @@
     "status_reason": {"x-owner": "COORDINATOR", "anyOf": [{"$ref": "common.schema.json#/$defs/status_reason"}, {"type": "null"}]},
     "priority_flags": {"x-owner": "COORDINATOR", "type": "array", "uniqueItems": true,
       "items": {"$ref": "common.schema.json#/$defs/priority_flag"}},
-    "step_count": {"x-owner": "COORDINATOR", "type": "integer", "minimum": 0, "maximum": 7},
+    "step_count": {"x-owner": "COORDINATOR", "type": "integer", "minimum": 0, "maximum": 7,
+      "description": "Trade track only (D10). Every handoff counts, accepted or not (D47)."},
+    "trade_status": {"x-owner": "COORDINATOR", "enum": ["OPEN", "WAITING_FOR_SIGNOFF", "CLOSED"],
+      "description": "Trade track. Never depends on the risk track (D42)."},
+    "risk_status": {"x-owner": "COORDINATOR", "enum": ["OPEN", "CLOSED"],
+      "description": "Risk track (D42). CLOSED says only that it ended: a result and a third failure look the same (D33)."},
     "handoff_log": {"x-owner": "COORDINATOR", "type": "array", "items": {"$ref": "#/$defs/handoff"}},
     "checklist_signed_off": {"x-owner": "COORDINATOR", "type": "boolean"},
     "signed_off_by": {"x-owner": "COORDINATOR", "type": ["string", "null"], "maxLength": 120},
@@ -56,6 +61,7 @@
     "unreadable_items": {"x-owner": "DOCUMENT_EXAMINER", "type": "array",
       "items": {"$ref": "common.schema.json#/$defs/unreadable_item"}},
     "injection_suspected": {"x-owner": "DOCUMENT_EXAMINER", "type": "boolean"},
+    "injection_locations": {"x-owner": "DOCUMENT_EXAMINER", "$ref": "examiner_output.schema.json#/properties/injection_locations"},
 
     "verifier_results": {"x-owner": "DISCREPANCY_VERIFIER", "type": "array",
       "items": {"$ref": "verifier_output.schema.json#/$defs/result"}}
@@ -63,12 +69,15 @@
   "$defs": {
     "handoff": {
       "type": "object", "additionalProperties": false,
-      "required": ["step", "component", "fields_written", "owned_hash", "accepted", "rejected_reason", "elapsed_ms"],
+      "required": ["step", "component", "fields_written", "input_hash", "output_hash", "owned_hash", "accepted", "rejected_reason", "elapsed_ms"],
       "properties": {
         "step": {"type": "integer", "minimum": 1},
         "component": {"$ref": "common.schema.json#/$defs/component"},
         "fields_written": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}},
-        "owned_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the fields this component owns (D11)."},
+        "input_hash": {"$ref": "common.schema.json#/$defs/sha256", "description": "The task inputs the component was given."},
+        "output_hash": {"anyOf": [{"$ref": "common.schema.json#/$defs/sha256"}, {"type": "null"}],
+          "description": "The submission as received. null when the run ended without one."},
+        "owned_hash": {"$ref": "common.schema.json#/$defs/sha256", "description": "The fields this component owns, after the handoff (D11)."},
         "accepted": {"type": "boolean"},
         "rejected_reason": {"type": ["string", "null"], "maxLength": 300},
         "elapsed_ms": {"type": "integer", "minimum": 0, "description": "Per-handoff time (D27)."}

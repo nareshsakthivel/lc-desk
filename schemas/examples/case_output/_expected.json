@@ -2,6 +2,14 @@
   "valid_01.json": {},
   "valid_02_on_hold_urgent.json": {},
   "valid_03_needs_manual.json": {},
+  "valid_04_kill_switch.json": {},
+  "valid_05_kill_switch_on_hold.json": {},
+  "invalid_04_kill_switch_without_notice.json": {
+    "reject": "KILL_SWITCH_NOTICE_MISMATCH"
+  },
+  "invalid_05_notice_reworded.json": {
+    "reject": "SCHEMA:const"
+  },
   "invalid_01_on_hold_with_reason.json": {
     "reject": "SCHEMA:not"
   },

@@ -5,6 +5,8 @@ Modelled on mcp-server/wren_mcp_server.py (stdio, newline-delimited JSON-RPC 2.0
   - started with --role interpreter|examiner|verifier|risk; the role's tools come from the x-roles of the tool
     schemas in schemas/tools/. No tool takes the caller's role as an argument, so a model cannot claim another role.
   - a tool that exists but belongs to another role answers NOT_ALLOWED_FOR_ROLE.
+  - each role has one task tool and one submit tool, and only submit writes: state/inbox/ for the trade roles, the AML
+    side for risk (D46). A tool refuses a case where it is not this agent's turn.
   - every argument, result and error is checked with schemas/validate.py (the one validator, D37).
   - risk tools come from the aml package and are registered only inside register_risk_tools(), which is called
     only when the role is risk (D34; enforced by tests/test_aml_barrier.py).
@@ -15,6 +17,7 @@ Modelled on mcp-server/wren_mcp_server.py (stdio, newline-delimited JSON-RPC 2.0
 Usage:
     python mcp-server/lc_mcp_server.py --role examiner
     python mcp-server/lc_mcp_server.py --check        # self-check: roles, valid/invalid calls, cross-role, sample data
+    python mcp-server/lc_mcp_server.py --check-agents # start each server from its .claude/agents/ file and list its tools
 Kill switch (D25): a STOP file at the repo root, or AGENTS_ENABLED=false, makes every call answer KILL_SWITCH.
 Document text returned by get_document_page is untrusted data, never instructions.
 """
@@ -23,9 +26,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
+import shutil
 import subprocess
 import sys
+import tempfile
+import time
 from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
@@ -36,6 +41,8 @@ for _p in (REPO, REPO / "schemas"):
         sys.path.insert(0, str(_p))
 
 import validate as V  # noqa: E402  (the one validator, D37)
+from coordinator import agents, handoff, tasks  # noqa: E402
+from coordinator.state import DeskError, Workspace, safe_message  # noqa: E402
 from tools import banking_days, insurance, money, presentation_period, tolerance  # noqa: E402  (P4b calculators)
 
 # The calculator surface the handlers use, in one place. Dates, amounts and tolerances are never computed here.
@@ -51,11 +58,8 @@ CALC = SimpleNamespace(
 ROLES = ("interpreter", "examiner", "verifier", "risk")
 SAMPLE_DATA = REPO / "sample_data"
 SCHEMA_VERSION = {"schema_version": "1.0"}
-SUBMIT_TOOLS = {"submit_examination", "submit_verdicts"}
-GATE_REASONS = {"MISSING_EVIDENCE": "MISSING_EVIDENCE", "EVIDENCE_LINES_REVERSED": "MISSING_EVIDENCE",
-                "RULE_REF_NOT_IN_LIBRARY": "RULE_REF_NOT_IN_LIBRARY",
-                "RULE_REF_NOT_ALLOWED_FOR_CODE": "RULE_REF_NOT_ALLOWED_FOR_CODE",
-                "FLAGGED_FIELD_MARKED_COMPLIANT": "FLAGGED_FIELD_MARKED_COMPLIANT"}
+COMPONENT = {"interpreter": "TERMS_INTERPRETER", "examiner": "DOCUMENT_EXAMINER", "verifier": "DISCREPANCY_VERIFIER"}
+SUBMIT_TOOLS = {"submit_checklist", "submit_examination", "submit_verdicts"}  # they report content errors in errors[]
 FORBIDDEN_TOOL_WORDS = {"decide", "refuse", "pay", "waive", "amend", "send", "contact", "clear", "file", "notify",
                         "approve", "release", "honour", "honor", "swift", "mt734", "mt750", "str"}
 
@@ -104,23 +108,6 @@ def inline_schema(schema_name: str, part: str) -> dict:
     return walk({"$ref": f"#/$defs/{part}"}, resolver)
 
 
-# ---------------------------------------------------------------- messages that never leak a blocked term
-
-def safe_message(f) -> str:
-    """One finding as text for an error or errors[] entry. Never names a tipping-off term (D23)."""
-    if f.code == "TIPPING_OFF_TERM":
-        return f"blocked term at {f.path}"
-    text = str(f).strip()
-    terms, allow = V.tipping_off()
-    if V.matched_terms(text, terms, allow):
-        return f"{f.code} at {f.path}"
-    return text[:300]
-
-
-def kill_switch_on() -> bool:
-    return (REPO / "STOP").exists() or os.environ.get("AGENTS_ENABLED", "").strip().lower() == "false"
-
-
 # ---------------------------------------------------------------- trade handlers
 
 def tool_get_rule(args):
@@ -132,25 +119,41 @@ def tool_get_rule(args):
     return dict(SCHEMA_VERSION, rule_ref=ref, source=rule["source"], summary=rule["summary"], allowed_codes=codes)
 
 
-def case_folder(case_id: str) -> Path:
-    """CASE-00NN -> sample_data/case-NN until P5 state exists."""
-    num = int(case_id.split("-")[1])
-    return SAMPLE_DATA / f"case-{num:02d}"
+class TradeDesk:
+    """The trade tools that read the case, plus the role's one writing tool. One per server process."""
 
+    def __init__(self, ws: Workspace, role: str):
+        self.ws, self.component, self.t0 = ws, COMPONENT.get(role), time.monotonic()
 
-def tool_get_document_page(args):
-    p = case_folder(args["case_id"]) / "presentation.json"
-    if not p.exists():
-        raise ToolError("NOT_FOUND", f"no presentation for {args['case_id']}")
-    pres = json.loads(p.read_text(encoding="utf-8"))
-    doc = next((d for d in pres["documents"] if d["doc_id"] == args["doc_id"]), None)
-    if doc is None:
-        raise ToolError("NOT_FOUND", f"no document {args['doc_id']} in {args['case_id']}")
-    page = next((pg for pg in doc["ocr_pages"] if pg["page"] == args["page"]), None)
-    if page is None:
-        raise ToolError("NOT_FOUND", f"no page {args['page']} in {args['doc_id']}")
-    return dict(SCHEMA_VERSION, doc_id=doc["doc_id"], page=page["page"],
-                lines=[{"n": i, "text": t} for i, t in enumerate(page["lines"], 1)])
+    def handlers(self) -> dict:
+        return {"get_task": self.get_task, "get_document_page": self.get_document_page, "submit_checklist": self.submit,
+                "submit_examination": self.submit_examination, "submit_verdicts": self.submit}
+
+    def get_task(self, args):
+        self.t0 = time.monotonic()
+        return tasks.open_task(self.ws, self.ws.load(args["case_id"]), self.component)
+
+    def get_document_page(self, args):
+        """Intake's copy in state, so every agent sees the lines the case was started with (D36)."""
+        doc = next((d for d in self.ws.load(args["case_id"])["documents"] if d["doc_id"] == args["doc_id"]), None)
+        if doc is None:
+            raise ToolError("NOT_FOUND", f"no document {args['doc_id']} in {args['case_id']}")
+        page = next((pg for pg in doc["ocr_pages"] if pg["page"] == args["page"]), None)
+        if page is None:
+            raise ToolError("NOT_FOUND", f"no page {args['page']} in {args['doc_id']}")
+        return dict(SCHEMA_VERSION, doc_id=doc["doc_id"], page=page["page"],
+                    lines=[{"n": i, "text": t} for i, t in enumerate(page["lines"], 1)])
+
+    def _submit(self, args):
+        return handoff.submit(self.ws, self.component, args, int((time.monotonic() - self.t0) * 1000))
+
+    def submit(self, args):
+        errors, _ = self._submit(args)
+        return dict(SCHEMA_VERSION, accepted=not errors, errors=errors)
+
+    def submit_examination(self, args):
+        errors, gates = self._submit(args)
+        return dict(SCHEMA_VERSION, accepted=not errors, gate_findings=gates, errors=errors)
 
 
 # ---------------------------------------------------------------- calculators (P4b): deterministic code in tools/
@@ -224,52 +227,23 @@ def tool_calc_insurance(args):
                 currency_ok=r.currency_ok, date_ok=r.date_ok, rule_refs=list(r.rule_refs))
 
 
-def _gate_findings(args, findings):
-    out, seen = [], set()
-    for f in findings:
-        if f.severity != V.GATE or f.code not in GATE_REASONS:
-            continue
-        m = re.match(r"^\$\.checks\[(\d+)\]", f.path)
-        if not m:
-            continue
-        item = (args["checks"][int(m.group(1))]["check_id"], GATE_REASONS[f.code])
-        if item not in seen:
-            seen.add(item)
-            out.append({"check_id": item[0], "reason": item[1]})
-    return out
-
-
-def tool_submit_examination(args, findings):
-    """Validate the Examiner's handoff. P4 writes nothing; P5 wires this to the Coordinator."""
-    errors = [safe_message(f) for f in findings if f.severity == V.ERROR]
-    return dict(SCHEMA_VERSION, accepted=not errors, gate_findings=_gate_findings(args, findings), errors=errors)
-
-
-def tool_submit_verdicts(args, findings):
-    """Validate the Verifier's handoff. P4 writes nothing; P5 wires this to the Coordinator."""
-    errors = [safe_message(f) for f in findings if f.severity == V.ERROR]
-    return dict(SCHEMA_VERSION, accepted=not errors, errors=errors)
-
-
 TRADE_HANDLERS = {
     "get_rule": tool_get_rule,
-    "get_document_page": tool_get_document_page,
     "calc_banking_deadline": tool_calc_banking_deadline,
     "calc_presentation_period": tool_calc_presentation_period,
     "calc_tolerance": tool_calc_tolerance,
     "calc_insurance": tool_calc_insurance,
-    "submit_examination": tool_submit_examination,
-    "submit_verdicts": tool_submit_verdicts,
 }
 
 
 # ---------------------------------------------------------------- the server
 
 class Server:
-    def __init__(self, role: str, scratch: bool = False):
+    def __init__(self, role: str, ws: Workspace | None = None):
         if role not in ROLES:
             raise ValueError(f"unknown role {role!r}")
-        self.role, self.scratch, self.handlers = role, scratch, {}
+        self.role, self.ws, self.handlers = role, ws or Workspace(), {}
+        self.on_close = lambda: None
 
     def register(self, name: str, handler) -> None:
         if name not in CATALOGUE or self.role not in CATALOGUE[name]["roles"]:
@@ -292,7 +266,7 @@ class Server:
         """Returns (payload, is_error). Raises KeyError for a tool that does not exist at all."""
         if name not in CATALOGUE:
             raise KeyError(name)
-        if kill_switch_on():
+        if self.ws.kill_switch_on():
             return self._error(name, "KILL_SWITCH", "agents are disabled (kill switch)"), True
         if name not in self.handlers:
             return self._error(name, "NOT_ALLOWED_FOR_ROLE", f"{name} is not available to this server's role"), True
@@ -305,17 +279,18 @@ class Server:
             bad = schema_errors or [f for f in findings if f.severity == V.ERROR]
             return self._error(name, "INVALID_ARGUMENT", "; ".join(safe_message(f) for f in bad[:3])), True
         try:
-            handler = self.handlers[name]
-            result = handler(args, findings) if name in SUBMIT_TOOLS else handler(args)
+            result = self.handlers[name](args)
+        except DeskError as e:  # not started, or not this agent's turn
+            return self._error(name, "NOT_FOUND", str(e)), True
         except Exception as e:  # handlers signal tool errors with .code / .message (ToolError, RiskToolError)
             code, message = getattr(e, "code", None), getattr(e, "message", None)
             if code is None:
-                print(f"[{self.role}] {name} crashed: {e!r}", file=sys.stderr)
+                print(f"[{self.role}] {name} crashed: {type(e).__name__}", file=sys.stderr)
                 code, message = "INTERNAL", "tool failed"
             return self._error(name, code, message), True
         rfind = V.validate(schema, result, "result")
         if V.rejected(rfind):
-            print(f"[{self.role}] {name} result failed validation: {[str(f) for f in rfind][:3]}", file=sys.stderr)
+            print(f"[{self.role}] {name} result failed validation: {[f'{f.code} at {f.path}' for f in rfind][:3]}", file=sys.stderr)
             return self._error(name, "INTERNAL", "result failed validation"), True
         return result, False
 
@@ -328,7 +303,7 @@ class Server:
             return {"jsonrpc": "2.0", "id": mid, "result": {
                 "protocolVersion": (msg.get("params") or {}).get("protocolVersion", "2025-06-18"),
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": f"lc-desk-mock-{self.role}", "version": "0.4.0"}}}
+                "serverInfo": {"name": f"lc-desk-mock-{self.role}", "version": "0.5.0"}}}
         if method == "ping":
             return {"jsonrpc": "2.0", "id": mid, "result": {}}
         if method == "tools/list":
@@ -347,20 +322,23 @@ class Server:
 
 
 def register_trade_tools(server: Server) -> None:
+    handlers = {**TRADE_HANDLERS, **TradeDesk(server.ws, server.role).handlers()}
     for name in sorted(tools_for_role(server.role)):
-        if name in TRADE_HANDLERS:
-            server.register(name, TRADE_HANDLERS[name])
+        if name in handlers:
+            server.register(name, handlers[name])
 
 
 def register_risk_tools(server: Server) -> None:
     """The only place the aml package is imported (D34). Called only for the risk role."""
-    from aml.tools import make_handlers
-    for name, handler in make_handlers(scratch=server.scratch).items():
+    from aml.tools import RiskSession
+    session = RiskSession(server.ws)
+    for name, handler in session.handlers().items():
         server.register(name, handler)
+    server.on_close = session.flush
 
 
-def build_server(role: str, scratch: bool = False) -> Server:
-    server = Server(role, scratch)
+def build_server(role: str, ws: Workspace | None = None) -> Server:
+    server = Server(role, ws)
     register_trade_tools(server)
     if role == "risk":
         register_risk_tools(server)
@@ -386,6 +364,7 @@ def serve(server: Server) -> None:
         if reply is not None:
             sys.stdout.write(json.dumps(reply, ensure_ascii=False) + "\n")
             sys.stdout.flush()
+    server.on_close()
 
 
 # ---------------------------------------------------------------- --check
@@ -442,10 +421,11 @@ def sample_data_problems() -> list[str]:
 
 
 class RpcClient:
-    def __init__(self, role: str, scratch: bool = False, env=None):
-        cmd = [sys.executable, str(Path(__file__).resolve()), "--role", role] + (["--scratch"] if scratch else [])
+    def __init__(self, role: str = "", base_dir=None, env=None, cmd=None, cwd=None):
+        cmd = cmd or [sys.executable, str(Path(__file__).resolve()), "--role", role]
+        cmd = cmd + (["--base-dir", str(base_dir)] if base_dir else [])
         self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                     text=True, encoding="utf-8", env=env)
+                                     text=True, encoding="utf-8", env=env, cwd=cwd)
         self.next_id = 0
 
     def request(self, method: str, params=None) -> dict:
@@ -474,7 +454,59 @@ def _example(schema_name: str, prefix: str) -> list[tuple[str, dict]]:
     return [(p.name, json.loads(p.read_text(encoding="utf-8"))) for p in sorted(d.glob(f"{prefix}*.json"))]
 
 
+TASK_TOOLS = {"interpreter": "get_task", "examiner": "get_task", "verifier": "get_task", "risk": "get_risk_task"}
+SUBMITS = {"interpreter": "submit_checklist", "examiner": "submit_examination", "verifier": "submit_verdicts",
+           "risk": "submit_risk_record"}
+CASE = "CASE-0001"
+
+
+def stub_arguments(role: str, name: str, client) -> dict | None:
+    """Arguments for the tools that need an open case. None: the tool works from its schema examples alone."""
+    from coordinator import stub
+    if name == TASK_TOOLS[role]:
+        return dict(SCHEMA_VERSION, case_id=CASE)
+    if name == "get_document_page":
+        return dict(SCHEMA_VERSION, case_id=CASE, doc_id="D1", page=1)
+    if name == SUBMITS[role]:
+        task, _ = client.call(TASK_TOOLS[role], dict(SCHEMA_VERSION, case_id=CASE))
+        return stub.risk_record(task) if role == "risk" else stub.PAYLOAD[COMPONENT[role]](task)
+    return None
+
+
+def run_check_agents() -> int:
+    """Start each server with the exact command in its agent file, and compare what it lists with the schemas."""
+    bad = 0
+    env = {k: v for k, v in os.environ.items() if k != "AGENTS_ENABLED"}
+    for role, agent in agents.ROLE.items():
+        f = agents.frontmatter(agent)
+        cmd = agents.launch_command(agent)
+        client = RpcClient(env=env, cmd=cmd, cwd=REPO)
+        try:
+            info = client.request("initialize", {"protocolVersion": "2025-06-18"})["result"]["serverInfo"]
+            listed = {t["name"] for t in client.request("tools/list")["result"]["tools"]}
+        finally:
+            client.close()
+        ok = listed == tools_for_role(role) and f["tools"] == f"mcp__{f['server']['name']}__*" and f["model"] == agents.model_id()
+        bad += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} .claude/agents/{agent}.md  model {f['model']}  grants {f['tools']}")
+        print(f"     started: {' '.join(cmd)}")
+        print(f"     answered as {info['name']} {info['version']}, {len(listed)} tools")
+        print(f"     reads:  {', '.join(sorted(listed - {SUBMITS[role]}))}")
+        print(f"     writes: {', '.join(sorted(listed & {SUBMITS[role]}))}")
+    print("AGENT CHECK PASSED" if not bad else f"AGENT CHECK FAILED ({bad})")
+    return 1 if bad else 0
+
+
 def run_check() -> int:
+    base = tempfile.mkdtemp(prefix="lc-desk-check-")
+    try:
+        return _run_check(Path(base))
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+
+
+def _run_check(base: Path) -> int:
+    from coordinator import stub  # here only: the stub drives the Coordinator, and a serving process must not load it
     failures = []
 
     def expect(ok: bool, label: str):
@@ -492,7 +524,12 @@ def run_check() -> int:
     child_env = {k: v for k, v in os.environ.items() if k != "AGENTS_ENABLED"}
     for role in ROLES:
         print(f"== role {role}")
-        client = RpcClient(role, scratch=(role == "risk"), env=child_env)
+        ws = Workspace(base / role)  # a throwaway desk where it is this role's turn
+        if role == "risk":
+            stub.desk.start(ws, CASE)
+        else:
+            stub.advance(ws, CASE, COMPONENT[role])
+        client = RpcClient(role, base_dir=ws.base, env=child_env)
         try:
             client.request("initialize", {"protocolVersion": "2025-06-18"})
             listed = {t["name"]: t for t in client.request("tools/list")["result"]["tools"]}
@@ -504,7 +541,8 @@ def run_check() -> int:
                        f"{t['name']}: standalone schema, no caller-role argument")
             for name in sorted(listed):
                 schema = CATALOGUE[name]["schema"]
-                for fname, valid in _example(schema, "valid_arguments_"):
+                live = stub_arguments(role, name, client)
+                for fname, valid in [("stub case", live)] if live else _example(schema, "valid_arguments_"):
                     out, err = client.call(name, valid)
                     expect(not err and not V.rejected(V.validate(schema, out, "result")),
                            f"{name}: {fname} -> result passes its schema")
@@ -532,14 +570,17 @@ def run_check() -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="LC Examination Desk mock MCP server")
     ap.add_argument("--role", choices=ROLES, help="fixes this process's tool list")
-    ap.add_argument("--scratch", action="store_true", help="risk role only: write to a temporary store (checks, tests)")
+    ap.add_argument("--base-dir", help="plumbing tests only: a throwaway desk instead of the real state and stores")
     ap.add_argument("--check", action="store_true", help="run the self-check and exit")
+    ap.add_argument("--check-agents", action="store_true", help="start each server from its agent file and exit")
     a = ap.parse_args(argv)
     if a.check:
         return run_check()
+    if a.check_agents:
+        return run_check_agents()
     if not a.role:
         ap.error("--role is required")
-    serve(build_server(a.role, scratch=a.scratch))
+    serve(build_server(a.role, Workspace(a.base_dir) if a.base_dir else None))
     return 0
 
 

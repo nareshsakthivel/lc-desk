@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "rules_version": "R-0.1",
+  "rules_version": "R-0.2",
   "map": {
     "LATE_PRESENTATION":             ["UCP600-14c", "UCP600-6e", "UCP600-29a"],
     "CREDIT_EXPIRED":                ["UCP600-6e", "UCP600-29a"],
@@ -12,7 +12,7 @@
     "GOODS_DESCRIPTION":             ["UCP600-18c", "UCP600-14e", "ISBP821-C", "ISBP821-L"],
     "DATA_CONFLICT":                 ["UCP600-14d", "UCP600-14i", "ISBP821-L", "ISBP821-M"],
     "DOCUMENT_MISSING":              ["UCP600-2", "UCP600-14a"],
-    "ORIGINALS_COUNT":               ["UCP600-17a", "UCP600-20a-iv", "ISBP821-A"],
+    "ORIGINALS_COUNT":               ["UCP600-17a", "UCP600-17e", "UCP600-20a-iv", "ISBP821-A"],
     "NOT_SIGNED":                    ["UCP600-20a-i", "UCP600-28a", "ISBP821-A"],
     "ISSUER_MISMATCH":               ["UCP600-14f", "UCP600-18a", "UCP600-28a", "ISBP821-L", "ISBP821-M"],
     "APPLICANT_BENEFICIARY_DETAILS": ["UCP600-14j", "UCP600-18a"],
@@ -22,7 +22,7 @@
     "PARTIAL_SHIPMENT":              ["UCP600-31a", "UCP600-31b"],
     "TRANSHIPMENT":                  ["UCP600-20c"],
     "CONSIGNEE_NOTIFY_PARTY":        ["UCP600-14j", "UCP600-14d", "ISBP821-E"],
-    "INSURANCE_COVER":               ["UCP600-28f-i", "UCP600-28f-ii", "ISBP821-K"],
+    "INSURANCE_COVER":               ["UCP600-28f-i", "UCP600-28f-ii", "UCP600-28f-iii", "ISBP821-K"],
     "INSURANCE_DATE":                ["UCP600-28e", "ISBP821-K"],
     "INSURANCE_RISKS":               ["UCP600-28g", "UCP600-28h", "ISBP821-K"],
     "DRAFT_ERROR":                   ["UCP600-6c", "ISBP821-B"],

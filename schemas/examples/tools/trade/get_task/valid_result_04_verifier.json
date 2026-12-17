@@ -1,0 +1,243 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "component": "DISCREPANCY_VERIFIER",
+  "step": 4,
+  "input_hash": "3f5a0c9e7b2d4e6f8a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d9e1f3a5b7c9d1e3f",
+  "versions": {
+    "model": "stub",
+    "prompt": "verifier-v1",
+    "checklist": "CL-ILC-MOCK-0001-v2",
+    "rules": "R-0.1",
+    "schema": "1.0"
+  },
+  "inputs": {
+    "review": {
+      "schema_version": "1.0",
+      "case_id": "CASE-0001",
+      "checklist_version": "CL-ILC-MOCK-0001-v2",
+      "key_terms_to_recheck": [
+        "T-01",
+        "T-02",
+        "T-03",
+        "T-05"
+      ],
+      "checks": [
+        {
+          "check_id": "C-001",
+          "term_id": "T-01",
+          "doc_id": "D1",
+          "field": "invoice_amount",
+          "found": "125000.00",
+          "expected": "USD 125000.00, 5% more or less",
+          "status": "COMPLIANT",
+          "discrepancy_code": null,
+          "rule_ref": null,
+          "evidence": {
+            "page": 1,
+            "line_start": 8,
+            "line_end": 8
+          }
+        },
+        {
+          "check_id": "C-002",
+          "term_id": "T-03",
+          "doc_id": "D2",
+          "field": "port_of_loading",
+          "found": "NHAVA SHEVA",
+          "expected": "SAVANNAH",
+          "status": "DISCREPANT",
+          "discrepancy_code": "PORT_MISMATCH",
+          "rule_ref": "UCP600-20a-iii",
+          "evidence": {
+            "page": 1,
+            "line_start": 6,
+            "line_end": 6
+          }
+        },
+        {
+          "check_id": "C-003",
+          "term_id": "T-02",
+          "doc_id": "D2",
+          "field": "on_board_date",
+          "found": "2026-11-18",
+          "expected": "on or before 2026-11-25",
+          "status": "COMPLIANT",
+          "discrepancy_code": null,
+          "rule_ref": null,
+          "evidence": {
+            "page": 1,
+            "line_start": 8,
+            "line_end": 8
+          }
+        }
+      ]
+    },
+    "checklist": {
+      "schema_version": "1.0",
+      "credit_ref": "ILC-MOCK-0001",
+      "checklist_version": "CL-ILC-MOCK-0001-v1",
+      "terms": [
+        {
+          "term_id": "T-01",
+          "swift_tag": "32B",
+          "category": "CREDIT_AMOUNT",
+          "text": "USD125000,00",
+          "value": "USD 125000.00",
+          "key_term": true,
+          "applies_to_docs": [
+            "DRAFT",
+            "COMMERCIAL_INVOICE"
+          ],
+          "source_message": "MT700",
+          "amendment_ref": null,
+          "amendment_accepted": null,
+          "non_documentary": false,
+          "rule_refs": [
+            "UCP600-18b"
+          ]
+        },
+        {
+          "term_id": "T-02",
+          "swift_tag": "44C",
+          "category": "LATEST_SHIPMENT",
+          "text": "261125",
+          "value": "2026-11-25",
+          "key_term": true,
+          "applies_to_docs": [
+            "BILL_OF_LADING"
+          ],
+          "source_message": "MT700",
+          "amendment_ref": null,
+          "amendment_accepted": null,
+          "non_documentary": false,
+          "rule_refs": [
+            "UCP600-29c"
+          ]
+        },
+        {
+          "term_id": "T-03",
+          "swift_tag": "44E",
+          "category": "PORT_OF_LOADING",
+          "text": "SAVANNAH",
+          "value": "SAVANNAH",
+          "key_term": true,
+          "applies_to_docs": [
+            "BILL_OF_LADING"
+          ],
+          "source_message": "MT700",
+          "amendment_ref": null,
+          "amendment_accepted": null,
+          "non_documentary": false,
+          "rule_refs": [
+            "UCP600-20a-iii"
+          ]
+        },
+        {
+          "term_id": "T-04",
+          "swift_tag": "45A",
+          "category": "GOODS_DESCRIPTION",
+          "text": "50,000 KG RAW COTTON, GRADE A, CIF CHENNAI",
+          "value": "50,000 KG RAW COTTON, GRADE A",
+          "key_term": true,
+          "applies_to_docs": [
+            "COMMERCIAL_INVOICE"
+          ],
+          "source_message": "MT700",
+          "amendment_ref": null,
+          "amendment_accepted": null,
+          "non_documentary": false,
+          "rule_refs": [
+            "UCP600-18c",
+            "UCP600-14e"
+          ]
+        },
+        {
+          "term_id": "T-05",
+          "swift_tag": "46A",
+          "category": "INSURANCE",
+          "text": "+INSURANCE POLICY FOR 110 PCT OF CIF VALUE",
+          "value": "110 PCT OF CIF VALUE",
+          "key_term": true,
+          "applies_to_docs": [
+            "INSURANCE_DOCUMENT"
+          ],
+          "source_message": "MT700",
+          "amendment_ref": null,
+          "amendment_accepted": null,
+          "non_documentary": false,
+          "rule_refs": [
+            "UCP600-28f-ii"
+          ]
+        }
+      ],
+      "versions": {
+        "model": "stub",
+        "prompt": "interpreter-v1",
+        "checklist": "CL-ILC-MOCK-0001-v1",
+        "rules": "R-0.1",
+        "schema": "1.0"
+      }
+    },
+    "presentation": {
+      "as_of": "2026-12-02",
+      "presentation_date": "2026-12-01",
+      "place_of_presentation": "CHENNAI",
+      "amount": "125000.00",
+      "currency": "USD",
+      "trigger": "NEW_PRESENTATION"
+    },
+    "documents": [
+      {
+        "doc_id": "D1",
+        "type": "COMMERCIAL_INVOICE",
+        "pages": [
+          1
+        ],
+        "language": "en",
+        "fields": {
+          "invoice_amount": {
+            "value": "125000.00",
+            "ocr_confidence": 0.97,
+            "dual_read_match": true,
+            "key_field": true,
+            "flags": []
+          },
+          "currency": {
+            "value": "USD",
+            "ocr_confidence": 0.99,
+            "dual_read_match": true,
+            "key_field": true,
+            "flags": []
+          },
+          "goods_description": {
+            "value": "50,000 KG RAW COTTON, GRADE A",
+            "ocr_confidence": 0.95,
+            "dual_read_match": true,
+            "key_field": true,
+            "flags": []
+          },
+          "unit_price": {
+            "value": "2.50",
+            "ocr_confidence": 0.96,
+            "dual_read_match": true,
+            "key_field": true,
+            "flags": []
+          }
+        },
+        "flags": []
+      }
+    ],
+    "rule_index": [
+      {
+        "rule_ref": "UCP600-14c",
+        "source": "UCP 600 Art 14(c)"
+      }
+    ],
+    "code_rule_map": {
+      "LATE_PRESENTATION": [
+        "UCP600-14c"
+      ]
+    }
+  }
+}

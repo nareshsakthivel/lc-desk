@@ -11,7 +11,7 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "schemas"))
 import validate as v  # noqa: E402
 from aml import tools as t  # noqa: E402
-from aml.gate import get_hold  # noqa: E402
+from aml.gate import get_hold, risk_track  # noqa: E402
 from aml.store import Store, StoreError  # noqa: E402
 
 FIXTURES = REPO / "aml" / "fixtures"
@@ -137,10 +137,9 @@ RECORD = {"schema_version": "1.0", "case_id": "CASE-0006", "as_of": "2026-12-03"
 
 def test_writers_stay_inside_the_store(tmp_path):
     store = Store(tmp_path / "store")
-    h = t.make_handlers(store)
-    assert h["write_aml_record"](RECORD)["record_ref"] == "CASE-0006.json"
-    h["write_aml_trace"]({"schema_version": "1.0", "case_id": "CASE-0006", "step": 1, "event": "RUN_START",
-                          "tool": None, "summary": "start", "elapsed_ms": 0})
+    assert store.write_record(RECORD) == "CASE-0006.json"
+    store.append_trace({"schema_version": "1.0", "case_id": "CASE-0006", "step": 1, "event": "RUN_START",
+                        "tool": None, "summary": "start", "elapsed_ms": 0})
     files = sorted(p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*") if p.is_file())
     assert files == ["store/CASE-0006.json", "store/traces/CASE-0006.jsonl"]
     with pytest.raises(StoreError):
@@ -168,3 +167,37 @@ def test_get_hold_semantics(tmp_path):
     assert get_hold("CASE-0003", store) is True             # 3 failed runs: same as a real hold (D33)
     assert get_hold("not-a-case", store) is True
     assert all(isinstance(get_hold(c, store), bool) for c in ("CASE-0001", "CASE-0002", "CASE-0003"))
+
+
+# ---------------------------------------------------------------- the risk track (D45) and one agent run (D46, D49)
+
+def run_end(store, case_id, run):
+    store.append_trace({"schema_version": "1.0", "case_id": case_id, "step": run, "event": "RUN_END",
+                        "tool": "submit_risk_record", "summary": "record written", "elapsed_ms": 0})
+
+
+def test_risk_track_closes_only_on_a_record_from_this_run(tmp_path):
+    store = Store(tmp_path)
+    track = lambda event, run: risk_track("CASE-0006", event, run, "2026-12-03", store)  # noqa: E731
+    assert track("OPENED", 1) is False and track("RUN_ENDED", 1) is False
+    store.write_record(RECORD)
+    assert track("RUN_ENDED", 1) is False                   # a record, but no run says it finished
+    run_end(store, "CASE-0006", 1)
+    assert track("RUN_ENDED", 1) is True and track("RUN_ENDED", 2) is False
+
+
+def test_third_failure_writes_the_alert_and_closes(tmp_path):
+    store = Store(tmp_path)
+    got = [risk_track("CASE-0006", "RUN_FAILED", n, "2026-12-03", store) for n in (1, 2, 3)]
+    assert got == [False, False, True] and store.has_alert("CASE-0006") and get_hold("CASE-0006", store) is True
+
+
+def test_starting_again_archives_the_earlier_run_and_deletes_nothing(tmp_path):
+    store = Store(tmp_path)
+    store.write_record(RECORD)
+    run_end(store, "CASE-0006", 1)
+    for n in (1, 2):
+        assert risk_track("CASE-0006", "OPENED", 1, "2026-12-03", store) is False
+        assert store.read_record("CASE-0006") is None
+        assert (tmp_path / "archive" / "CASE-0006" / str(n) / "CASE-0006.json").exists()
+        store.write_record(RECORD)

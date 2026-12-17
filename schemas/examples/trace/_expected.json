@@ -1,0 +1,14 @@
+{
+  "valid_01.json": {},
+  "valid_02_rejected.json": {},
+  "valid_03_signed_off.json": {},
+  "invalid_01_copies_document_text.json": {
+    "reject": "SCHEMA:additionalProperties"
+  },
+  "invalid_02_blocked_term.json": {
+    "reject": "TIPPING_OFF_TERM"
+  },
+  "invalid_03_risk_component.json": {
+    "reject": "SCHEMA:enum"
+  }
+}

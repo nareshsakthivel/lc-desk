@@ -46,7 +46,8 @@ BASE_URI = "https://lc-desk.example/schemas/"
 
 ERROR, GATE = "ERROR", "GATE"
 TOOL_PARTS = ("arguments", "result", "error")
-GATE_KINDS = {"examiner_output", "verifier_output", "state"}
+# GATE kinds carry Examiner/Verifier work on its way to the Coordinator: a bad rule_ref there is downgraded, not refused.
+GATE_KINDS = {"examiner_output", "verifier_output", "state", "inbox", "tools/trade/get_task:result"}
 OWNERS = {"COORDINATOR", "INTAKE", "TERMS_INTERPRETER", "DOCUMENT_EXAMINER", "DISCREPANCY_VERIFIER"}
 STATE_BANNED_NAMES = ("red flag", "screening", "refer")
 MAX_BASIS_WORDS = 60
@@ -254,7 +255,7 @@ def code_kind(name: str, part: str | None) -> str:
     """Which payload shape the code checks should treat this as."""
     aliases = {("tools/trade/submit_examination", "arguments"): "examiner_output",
                ("tools/trade/submit_verdicts", "arguments"): "verifier_output",
-               ("tools/risk/write_aml_record", "arguments"): "risk_output"}
+               ("tools/risk/submit_risk_record", "arguments"): "risk_output"}
     return aliases.get((name, part), name if not part else f"{name}:{part}")
 
 
@@ -311,9 +312,16 @@ def is_raw_document_text(kind: str, parts: tuple) -> bool:
             return True
         if parts[2] == "fields" and len(parts) == 5 and parts[4] == "value":
             return True
+    if kind == "tools/trade/get_task:result":  # as-read field values in an agent's task (D46)
+        return len(parts) == 6 and parts[:2] == ("inputs", "documents") and parts[3] == "fields" and parts[5] == "value"
     if kind == "tools/trade/get_document_page:result":
         return len(parts) == 3 and parts[0] == "lines" and isinstance(parts[1], int) and parts[2] == "text"
     return False
+
+
+def kill_switch_notice() -> str:
+    """The one sentence every kill-switch case carries (D41)."""
+    return schemas()["case_output"]["properties"]["notice"]["const"]
 
 
 def check_tipping_off(payload, kind: str = "") -> list[Finding]:
@@ -322,6 +330,8 @@ def check_tipping_off(payload, kind: str = "") -> list[Finding]:
     for parts, text in _strings(payload):
         if is_raw_document_text(kind, parts):
             continue
+        if kind == "case_output" and parts == ("notice",) and text == kill_switch_notice():
+            continue  # D41: this exact sentence, in this one field, the same on every stopped case
         hit = matched_terms(text, terms, allowlist)
         if hit:
             out.append(Finding(ERROR, "TIPPING_OFF_TERM", _path(parts), f"matches {hit}"))
@@ -420,6 +430,10 @@ def checks_checklist(p) -> list[Finding]:
     return [Finding(ERROR, "DUPLICATE_TERM_ID", "$.terms", t) for t in sorted(set(ids)) if ids.count(t) > 1]
 
 
+def checks_submit_checklist(p) -> list[Finding]:
+    return checks_checklist(p["checklist"])
+
+
 def checks_examiner(p) -> list[Finding]:
     out = check_check_ids(p["checks"], p["draft_discrepancies"])
     out += check_examiner_like(p["checks"], p["unreadable_items"])
@@ -475,15 +489,19 @@ def checks_case(p) -> list[Finding]:
                 out.append(Finding(ERROR, code, _path(pth + ("rule_ref",)), f"{c['rule_ref']} and no gate_override"))
         if c["effective_status"] == "COMPLIANT" and any(_covered(u, c) for u in p["unreadable_items"]):
             out.append(Finding(ERROR, "UNREADABLE_MARKED_COMPLIANT", _path(pth + ("effective_status",)), c["check_id"]))
-        if "VERIFIER_DISPUTE_UNRESOLVED" in reasons and c["check_id"] not in p["checks_to_see_first"]:
+        if expected == "EXAMINER_TO_CHECK" and c["check_id"] not in p["checks_to_see_first"]:
             out.append(Finding(ERROR, "SEE_FIRST_MISSING", "$.checks_to_see_first",
-                               f"{c['check_id']} is still disputed but not shown first (D17)"))
+                               f"{c['check_id']} is EXAMINER_TO_CHECK but not shown first (D17, D52)"))
 
     pd, dl, sto = _d(p["presentation_date"]), _d(p["deadline"]), _d(p["senior_takeover_due"])
     if not (pd < sto <= dl):
         out.append(Finding(ERROR, "SENIOR_TAKEOVER_OUT_OF_RANGE", "$.senior_takeover_due",
                            f"{sto} not after {pd} and on or before {dl} (D14)"))
     out += check_flags_and_status(p["priority_flags"], p["case_status"], p["banking_days_left"])
+    stopped = p.get("status_reason") == "KILL_SWITCH" or any(e["type"] == "KILL_SWITCH" for e in p["guardrail_events"])
+    if stopped != ("notice" in p):
+        out.append(Finding(ERROR, "KILL_SWITCH_NOTICE_MISMATCH", "$.notice",
+                           "the notice must be on every case stopped by the kill switch, and on no other (D41)"))
     return out
 
 
@@ -531,6 +549,7 @@ KIND_CHECKS = {
     "input": checks_input,
     "credit": checks_credit,
     "checklist": checks_checklist,
+    "tools/trade/submit_checklist:arguments": checks_submit_checklist,
     "examiner_output": checks_examiner,
     "verifier_input": checks_verifier_input,
     "verifier_output": checks_verifier,

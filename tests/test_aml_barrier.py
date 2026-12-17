@@ -1,11 +1,11 @@
-"""D34: trade-side code reaches AML only through aml.gate.get_hold(case_id) -> bool.
+"""D34, D45: trade-side code reaches AML only through two functions of aml.gate, and each returns only a bool.
 
 Static scan (nothing is imported or run). Every Python file outside `aml/` and `tests/` is scanned,
 including `mcp-server/`.
 
 Trade-side files (everything except mcp-server/) fail if they
   - contain the text "aml_store" anywhere, or
-  - import anything from `aml` other than `from aml.gate import get_hold`.
+  - import anything from `aml` other than get_hold and risk_track from aml.gate.
 
 mcp-server/ files (P4 rule) fail if they
   - contain the text "aml_store" anywhere, or
@@ -21,6 +21,7 @@ REPO = Path(__file__).resolve().parents[1]
 EXCLUDED_DIRS = {"aml", "tests", ".git", ".venv", "venv", "__pycache__", "aml_store"}
 MCP_DIR = "mcp-server"
 RISK_REGISTRATION = "register_risk_tools"
+GATE_FUNCTIONS = {"get_hold", "risk_track"}
 
 
 def scanned_files(root: Path):
@@ -84,7 +85,7 @@ def violations_in(path: Path, is_mcp: bool):
             if is_mcp:
                 if not _inside_risk_registration(node, parents):
                     found.append(f"{label} outside {RISK_REGISTRATION}")
-            elif mod != "aml.gate" or names != ["get_hold"]:
+            elif mod != "aml.gate" or names is None or not set(names) <= GATE_FUNCTIONS:
                 found.append(label)
         if (is_mcp and isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
                 and node.func.id == RISK_REGISTRATION and not _guarded_by_risk_role(node, parents)):
@@ -110,13 +111,15 @@ def test_no_trade_code_reads_aml_store():
 def test_scanner_catches_trade_violations(tmp_path):
     (tmp_path / "agents").mkdir()
     (tmp_path / "agents" / "ok.py").write_text("from aml.gate import get_hold\n")
+    (tmp_path / "agents" / "ok2.py").write_text("from aml.gate import risk_track\n")
+    (tmp_path / "agents" / "imp3.py").write_text("from aml.gate import get_hold, Store\n")
     (tmp_path / "agents" / "path.py").write_text("open('aml_store/CASE-1.json')\n")
     (tmp_path / "agents" / "imp.py").write_text("from aml.store import load\n")
     (tmp_path / "agents" / "imp2.py").write_text("import aml.gate\n")
     (tmp_path / "aml").mkdir()
     (tmp_path / "aml" / "gate.py").write_text("STORE = 'aml_store/'\n")
     assert set(scan(tmp_path)) == {str(Path("agents/path.py")), str(Path("agents/imp.py")),
-                                   str(Path("agents/imp2.py"))}
+                                   str(Path("agents/imp2.py")), str(Path("agents/imp3.py"))}
 
 
 OK_SERVER = '''

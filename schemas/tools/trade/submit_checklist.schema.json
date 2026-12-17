@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lc-desk.example/schemas/tools/trade/submit_checklist.schema.json",
+  "title": "submit_checklist: the Terms Interpreter hands the draft checklist to the Coordinator",
+  "x-roles": ["interpreter"],
+  "$defs": {
+    "arguments": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "case_id", "checklist"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "case_id": {"$ref": "../../common.schema.json#/$defs/case_id"},
+        "checklist": {"$ref": "../../checklist.schema.json"}
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "accepted", "errors"],
+      "properties": {
+        "schema_version": {"$ref": "../../common.schema.json#/$defs/schema_version"},
+        "accepted": {"type": "boolean"},
+        "errors": {"type": "array", "items": {"type": "string", "maxLength": 300}}
+      }
+    },
+    "error": {"$ref": "../../common.schema.json#/$defs/tool_error"}
+  }
+}

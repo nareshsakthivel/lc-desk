@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://lc-desk.example/schemas/tools/risk/write_aml_record.schema.json",
-  "title": "write_aml_record: store the risk record on the AML side only (D24, D34)",
+  "$id": "https://lc-desk.example/schemas/tools/risk/submit_risk_record.schema.json",
+  "title": "submit_risk_record: the Risk Reviewer's only writing tool; stores the record on the AML side only (D24, D34, D46)",
   "x-roles": ["risk"],
   "$defs": {
     "arguments": {"$ref": "../../risk_output.schema.json"},

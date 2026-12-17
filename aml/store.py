@@ -4,7 +4,8 @@ Layout under the store root:
     <case_id>.json              risk record (risk_output.schema.json)
     traces/<case_id>.jsonl      risk trace, one JSON object per line (D24)
     alerts/<case_id>.json       Risk Reviewer failed 3 times (D33)
-    releases/<case_id>.json     released by an AML analyst (D15; the aml-release step is P5)
+    releases/<case_id>.json     released by an AML analyst (D15; the aml-release step is P6)
+    archive/<case_id>/<n>/      files of an earlier run of the same case, moved here when the case is started again
 
 Every write is checked to stay inside the root. `scratch=True` uses a fresh temporary folder, removed at exit (for --check and tests).
 """
@@ -27,7 +28,10 @@ class StoreError(ValueError):
 
 
 class Store:
-    def __init__(self, root: Path | str | None = None, scratch: bool = False):
+    def __init__(self, root: Path | str | None = None, scratch: bool = False, base: Path | str | None = None):
+        """base: a test desk's folder; its store is the same sub-folder the real desk uses."""
+        if base is not None:
+            root = Path(base) / DEFAULT_ROOT.name
         if scratch:
             root = tempfile.mkdtemp(prefix="lc-risk-scratch-")
             atexit.register(shutil.rmtree, root, ignore_errors=True)
@@ -51,6 +55,20 @@ class Store:
         tmp = path.with_suffix(path.suffix + ".tmp")
         tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         tmp.replace(path)
+
+    def archive_case(self, case_id: str) -> None:
+        """Move anything an earlier run left behind, so it can never be read as this run's result. Nothing is deleted."""
+        case_id = self._case(case_id)
+        old = [p for p in (self._path(f"{case_id}.json"), self._path("traces", f"{case_id}.jsonl"),
+                           self._path("alerts", f"{case_id}.json"), self._path("releases", f"{case_id}.json")) if p.exists()]
+        if not old:
+            return
+        folder = self._path("archive", case_id)
+        n = 1 + (sum(1 for _ in folder.iterdir()) if folder.exists() else 0)
+        for p in old:
+            dest = folder / str(n) / p.relative_to(self.root)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            p.replace(dest)
 
     # ------------------------------------------------------------ records
     def write_record(self, record: dict) -> str:

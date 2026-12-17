@@ -2,11 +2,20 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "defaultMode": "default",
+    "allow": [
+      "mcp__lc-interpreter__*",
+      "mcp__lc-examiner__*",
+      "mcp__lc-verifier__*",
+      "mcp__lc-risk__*"
+    ],
     "deny": [
       "Read(/aml_store/**)",
       "Edit(/aml_store/**)",
       "Read(/sample_data/*/answer_key.json)",
-      "Edit(/sample_data/*/answer_key.json)"
+      "Edit(/sample_data/*/answer_key.json)",
+      "Bash(*coordinator*signoff*)",
+      "PowerShell(*coordinator*signoff*)",
+      "Read(~/.claude/projects/**/subagents/**)"
     ]
   }
 }

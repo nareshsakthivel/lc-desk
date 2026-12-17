@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "no open task for this agent on CASE-0001",
+    "tool": "submit_checklist"
+  }
+}
