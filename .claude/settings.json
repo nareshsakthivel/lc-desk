@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "defaultMode": "default",
+    "deny": [
+      "Read(/aml_store/**)",
+      "Edit(/aml_store/**)",
+      "Read(/sample_data/*/answer_key.json)",
+      "Edit(/sample_data/*/answer_key.json)"
+    ]
+  }
+}
