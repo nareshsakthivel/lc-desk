@@ -92,7 +92,8 @@ def test_settings_hold_what_was_approved():
     assert SETTINGS["allow"] == [f"mcp__{s}__*" for s in SERVERS.values()]
     assert SETTINGS["deny"] == [
         "Read(/aml_store/**)", "Edit(/aml_store/**)", "Read(/sample_data/*/answer_key.json)",
-        "Edit(/sample_data/*/answer_key.json)", "Bash(*coordinator*signoff*)", "PowerShell(*coordinator*signoff*)",
+        "Edit(/sample_data/*/answer_key.json)", "Read(/evals/golden/*/answer_key.json)",
+        "Edit(/evals/golden/*/answer_key.json)", "Bash(*coordinator*signoff*)", "PowerShell(*coordinator*signoff*)",
         "Bash(*coordinator*send-back*)", "PowerShell(*coordinator*send-back*)",   # P6, approved with D58
         "Bash(*aml*release*)", "PowerShell(*aml*release*)",
         "Read(~/.claude/projects/**/subagents/**)"]

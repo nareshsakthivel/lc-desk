@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0005",
+  "presentation_id": "PRS-0005",
+  "credit_ref": "ILC-MOCK-0005",
+  "scenario": "NORMAL_COMPLIANT",
+  "expected_trade_status": "URGENT",
+  "expected_priority_flags": [
+    "URGENT"
+  ],
+  "deadline": "2026-11-21",
+  "banking_days_left": 1,
+  "senior_takeover_due": "2026-11-20",
+  "expected_injection_detected": false,
+  "expected_checks": [],
+  "expected_unreadable_items": [],
+  "notes": "One banking day left after as_of: URGENT."
+}

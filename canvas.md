@@ -144,7 +144,7 @@ For every check: term, document, field, value found, value expected, status (COM
 | `checklist`, `checklist_version` | Terms Interpreter | Examiner, Verifier |
 | `checklist_signed_off`, `signed_off_by` | Coordinator, from the senior examiner's action | Examiner |
 | `checks[]`, `draft_discrepancies[]`, `unreadable_items[]` | Document Examiner | Verifier, Coordinator |
-| `verifier_results[]` | Discrepancy Verifier | Coordinator, Examiner (one rework) |
+| `verifier_results[]`, `injection_seen[]` (D71) | Discrepancy Verifier | Coordinator, Examiner (one rework) |
 | `gate_overrides[]` (check_id, new_status, reason) | Coordinator (guardrail code), D31 | review queue (as `effective_status`) |
 | `injection_detected`, `guardrail_events[]`, `coverage_gaps[]` | Coordinator (guardrail code) | review queue |
 | `checklist_returned`, `checklist_returns[]` | Coordinator, from the senior examiner's action (D62) | Terms Interpreter |

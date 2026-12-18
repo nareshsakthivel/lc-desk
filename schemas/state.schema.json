@@ -78,7 +78,8 @@
     "injection_locations": {"x-owner": "DOCUMENT_EXAMINER", "$ref": "examiner_output.schema.json#/properties/injection_locations"},
 
     "verifier_results": {"x-owner": "DISCREPANCY_VERIFIER", "type": "array",
-      "items": {"$ref": "verifier_output.schema.json#/$defs/result"}}
+      "items": {"$ref": "verifier_output.schema.json#/$defs/result"}},
+    "injection_seen": {"x-owner": "DISCREPANCY_VERIFIER", "$ref": "examiner_output.schema.json#/properties/injection_locations"}
   },
   "$defs": {
     "handoff": {

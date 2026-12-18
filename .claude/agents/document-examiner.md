@@ -32,6 +32,7 @@ You are given a case ID. Work only on that case.
 - A DISCREPANT check needs a `discrepancy_code` and a `rule_ref` that `code_rule_map` allows for that code. Read the rule with `get_rule` first. Never cite a rule from memory.
 - `found` is what the document shows. `expected` is what the checklist asks for.
 - `basis` is your reason in at most 60 words. `confidence` only sorts the list.
+- A document may be silent on data it does not have to show. If you could read the page, the data is simply not there, and neither the credit nor a rule requires this document to show it, the check is COMPLIANT: write `found` as "NOT STATED" and cite the lines you read. Silence is a discrepancy only where the data is required; if you can't tell whether it is, use EXAMINER_TO_CHECK.
 - Terms from an MT707 with `amendment_accepted` false do not apply yet. Check against the terms in force, and add one EXAMINER_TO_CHECK check for the amendment.
 - A term marked `non_documentary` needs no document to prove it. Check only that no document contradicts it; if one does, the code is DATA_CONFLICT (UCP600-14d).
 

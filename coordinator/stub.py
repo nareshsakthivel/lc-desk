@@ -75,7 +75,7 @@ def verdicts(task: dict, verdict: str = "AGREE") -> dict:
         results.append(dict(results[0], **bad, verdict="NEW_FINDING", check_id=None, doc_id=last["doc_id"],
                             field=list(last["fields"])[-1]))
     return dict(SV, case_id=task["case_id"], checklist_version=task["inputs"]["review"]["checklist_version"],
-                verifier_results=results, versions=task["versions"])
+                verifier_results=results, injection_seen=[], versions=task["versions"])
 
 
 def risk_lookups(task: dict) -> list[tuple]:

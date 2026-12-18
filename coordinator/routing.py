@@ -1,6 +1,8 @@
 """Fixed routing (D42). Two tracks, two functions, no shared inputs: the risk track never changes what trade does next."""
 from __future__ import annotations
 
+import os
+
 from coordinator.agents import AGENTS, RISK_AGENT
 
 WAITING, DONE = "WAITING_FOR_SIGNOFF", "DONE"
@@ -9,6 +11,11 @@ WAITING, DONE = "WAITING_FOR_SIGNOFF", "DONE"
 def wants_rework(state: dict) -> bool:
     """D17: any DISAGREE or NEW_FINDING gives the Examiner its one rework."""
     return any(r["verdict"] != "AGREE" for r in state.get("verifier_results", []))
+
+
+def verifier_on() -> bool:
+    """D18: off only for the collapse test. A case closed without it shows NOT_VERIFIED on every check that needed one."""
+    return os.environ.get("VERIFIER_ENABLED", "").strip().lower() != "false"
 
 
 def next_trade(state: dict) -> str | None:
@@ -22,7 +29,7 @@ def next_trade(state: dict) -> str | None:
     if "checks" not in state:
         return "DOCUMENT_EXAMINER"
     if "verifier_results" not in state:
-        return "DISCREPANCY_VERIFIER"
+        return "DISCREPANCY_VERIFIER" if verifier_on() else None
     if wants_rework(state) and not state.get("rework_done"):
         return "DOCUMENT_EXAMINER"
     return None

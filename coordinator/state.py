@@ -36,19 +36,24 @@ class InputInvalid(DeskError):
 
 
 class Workspace:
-    """Where one desk keeps its files. Anything but the repo itself is for plumbing tests and is stamped "stub" (D4, D26)."""
+    """Where one desk keeps its files. Anything but the repo itself is stamped "stub" (D4, D26), unless it holds a desk.json:
+    then it is an eval desk with real agents, and desk.json gives the model, the input folder and where the checklist is from (D69)."""
 
     def __init__(self, base: Path | str = REPO, sample_data: Path | str | None = None):
         self.base = Path(base).resolve()
         self.is_real = self.base == REPO
         self.state_dir, self.inbox_dir, self.traces_dir = self.base / "state", self.base / "state" / "inbox", self.base / "traces"
+        marker = self.base / "desk.json"
+        conf = json.loads(marker.read_text(encoding="utf-8")) if not self.is_real and marker.exists() else {}
+        self.model, self.golden_checklist = conf.get("model", "stub"), conf.get("golden_checklist", False)
+        sample_data = sample_data or conf.get("inputs")
         self.sample_data = Path(sample_data) if sample_data else REPO / "sample_data"
         self.demo_data = Path(sample_data) if sample_data else REPO / "demo_data"
         self.queue_path = self.base / "review_queue.json"
 
     def kill_switch_on(self) -> bool:
-        """D25: a STOP file, or AGENTS_ENABLED=false."""
-        return (self.base / "STOP").exists() or os.environ.get("AGENTS_ENABLED", "").strip().lower() == "false"
+        """D25: a STOP file, or AGENTS_ENABLED=false. The file at the repo root stops eval desks too."""
+        return (self.base / "STOP").exists() or (REPO / "STOP").exists() or os.environ.get("AGENTS_ENABLED", "").strip().lower() == "false"
 
     # -------------------------------------------------------- files
     @staticmethod

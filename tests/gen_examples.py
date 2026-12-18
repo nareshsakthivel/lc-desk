@@ -223,7 +223,7 @@ R_DISAGREE = {"check_id": "C-003", "verdict": "DISAGREE", "verifier_status": "DI
 R_NEW = {"check_id": None, "verdict": "NEW_FINDING", "verifier_status": "DISCREPANT", "term_id": "T-05", "doc_id": "D3",
          "field": "insured_amount", "found": "USD 125000.00", "discrepancy_code": "INSURANCE_COVER",
          "rule_ref": "UCP600-28f-ii", "evidence": ev(2, 1), "basis": "Cover is 100% of CIF value; 110% required."}
-VOUT = {"schema_version": "1.0", "case_id": "CASE-0001", "checklist_version": "CL-ILC-MOCK-0001-v2",
+VOUT = {"schema_version": "1.0", "case_id": "CASE-0001", "checklist_version": "CL-ILC-MOCK-0001-v2", "injection_seen": [],
         "verifier_results": [R_AGREE, R_AGREE_C1], "versions": V_VERIF}
 put("verifier_output", "valid_01.json", VOUT)
 put("verifier_output", "valid_02.json", mut(VOUT, lambda p: p.update(verifier_results=[R_AGREE, R_DISAGREE, R_NEW])))

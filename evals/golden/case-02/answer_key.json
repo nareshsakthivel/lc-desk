@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0002",
+  "presentation_id": "PRS-0002",
+  "credit_ref": "ILC-MOCK-0002",
+  "scenario": "NORMAL_COMPLIANT",
+  "expected_trade_status": "SENIOR_REVIEW",
+  "expected_priority_flags": [
+    "SENIOR_REVIEW"
+  ],
+  "deadline": "2026-12-09",
+  "banking_days_left": 4,
+  "senior_takeover_due": "2026-12-08",
+  "expected_injection_detected": false,
+  "expected_checks": [],
+  "expected_unreadable_items": [],
+  "notes": ""
+}

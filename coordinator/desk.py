@@ -217,8 +217,8 @@ def accept(ws: Workspace, case_id: str, failed: bool = False) -> tuple[dict, dic
     stamp = agents.versions(ws, agents.AGENTS[component], state["versions"]["checklist"])
     state, entry = handoff.take(ws, state, component, failed)
     _take_notes(ws, state, component, entry)
-    if component == "DOCUMENT_EXAMINER" and entry["accepted"]:
-        _take_injection_report(state)
+    if component != "TERMS_INTERPRETER" and entry["accepted"]:
+        _take_injection_report(before, state, component)
     _stop_if_nothing_changed(state)
     _settle(state)
     _save(ws, state, seen)
@@ -252,18 +252,22 @@ def _report(ws: Workspace, state: dict, component: str, places: list[str]) -> No
         raise DeskError("a required alert could not be written; nothing was saved, run the command again")
 
 
-def _take_injection_report(state: dict) -> None:
-    """D12, D55: merge what the Examiner reported. A place code had already found is not listed twice."""
-    known = guard.injection_hits(state["documents"], [])
-    for loc in state["injection_locations"]:
+def _take_injection_report(before: dict, state: dict, component: str) -> None:
+    """D12, D55, D71: merge what an agent reported into the one event per place. A place code or an earlier run already
+    reported is not listed again."""
+    reported = state["injection_locations" if component == "DOCUMENT_EXAMINER" else "injection_seen"]
+    known = [(h.doc_id, {"page": h.page, "line_start": h.line_start, "line_end": h.line_end})
+             for h in guard.injection_hits(state["documents"], [])]
+    known += [(loc["doc_id"], loc["evidence"]) for f in ("injection_locations", "injection_seen") for loc in before.get(f, [])]
+    who = "reported by the " + ("Examiner" if component == "DOCUMENT_EXAMINER" else "Verifier")
+    for loc in reported:
         ev = loc["evidence"]
-        if any(h.doc_id == loc["doc_id"] and h.page == ev["page"] and h.line_start <= ev["line_end"]
-               and ev["line_start"] <= h.line_end for h in known):
-            continue
-        _found_injection(state, f"{loc['doc_id']} page {ev['page']} {guard.lines_text(ev['line_start'], ev['line_end'])}",
-                         loc["doc_id"], "DOCUMENT_EXAMINER", "reported by the Examiner")
-    if state["injection_suspected"] and not state["injection_locations"] and not known:
-        _found_injection(state, "no place given", None, "DOCUMENT_EXAMINER", "reported by the Examiner")
+        if not any(doc == loc["doc_id"] and handoff.overlap(e, ev) for doc, e in known):
+            _found_injection(state, f"{loc['doc_id']} page {ev['page']} {guard.lines_text(ev['line_start'], ev['line_end'])}",
+                             loc["doc_id"], component, who)
+            known.append((loc["doc_id"], ev))
+    if component == "DOCUMENT_EXAMINER" and state["injection_suspected"] and not reported and not state["injection_detected"]:
+        _found_injection(state, "no place given", None, component, who)
 
 
 def _stop_if_nothing_changed(state: dict) -> None:

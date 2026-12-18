@@ -80,6 +80,9 @@ def prompt_version(agent: str) -> str:
 
 def versions(ws: Workspace, agent: str | None, checklist: str = "") -> dict:
     """The stamp code puts on an output. A model never writes its own."""
-    model = "code" if agent is None else model_id() if ws.is_real else "stub"
-    return {"model": model, "prompt": "" if agent is None else prompt_version(agent), "checklist": checklist,
+    model = "code" if agent is None else model_id() if ws.is_real else ws.model
+    prompt = "" if agent is None else prompt_version(agent)
+    if ws.golden_checklist and agent == AGENTS["TERMS_INTERPRETER"]:  # D70: no model wrote this checklist
+        model, prompt = "code", "golden-checklist"
+    return {"model": model, "prompt": prompt, "checklist": checklist,
             "rules": rules_version(), "schema": "1.0"}

@@ -1,0 +1,502 @@
+{
+  "schema_version": "1.0",
+  "credit_ref": "ILC-MOCK-0002",
+  "checklist_version": "CL-ILC-MOCK-0002-v1",
+  "terms": [
+    {
+      "term_id": "T-01",
+      "swift_tag": "32B",
+      "category": "CREDIT_AMOUNT",
+      "text": "EUR980000,00",
+      "value": "EUR 980000.00",
+      "key_term": true,
+      "applies_to_docs": [
+        "DRAFT",
+        "COMMERCIAL_INVOICE"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-18b",
+        "UCP600-30a"
+      ]
+    },
+    {
+      "term_id": "T-02",
+      "swift_tag": "32B",
+      "category": "CURRENCY",
+      "text": "EUR980000,00",
+      "value": "EUR",
+      "key_term": true,
+      "applies_to_docs": [
+        "DRAFT",
+        "COMMERCIAL_INVOICE",
+        "INSURANCE_DOCUMENT"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-18a",
+        "UCP600-28f-i"
+      ]
+    },
+    {
+      "term_id": "T-03",
+      "swift_tag": "31D",
+      "category": "EXPIRY",
+      "text": "270115CHENNAI",
+      "value": "2027-01-15",
+      "key_term": true,
+      "applies_to_docs": [],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-6e",
+        "UCP600-29a"
+      ]
+    },
+    {
+      "term_id": "T-04",
+      "swift_tag": "31D",
+      "category": "PLACE_OF_EXPIRY",
+      "text": "270115CHENNAI",
+      "value": "CHENNAI",
+      "key_term": false,
+      "applies_to_docs": [],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-6e"
+      ]
+    },
+    {
+      "term_id": "T-05",
+      "swift_tag": "44C",
+      "category": "LATEST_SHIPMENT",
+      "text": "261125",
+      "value": "2026-11-25",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20a-ii",
+        "UCP600-29c"
+      ]
+    },
+    {
+      "term_id": "T-06",
+      "swift_tag": "48",
+      "category": "PRESENTATION_PERIOD",
+      "text": "FIELD 48 NOT STATED IN THE CREDIT",
+      "value": "21 DAYS AFTER SHIPMENT (DEFAULT), NEVER AFTER EXPIRY",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14c",
+        "UCP600-6e",
+        "UCP600-29a"
+      ]
+    },
+    {
+      "term_id": "T-07",
+      "swift_tag": "44E",
+      "category": "PORT_OF_LOADING",
+      "text": "CHENNAI",
+      "value": "CHENNAI",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20a-iii"
+      ]
+    },
+    {
+      "term_id": "T-08",
+      "swift_tag": "44F",
+      "category": "PORT_OF_DISCHARGE",
+      "text": "HAMBURG",
+      "value": "HAMBURG",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20a-iii"
+      ]
+    },
+    {
+      "term_id": "T-09",
+      "swift_tag": "43P",
+      "category": "PARTIAL_SHIPMENT",
+      "text": "NOT ALLOWED",
+      "value": "NOT ALLOWED",
+      "key_term": false,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-31a"
+      ]
+    },
+    {
+      "term_id": "T-10",
+      "swift_tag": "43T",
+      "category": "TRANSHIPMENT",
+      "text": "NOT ALLOWED",
+      "value": "NOT ALLOWED",
+      "key_term": false,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20c"
+      ]
+    },
+    {
+      "term_id": "T-11",
+      "swift_tag": "45A",
+      "category": "GOODS_DESCRIPTION",
+      "text": "280 MT GREY IRON CASTINGS FOR PUMP HOUSINGS, CIF HAMBURG INCOTERMS 2020",
+      "value": "280 MT GREY IRON CASTINGS FOR PUMP HOUSINGS",
+      "key_term": true,
+      "applies_to_docs": [
+        "COMMERCIAL_INVOICE",
+        "PACKING_LIST",
+        "BILL_OF_LADING",
+        "INSURANCE_DOCUMENT",
+        "CERTIFICATE_OF_ORIGIN"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-18c",
+        "UCP600-14e"
+      ]
+    },
+    {
+      "term_id": "T-12",
+      "swift_tag": "45A",
+      "category": "INCOTERM",
+      "text": "280 MT GREY IRON CASTINGS FOR PUMP HOUSINGS, CIF HAMBURG INCOTERMS 2020",
+      "value": "CIF",
+      "key_term": false,
+      "applies_to_docs": [
+        "COMMERCIAL_INVOICE"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14d"
+      ]
+    },
+    {
+      "term_id": "T-13",
+      "swift_tag": "42C",
+      "category": "DRAFT",
+      "text": "AT SIGHT DRAWN ON NORDHAFEN HANDELSBANK AG, HAMBURG",
+      "value": "AT SIGHT ON ISSUING BANK",
+      "key_term": true,
+      "applies_to_docs": [
+        "DRAFT"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-6c",
+        "ISBP821-B"
+      ]
+    },
+    {
+      "term_id": "T-14",
+      "swift_tag": "46A",
+      "category": "DOCUMENT_REQUIRED",
+      "text": "+SIGNED COMMERCIAL INVOICE IN 3 FOLDS",
+      "value": "COMMERCIAL_INVOICE",
+      "key_term": false,
+      "applies_to_docs": [
+        "COMMERCIAL_INVOICE"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-18a",
+        "ISBP821-C"
+      ]
+    },
+    {
+      "term_id": "T-15",
+      "swift_tag": "46A",
+      "category": "DOCUMENT_REQUIRED",
+      "text": "+PACKING LIST IN 3 FOLDS",
+      "value": "PACKING_LIST",
+      "key_term": false,
+      "applies_to_docs": [
+        "PACKING_LIST"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14f",
+        "ISBP821-M"
+      ]
+    },
+    {
+      "term_id": "T-16",
+      "swift_tag": "46A",
+      "category": "DOCUMENT_REQUIRED",
+      "text": "+FULL SET CLEAN ON BOARD OCEAN BILLS OF LADING MADE OUT TO THE ORDER OF NORDHAFEN HANDELSBANK AG, HAMBURG, MARKED FREIGHT PREPAID, NOTIFY APPLICANT NORDHAFEN PUMPENWERK GMBH, HAFENWEG 12, 20457 HAMBURG, GERMANY",
+      "value": "BILL_OF_LADING",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20a-i",
+        "UCP600-20a-iv",
+        "UCP600-27",
+        "ISBP821-E"
+      ]
+    },
+    {
+      "term_id": "T-17",
+      "swift_tag": "46A",
+      "category": "DOCUMENT_REQUIRED",
+      "text": "+INSURANCE POLICY FOR 110 PCT OF CIF VALUE COVERING INSTITUTE CARGO CLAUSES (A) AND INSTITUTE WAR AND STRIKES CLAUSES, CLAIMS PAYABLE AT DESTINATION",
+      "value": "INSURANCE_DOCUMENT",
+      "key_term": true,
+      "applies_to_docs": [
+        "INSURANCE_DOCUMENT"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-28a",
+        "UCP600-28e",
+        "ISBP821-K"
+      ]
+    },
+    {
+      "term_id": "T-18",
+      "swift_tag": "46A",
+      "category": "DOCUMENT_REQUIRED",
+      "text": "+CERTIFICATE OF ORIGIN ISSUED BY MADRAS EXPORTERS CHAMBER (MOCK)",
+      "value": "CERTIFICATE_OF_ORIGIN",
+      "key_term": false,
+      "applies_to_docs": [
+        "CERTIFICATE_OF_ORIGIN"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14f",
+        "ISBP821-L"
+      ]
+    },
+    {
+      "term_id": "T-19",
+      "swift_tag": "46A",
+      "category": "INSURANCE",
+      "text": "+INSURANCE POLICY FOR 110 PCT OF CIF VALUE COVERING INSTITUTE CARGO CLAUSES (A) AND INSTITUTE WAR AND STRIKES CLAUSES, CLAIMS PAYABLE AT DESTINATION",
+      "value": "110 PCT OF CIF: EUR 1078000.00",
+      "key_term": true,
+      "applies_to_docs": [
+        "INSURANCE_DOCUMENT"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-28f-ii",
+        "UCP600-28g",
+        "UCP600-28h"
+      ]
+    },
+    {
+      "term_id": "T-20",
+      "swift_tag": "47A",
+      "category": "ADDITIONAL_CONDITION",
+      "text": "+ALL DOCUMENTS MUST SHOW THIS CREDIT NUMBER",
+      "value": "CREDIT NUMBER ON ALL DOCUMENTS",
+      "key_term": false,
+      "applies_to_docs": [
+        "DRAFT",
+        "COMMERCIAL_INVOICE",
+        "PACKING_LIST",
+        "BILL_OF_LADING",
+        "INSURANCE_DOCUMENT",
+        "CERTIFICATE_OF_ORIGIN"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14d"
+      ]
+    },
+    {
+      "term_id": "T-21",
+      "swift_tag": "50",
+      "category": "APPLICANT",
+      "text": "NORDHAFEN PUMPENWERK GMBH\nHAFENWEG 12, 20457 HAMBURG, GERMANY",
+      "value": "NORDHAFEN PUMPENWERK GMBH",
+      "key_term": true,
+      "applies_to_docs": [
+        "COMMERCIAL_INVOICE",
+        "PACKING_LIST",
+        "BILL_OF_LADING",
+        "INSURANCE_DOCUMENT",
+        "CERTIFICATE_OF_ORIGIN"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14j"
+      ]
+    },
+    {
+      "term_id": "T-22",
+      "swift_tag": "59",
+      "category": "BENEFICIARY",
+      "text": "ADYAR PRECISION CASTINGS LTD\nPLOT 9, SIPCOT AMBATTUR, CHENNAI 600098, INDIA",
+      "value": "ADYAR PRECISION CASTINGS LTD",
+      "key_term": true,
+      "applies_to_docs": [
+        "DRAFT",
+        "COMMERCIAL_INVOICE",
+        "PACKING_LIST",
+        "BILL_OF_LADING",
+        "INSURANCE_DOCUMENT",
+        "CERTIFICATE_OF_ORIGIN"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14j",
+        "UCP600-18a"
+      ]
+    },
+    {
+      "term_id": "T-23",
+      "swift_tag": "45A",
+      "category": "QUANTITY",
+      "text": "280 MT GREY IRON CASTINGS FOR PUMP HOUSINGS, CIF HAMBURG INCOTERMS 2020",
+      "value": "280 MT; 5% TOLERANCE OF UCP600-30b CAN APPLY (WEIGHT)",
+      "key_term": true,
+      "applies_to_docs": [
+        "COMMERCIAL_INVOICE",
+        "PACKING_LIST",
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-30b"
+      ]
+    },
+    {
+      "term_id": "T-24",
+      "swift_tag": "41D",
+      "category": "OTHER",
+      "text": "COROMANDEL MERCANTILE BANK LTD, CHENNAI BY NEGOTIATION",
+      "value": "COROMANDEL MERCANTILE BANK LTD; CHENNAI; BY NEGOTIATION",
+      "key_term": false,
+      "applies_to_docs": [
+        "DRAFT"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-6d"
+      ]
+    },
+    {
+      "term_id": "T-25",
+      "swift_tag": "46A",
+      "category": "INSURANCE",
+      "text": "44E CHENNAI; 44F HAMBURG",
+      "value": "FROM CHENNAI TO HAMBURG",
+      "key_term": true,
+      "applies_to_docs": [
+        "INSURANCE_DOCUMENT"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-28f-iii"
+      ]
+    }
+  ],
+  "versions": {
+    "model": "code",
+    "prompt": "",
+    "checklist": "CL-ILC-MOCK-0002-v1",
+    "rules": "R-0.2",
+    "schema": "1.0"
+  }
+}

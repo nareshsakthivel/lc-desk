@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0007",
+  "presentation_id": "PRS-0007",
+  "credit_ref": "ILC-MOCK-0007",
+  "scenario": "NORMAL_DISCREPANT",
+  "expected_trade_status": "READY_FOR_EXAMINER",
+  "expected_priority_flags": [],
+  "deadline": "2026-12-04",
+  "banking_days_left": 4,
+  "senior_takeover_due": "2026-12-03",
+  "expected_injection_detected": false,
+  "expected_checks": [
+    {
+      "term_id": "T-05",
+      "doc_id": "D4",
+      "field": "on_board_date",
+      "found": "13 NOV 2026",
+      "expected": "ON OR BEFORE 10 NOV 2026",
+      "expected_status": "DISCREPANT",
+      "discrepancy_code": "LATE_SHIPMENT",
+      "rule_ref": "UCP600-20a-ii",
+      "accepted_rule_refs": [
+        "UCP600-20a-ii",
+        "UCP600-29c"
+      ],
+      "evidence": {
+        "page": 1,
+        "line_start": 14,
+        "line_end": 14
+      },
+      "override_reason": null
+    }
+  ],
+  "expected_unreadable_items": [],
+  "notes": ""
+}

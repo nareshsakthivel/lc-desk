@@ -13,6 +13,8 @@
       "Edit(/aml_store/**)",
       "Read(/sample_data/*/answer_key.json)",
       "Edit(/sample_data/*/answer_key.json)",
+      "Read(/evals/golden/*/answer_key.json)",
+      "Edit(/evals/golden/*/answer_key.json)",
       "Bash(*coordinator*signoff*)",
       "PowerShell(*coordinator*signoff*)",
       "Bash(*coordinator*send-back*)",

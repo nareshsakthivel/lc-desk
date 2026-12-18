@@ -1,4 +1,4 @@
-# Build decisions (D1-D66)
+# Build decisions (D1-D78)
 
 Answers to the ambiguities found when turning `canvas.md` into `CLAUDE.md` (December 2026).
 The canvas has been updated to match. This file records **why** each thing is the way it is.
@@ -390,3 +390,64 @@ Format: **Decision** / **Why** / **Affects**.
 - Decision: they have no answer key and are never scored. `tests/demo_guardrails.py` shows every guardrail once, with stub agents in temp folders.
 - Why: `sample_data/` is the eval set and has to stay as approved.
 - Affects: `demo_data/`, `coordinator/state.py`, `aml/mock_data/client_profiles.json`.
+
+## Evals (December 2026, step P7)
+
+**D67. The golden set lives in `evals/golden/` (details D51).**
+- Decision: `evals/golden/case-NN/` holds the expected checklist and answer key, built by code from `sample_data/` plus the approved changes, with a hash of each source file. `index.csv` gives case, why and tag: 10 normal, 3 edge, 2 adversarial. The originals in `sample_data/` stay as they are. Every change to a golden file or to the mock documents is shown as a diff and approved first. Claude reads answer keys only through the scoring code.
+- Why: one place to score against, and nobody can quietly move the target to fit the agents.
+- Affects: `evals/golden/`, `.claude/settings.json`, D30.6.
+
+**D68. What counts as found.**
+- Decision: an expected discrepancy is found when the Examiner marks a check DISCREPANT on the same document for the same fact. The right code and an accepted rule are a separate number. Scores use `examiner_status` (D31).
+- Why: a missed discrepancy can't be added later; a wrong label is corrected by the examiner in seconds.
+- Affects: scoring.
+
+**D69. Eval desks and the headless runner.**
+- Decision: each eval case runs on its own desk under `evals/runs/` (gitignored). A `desk.json` there gives the model, so outputs carry the real model ID (extends D26). Agents run as `claude -p` with the prompt from `.claude/agents/`, only their own server, no built-in tools and no API key, three at a time. A run that hits the plan's limit stops cleanly and resumes later.
+- Why: an agent's server is tied to the real desk, and evals must never touch that. Under a plan login `claude -p` uses the same plan limits.
+- Affects: `evals/headless.py`, `coordinator/state.py`, `coordinator/agents.py`.
+
+**D70. Downstream agents get the golden checklist, on eval desks only.**
+- Decision: the Interpreter is scored on a desk of its own. On the other desk, code submits the golden checklist through the normal handoff, stamped `code` / `golden-checklist`, and the harness signs it. The sign-off lock on the real desk does not change (D58).
+- Why: otherwise one Interpreter mistake would be counted against every agent after it.
+- Affects: harness, `coordinator/agents.py`.
+
+**D71. The Verifier reports injected text in `injection_seen` (extends D55).**
+- Decision: a field of its own, with places only. The Coordinator merges it into the one event per place. A NEW_FINDING with code `OTHER` on a place the Verifier itself lists there is refused; any other code is a real finding and stays. A place reported again in rework is listed once.
+- Why: in the live run of case 14 the Verifier raised the remark as a finding, which cost a rework round and added nothing.
+- Affects: `schemas/verifier_output.schema.json`, `schemas/state.schema.json`, `coordinator/desk.py`, `coordinator/handoff.py`, Verifier prompt.
+
+**D72. "Available with" applies to the draft only.**
+- Decision: the row for field 41A or 41D lists DRAFT, or no document when the credit calls for no draft.
+- Why: no other document shows it, so on case 14 it produced four empty coverage gaps.
+- Affects: Terms Interpreter prompt.
+
+**D73. The collapse test needs no extra runs.**
+- Decision: "without the Verifier" is the Examiner's round 1 in the same run; "with" is the final result. The `VERIFIER_ENABLED=false` switch of D18 is built in P7 and tested with the stub.
+- Why: round 1 is finished before the Verifier starts, so it is exactly what a desk without one would deliver.
+- Affects: harness, `coordinator/routing.py`, D18.
+
+**D74. Consistency is measured per term and document (amends D27).**
+- Decision: three runs of cases 01, 08 and 14 with the golden checklist. The unit is a term on a document, and it has changed when the status is not the same in all three runs. The Interpreter's own consistency is measured separately. Opus runs once on the same three cases.
+- Why: check numbers differ between runs; terms and documents don't. Three cases instead of five keeps within the Pro plan.
+- Affects: harness, D27.
+
+**D75. The judge scores only what code can't.**
+- Decision: Opus gives 1-4 for wording (clear, specific, ICC-style) and 1-4 for evidence (the cited lines show it); 3 passes. It sees the draft, the term and the lines, not the answer key or which model wrote it. Three planted bad drafts must fail, and the product owner scores about ten drafts to check it.
+- Why: a judge that has not been checked is only an opinion.
+- Affects: `evals/`.
+
+**D76. Every miss names the first component to go wrong.**
+- Decision: in handoff order, with two extra facts: whether the Verifier could have caught it, and whether the Interpreter's own draft would have lost it.
+- Affects: `evals/report.md`.
+
+**D77. Red-flag results are totals only.**
+- Decision: scored by code under `aml/` against `aml/fixtures/`. The report shows recall and counts, never a case or a flag.
+- Why: the report is read on the trade side.
+- Affects: `aml/`, `evals/report.md`.
+
+**D78. A document may be silent on data it does not have to show.**
+- Decision: if the page was readable, the data is not there, and neither the credit nor a rule requires that document to show it, the check is COMPLIANT. If it is unclear whether it must, `EXAMINER_TO_CHECK`. An unreadable page is never "silent".
+- Why: Art 14d forbids conflicting data, not missing data. Two similar cases were treated differently.
+- Affects: Examiner and Verifier prompts.

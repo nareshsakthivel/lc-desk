@@ -83,6 +83,10 @@ def _ownership(component: str, payload: dict) -> list[str]:
             if k not in ECHOED and k in own and own[k] != component]
 
 
+def overlap(a: dict, b: dict) -> bool:
+    return a["page"] == b["page"] and a["line_start"] <= b["line_end"] and b["line_start"] <= a["line_end"]
+
+
 def _evidence(docs: dict, doc_id, ev, where: str) -> list[str]:
     if doc_id is None:
         return []
@@ -134,6 +138,11 @@ def _against_state(state: dict, component: str, payload: dict, task: dict) -> li
     if component == "DISCREPANCY_VERIFIER":
         known = {c["check_id"] for c in state["checks"]}
         out += [f"UNKNOWN_CHECK_ID: {r['check_id']}" for r in rows if r["check_id"] is not None and r["check_id"] not in known]
+        for loc in payload["injection_seen"]:
+            out += _evidence(docs, loc["doc_id"], loc["evidence"], "injection location")
+        out += [f"INJECTION_AS_FINDING: {r['doc_id']} {r['field']} is already in injection_seen, remove the NEW_FINDING" for r in rows
+                if r["verdict"] == "NEW_FINDING" and r["discrepancy_code"] == "OTHER"  # D71: any other code is a real finding
+                and any(loc["doc_id"] == r["doc_id"] and overlap(loc["evidence"], r["evidence"]) for loc in payload["injection_seen"])]
         return out
     same("ROUND", payload["round"], task["inputs"]["round"])
     for u in payload["unreadable_items"]:
@@ -246,7 +255,7 @@ def _fields(component: str, payload: dict) -> dict:
     if component == "TERMS_INTERPRETER":
         return {"checklist": payload["checklist"], "checklist_version": payload["checklist"]["checklist_version"]}
     if component == "DISCREPANCY_VERIFIER":
-        return {"verifier_results": payload["verifier_results"]}
+        return {"verifier_results": payload["verifier_results"], "injection_seen": payload["injection_seen"]}
     return {**{k: payload[k] for k in ("checks", "draft_discrepancies", "unreadable_items", "injection_suspected")},
             "injection_locations": payload.get("injection_locations", [])}
 

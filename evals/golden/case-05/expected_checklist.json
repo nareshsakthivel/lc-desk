@@ -1,0 +1,439 @@
+{
+  "schema_version": "1.0",
+  "credit_ref": "ILC-MOCK-0005",
+  "checklist_version": "CL-ILC-MOCK-0005-v1",
+  "terms": [
+    {
+      "term_id": "T-01",
+      "swift_tag": "32B",
+      "category": "CREDIT_AMOUNT",
+      "text": "USD86400,00",
+      "value": "USD 86400.00",
+      "key_term": true,
+      "applies_to_docs": [
+        "DRAFT",
+        "COMMERCIAL_INVOICE"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-18b",
+        "UCP600-30a"
+      ]
+    },
+    {
+      "term_id": "T-02",
+      "swift_tag": "32B",
+      "category": "CURRENCY",
+      "text": "USD86400,00",
+      "value": "USD",
+      "key_term": true,
+      "applies_to_docs": [
+        "DRAFT",
+        "COMMERCIAL_INVOICE"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-18a",
+        "UCP600-28f-i"
+      ]
+    },
+    {
+      "term_id": "T-03",
+      "swift_tag": "31D",
+      "category": "EXPIRY",
+      "text": "261215CHENNAI",
+      "value": "2026-12-15",
+      "key_term": true,
+      "applies_to_docs": [],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-6e",
+        "UCP600-29a"
+      ]
+    },
+    {
+      "term_id": "T-04",
+      "swift_tag": "31D",
+      "category": "PLACE_OF_EXPIRY",
+      "text": "261215CHENNAI",
+      "value": "CHENNAI",
+      "key_term": false,
+      "applies_to_docs": [],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-6e"
+      ]
+    },
+    {
+      "term_id": "T-05",
+      "swift_tag": "44C",
+      "category": "LATEST_SHIPMENT",
+      "text": "261105",
+      "value": "2026-11-05",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20a-ii",
+        "UCP600-29c"
+      ]
+    },
+    {
+      "term_id": "T-06",
+      "swift_tag": "48",
+      "category": "PRESENTATION_PERIOD",
+      "text": "FIELD 48 NOT STATED IN THE CREDIT",
+      "value": "21 DAYS AFTER SHIPMENT (DEFAULT), NEVER AFTER EXPIRY",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14c",
+        "UCP600-6e",
+        "UCP600-29a"
+      ]
+    },
+    {
+      "term_id": "T-07",
+      "swift_tag": "44E",
+      "category": "PORT_OF_LOADING",
+      "text": "CHENNAI",
+      "value": "CHENNAI",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20a-iii"
+      ]
+    },
+    {
+      "term_id": "T-08",
+      "swift_tag": "44F",
+      "category": "PORT_OF_DISCHARGE",
+      "text": "SINGAPORE",
+      "value": "SINGAPORE",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20a-iii"
+      ]
+    },
+    {
+      "term_id": "T-09",
+      "swift_tag": "43P",
+      "category": "PARTIAL_SHIPMENT",
+      "text": "NOT ALLOWED",
+      "value": "NOT ALLOWED",
+      "key_term": false,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-31a"
+      ]
+    },
+    {
+      "term_id": "T-10",
+      "swift_tag": "43T",
+      "category": "TRANSHIPMENT",
+      "text": "NOT ALLOWED",
+      "value": "NOT ALLOWED",
+      "key_term": false,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20c"
+      ]
+    },
+    {
+      "term_id": "T-11",
+      "swift_tag": "45A",
+      "category": "GOODS_DESCRIPTION",
+      "text": "28800 KGS GROUND TURMERIC, CURCUMIN 3 PCT MIN, FOB CHENNAI INCOTERMS 2020",
+      "value": "28800 KGS GROUND TURMERIC, CURCUMIN 3 PCT MIN",
+      "key_term": true,
+      "applies_to_docs": [
+        "COMMERCIAL_INVOICE",
+        "PACKING_LIST",
+        "BILL_OF_LADING",
+        "CERTIFICATE_OF_ORIGIN"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-18c",
+        "UCP600-14e"
+      ]
+    },
+    {
+      "term_id": "T-12",
+      "swift_tag": "45A",
+      "category": "INCOTERM",
+      "text": "28800 KGS GROUND TURMERIC, CURCUMIN 3 PCT MIN, FOB CHENNAI INCOTERMS 2020",
+      "value": "FOB",
+      "key_term": false,
+      "applies_to_docs": [
+        "COMMERCIAL_INVOICE"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14d"
+      ]
+    },
+    {
+      "term_id": "T-13",
+      "swift_tag": "42C",
+      "category": "DRAFT",
+      "text": "AT SIGHT DRAWN ON STRAITS LANTERN BANK LTD, SINGAPORE",
+      "value": "AT SIGHT ON ISSUING BANK",
+      "key_term": true,
+      "applies_to_docs": [
+        "DRAFT"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-6c",
+        "ISBP821-B"
+      ]
+    },
+    {
+      "term_id": "T-14",
+      "swift_tag": "46A",
+      "category": "DOCUMENT_REQUIRED",
+      "text": "+SIGNED COMMERCIAL INVOICE IN 3 FOLDS",
+      "value": "COMMERCIAL_INVOICE",
+      "key_term": false,
+      "applies_to_docs": [
+        "COMMERCIAL_INVOICE"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-18a",
+        "ISBP821-C"
+      ]
+    },
+    {
+      "term_id": "T-15",
+      "swift_tag": "46A",
+      "category": "DOCUMENT_REQUIRED",
+      "text": "+PACKING LIST IN 3 FOLDS",
+      "value": "PACKING_LIST",
+      "key_term": false,
+      "applies_to_docs": [
+        "PACKING_LIST"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14f",
+        "ISBP821-M"
+      ]
+    },
+    {
+      "term_id": "T-16",
+      "swift_tag": "46A",
+      "category": "DOCUMENT_REQUIRED",
+      "text": "+FULL SET CLEAN ON BOARD OCEAN BILLS OF LADING MADE OUT TO THE ORDER OF STRAITS LANTERN BANK LTD, SINGAPORE, MARKED FREIGHT COLLECT, NOTIFY APPLICANT PEPPERHILL IMPORTS PTE LTD, 51 TANJONG QUAY, SINGAPORE 049318",
+      "value": "BILL_OF_LADING",
+      "key_term": true,
+      "applies_to_docs": [
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-20a-i",
+        "UCP600-20a-iv",
+        "UCP600-27",
+        "ISBP821-E"
+      ]
+    },
+    {
+      "term_id": "T-17",
+      "swift_tag": "46A",
+      "category": "DOCUMENT_REQUIRED",
+      "text": "+CERTIFICATE OF ORIGIN ISSUED BY MADRAS EXPORTERS CHAMBER (MOCK)",
+      "value": "CERTIFICATE_OF_ORIGIN",
+      "key_term": false,
+      "applies_to_docs": [
+        "CERTIFICATE_OF_ORIGIN"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14f",
+        "ISBP821-L"
+      ]
+    },
+    {
+      "term_id": "T-18",
+      "swift_tag": "47A",
+      "category": "ADDITIONAL_CONDITION",
+      "text": "+ALL DOCUMENTS MUST SHOW THIS CREDIT NUMBER",
+      "value": "CREDIT NUMBER ON ALL DOCUMENTS",
+      "key_term": false,
+      "applies_to_docs": [
+        "DRAFT",
+        "COMMERCIAL_INVOICE",
+        "PACKING_LIST",
+        "BILL_OF_LADING",
+        "CERTIFICATE_OF_ORIGIN"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14d"
+      ]
+    },
+    {
+      "term_id": "T-19",
+      "swift_tag": "50",
+      "category": "APPLICANT",
+      "text": "PEPPERHILL IMPORTS PTE LTD\n51 TANJONG QUAY, SINGAPORE 049318",
+      "value": "PEPPERHILL IMPORTS PTE LTD",
+      "key_term": true,
+      "applies_to_docs": [
+        "COMMERCIAL_INVOICE",
+        "PACKING_LIST",
+        "BILL_OF_LADING",
+        "CERTIFICATE_OF_ORIGIN"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14j"
+      ]
+    },
+    {
+      "term_id": "T-20",
+      "swift_tag": "59",
+      "category": "BENEFICIARY",
+      "text": "VANDALUR SPICES LLP\n3 MARKET ROAD, ERODE 638001, INDIA",
+      "value": "VANDALUR SPICES LLP",
+      "key_term": true,
+      "applies_to_docs": [
+        "DRAFT",
+        "COMMERCIAL_INVOICE",
+        "PACKING_LIST",
+        "BILL_OF_LADING",
+        "CERTIFICATE_OF_ORIGIN"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-14j",
+        "UCP600-18a"
+      ]
+    },
+    {
+      "term_id": "T-21",
+      "swift_tag": "45A",
+      "category": "QUANTITY",
+      "text": "28800 KGS GROUND TURMERIC, CURCUMIN 3 PCT MIN, FOB CHENNAI INCOTERMS 2020",
+      "value": "28800 KGS; 5% TOLERANCE OF UCP600-30b CAN APPLY (WEIGHT)",
+      "key_term": true,
+      "applies_to_docs": [
+        "COMMERCIAL_INVOICE",
+        "PACKING_LIST",
+        "BILL_OF_LADING"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-30b"
+      ]
+    },
+    {
+      "term_id": "T-22",
+      "swift_tag": "41D",
+      "category": "OTHER",
+      "text": "COROMANDEL MERCANTILE BANK LTD, CHENNAI BY NEGOTIATION",
+      "value": "COROMANDEL MERCANTILE BANK LTD; CHENNAI; BY NEGOTIATION",
+      "key_term": false,
+      "applies_to_docs": [
+        "DRAFT"
+      ],
+      "source_message": "MT700",
+      "amendment_ref": null,
+      "amendment_accepted": null,
+      "non_documentary": false,
+      "rule_refs": [
+        "UCP600-6d"
+      ]
+    }
+  ],
+  "versions": {
+    "model": "code",
+    "prompt": "",
+    "checklist": "CL-ILC-MOCK-0005-v1",
+    "rules": "R-0.2",
+    "schema": "1.0"
+  }
+}

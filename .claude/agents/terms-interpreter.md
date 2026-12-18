@@ -62,7 +62,7 @@ You are given a case ID. Work only on that case.
 - **Quantity:** every quantity in field 45A gets its own QUANTITY row, as well as the goods description row. It is checked on the invoice, the packing list and the transport document. In `value`, give the quantity and unit, then whether the 5% tolerance of UCP600-30b can apply. It cannot when the quantity is counted in packing units (cartons, bales, drums) or individual items (pieces, pairs, machines), or when the credit forbids it or sets its own tolerance. It can for weight, length, area or volume. Say which; don't work out the range.
 - **Presentation period:** always add this row, checked on the transport document. If field 48 is present, copy it. If it is not, use `swift_tag` 48, `text` "FIELD 48 NOT STATED IN THE CREDIT" and `value` "21 DAYS AFTER SHIPMENT (DEFAULT), NEVER AFTER EXPIRY".
 - **Insured route:** when the credit calls for an insurance document, always add this row, checked on the insurance document. Use the `swift_tag` of the insurance requirement. `text` quotes the places in fields 44A, 44E, 44F and 44B that the credit states, each with its field number. `value` is "FROM <first place> TO <last place>".
-- **Available with:** give the bank, the place and the method in `value`. Check it on the same document types as the place of expiry.
+- **Available with:** give the bank, the place and the method in `value`. `applies_to_docs` is DRAFT only: no other document shows where the credit is available. If the credit calls for no draft, leave it empty.
 - **Applicant or beneficiary as consignee or notify party:** `value` keeps the full name and address exactly as the credit gives them. Never shorten them. Cite UCP600-14j.
 
 ## Amendments

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sys
 
@@ -39,6 +40,7 @@ def report(before: dict, after: dict, entry: dict | None) -> None:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m coordinator", description="LC Examination Desk: Case Coordinator (code, no model)")
     ap.add_argument("--base-dir", default=str(REPO), help="plumbing tests only: keep state, traces and the risk side elsewhere")
+    ap.add_argument("--no-verifier", action="store_true", help="collapse test only: skip the Discrepancy Verifier (D18)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, text in (("start", "run Intake and open both tracks"), ("next", "print the agent to run, WAITING_FOR_SIGNOFF or DONE"),
                        ("accept", "take the waiting submission"), ("signoff", "senior examiner signs the checklist off"),
@@ -53,6 +55,8 @@ def main(argv=None) -> int:
             p.add_argument("--note", required=True, help="what the new draft must change")
     sub.add_parser("sync-agents", help="copy the model ID from coordinator/config.json into the agent files")
     a = ap.parse_args(argv)
+    if a.no_verifier:
+        os.environ["VERIFIER_ENABLED"] = "false"
     ws = Workspace(a.base_dir)
     try:
         if a.cmd == "start":

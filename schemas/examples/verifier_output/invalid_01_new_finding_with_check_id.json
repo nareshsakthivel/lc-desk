@@ -2,6 +2,7 @@
   "schema_version": "1.0",
   "case_id": "CASE-0001",
   "checklist_version": "CL-ILC-MOCK-0001-v2",
+  "injection_seen": [],
   "verifier_results": [
     {
       "check_id": "C-009",

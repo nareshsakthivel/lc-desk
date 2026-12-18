@@ -1,6 +1,6 @@
 # CLAUDE.md: LC Examination Desk (capstone build)
 
-Sources: `canvas.md` (spec) and `docs/decisions.md` (D1-D66, why). If they differ from this file, flag it.
+Sources: `canvas.md` (spec) and `docs/decisions.md` (D1-D78, why). If they differ from this file, flag it.
 
 ## Goal (canvas §4)
 Given a presentation and its LC, list all discrepancies and red flags with the document, field,
@@ -15,7 +15,7 @@ rule and evidence, without taking any decision, refusing, paying or clearing any
 | Intake | code only (D1) | `sample_data/` | `documents[]` (validated, classified, key fields flagged) |
 | Terms Interpreter | one LLM call | LC + MT707s, rules library | draft `checklist` |
 | Document Examiner | agent, Trade Ops | checklist, `documents[]`, pages, rules, calculators | `checks[]`, `draft_discrepancies[]`, `unreadable_items[]` |
-| Discrepancy Verifier | agent, Trade Ops | checklist, Examiner checks minus `basis`/`confidence` (D16), pages, rules, calculators | `verifier_results[]` |
+| Discrepancy Verifier | agent, Trade Ops | checklist, Examiner checks minus `basis`/`confidence` (D16), pages, rules, calculators | `verifier_results[]`, `injection_seen[]` (D71) |
 | Trade Risk Reviewer | agent, AML | `documents[]`, the credit + accepted MT707s (D49), screening, vessel, price, dual-use, client profile | `aml_store/` only |
 
 Agents are the subagents in `.claude/agents/`, one MCP server each; only their submit tool writes (D46). Run a case with `python -m coordinator start|next|accept CASE-0001` (D44); model ID in `coordinator/config.json`, then `sync-agents` (D43). Cases from 9001 are planted demos in `demo_data/` (D66).
@@ -113,6 +113,7 @@ Downgrades go in Coordinator-owned `gate_overrides[]` (check_id, new_status, rea
 ## Hard rules
 - Dates, amounts, tolerances, banking days, deadlines and FX are computed in `tools/` (unit-tested), never by a model.
 - Use only the simulated `as_of` date; never wall-clock time (D8). Holidays: `place_of_presentation` only (D30.3).
+- A readable document may be silent on data it need not show: COMPLIANT (D78).
 - Unreadable is never COMPLIANT: EXAMINER_TO_CHECK and listed in `unreadable_items`.
 - Every model call goes through one interface; stub mode is for plumbing tests only (D4).
 - Kill switch: `STOP` file at repo root or `AGENTS_ENABLED=false` stops all model calls (D25).

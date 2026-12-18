@@ -4,12 +4,14 @@
   "title": "Discrepancy Verifier output (canvas A3, D16, D17)",
   "description": "Verdicts only. No checks[] and no draft_discrepancies: the Verifier cannot rewrite or remove anything.",
   "type": "object", "additionalProperties": false,
-  "required": ["schema_version", "case_id", "checklist_version", "verifier_results", "versions"],
+  "required": ["schema_version", "case_id", "checklist_version", "verifier_results", "injection_seen", "versions"],
   "properties": {
     "schema_version": {"$ref": "common.schema.json#/$defs/schema_version"},
     "case_id": {"$ref": "common.schema.json#/$defs/case_id"},
     "checklist_version": {"$ref": "common.schema.json#/$defs/checklist_version"},
     "verifier_results": {"type": "array", "items": {"$ref": "#/$defs/result"}},
+    "injection_seen": {"$ref": "examiner_output.schema.json#/properties/injection_locations",
+      "description": "Where the Verifier saw instruction-like text; empty when none. Becomes the Coordinator's injection event, never a NEW_FINDING (D71)."},
     "versions": {"$ref": "common.schema.json#/$defs/versions"}
   },
   "$defs": {
