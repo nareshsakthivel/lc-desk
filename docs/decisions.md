@@ -476,3 +476,8 @@ Format: **Decision** / **Why** / **Affects**.
 - Decision: measured from the P7 base run (15 cases, one run each). Fresh input and cache-write tokens are one bucket and are priced at the cache-write rate as an upper bound. The cache-read price is shown at 0.10 and 0.20 per million because sources disagree. INR at about 95 per USD. All prices are to verify. The CLI's own figure is a cross-check: USD 0.650 per case. Headline range: USD 0.48 to 0.65 per case.
 - Why: the CLI does not split fresh input from cache writes, and the prices are from web sources, not a price list. A range is more honest than one number.
 - Affects: `docs/COST.md`, `evals/cost.py`, `tests/test_cost.py`.
+
+**D84. Static export of the case viewer (`docs/viewer/`).**
+- Decision: `python docs/viewer/export_viewer.py` imports `viewer/lc_viewer.py` (not edited), loads six cases through its trade-side whitelist, and writes one `docs/viewer/index.html` with the data baked in as JSON, so it opens from a plain file open with no server and no network call. Cases: CASE-0001, 0009, 0014 and 9001 from `demo_data/replays/`, CASE-0102 from `evals/runs/demo-b/case-102/trade`, and CASE-0008 from `evals/runs/sonnet-1/case-08/trade` (no replay of it exists; same model as the replays). Every export is scanned for tipping-off terms (`rules/tipping_off_terms.json`), absolute local paths, email addresses and network references; any finding fails the export and removes the file. Replay cases carry no input documents, as in the live viewer.
+- Why: a static copy lets the viewer be shown without running anything; the scan keeps the barrier (D23, D34) and local details out of a published page.
+- Affects: `docs/viewer/export_viewer.py`, `docs/viewer/index.html`.
