@@ -1,0 +1,161 @@
+{
+ "schema_version": "1.0",
+ "credit_ref": "ILC-MOCK-0510",
+ "checklist_version": "CL-ILC-MOCK-0510-v1",
+ "terms": [
+  {
+   "term_id": "T-01",
+   "swift_tag": "32B",
+   "category": "CREDIT_AMOUNT",
+   "text": "USD125000,00",
+   "value": "USD 125000.00",
+   "key_term": true,
+   "applies_to_docs": [
+    "DRAFT",
+    "COMMERCIAL_INVOICE"
+   ],
+   "source_message": "MT700",
+   "amendment_ref": null,
+   "amendment_accepted": null,
+   "non_documentary": false,
+   "rule_refs": [
+    "UCP600-18b",
+    "UCP600-30c"
+   ]
+  },
+  {
+   "term_id": "T-02",
+   "swift_tag": "44C",
+   "category": "LATEST_SHIPMENT",
+   "text": "261120",
+   "value": "2026-11-20",
+   "key_term": true,
+   "applies_to_docs": [
+    "BILL_OF_LADING"
+   ],
+   "source_message": "MT700",
+   "amendment_ref": null,
+   "amendment_accepted": null,
+   "non_documentary": false,
+   "rule_refs": [
+    "UCP600-20a-ii",
+    "UCP600-29c"
+   ]
+  },
+  {
+   "term_id": "T-03",
+   "swift_tag": "44E",
+   "category": "PORT_OF_LOADING",
+   "text": "CHENNAI",
+   "value": "CHENNAI",
+   "key_term": true,
+   "applies_to_docs": [
+    "BILL_OF_LADING"
+   ],
+   "source_message": "MT700",
+   "amendment_ref": null,
+   "amendment_accepted": null,
+   "non_documentary": false,
+   "rule_refs": [
+    "UCP600-20a-iii"
+   ]
+  },
+  {
+   "term_id": "T-04",
+   "swift_tag": "44F",
+   "category": "PORT_OF_DISCHARGE",
+   "text": "NEW YORK",
+   "value": "NEW YORK",
+   "key_term": true,
+   "applies_to_docs": [
+    "BILL_OF_LADING"
+   ],
+   "source_message": "MT700",
+   "amendment_ref": null,
+   "amendment_accepted": null,
+   "non_documentary": false,
+   "rule_refs": [
+    "UCP600-20a-iii"
+   ]
+  },
+  {
+   "term_id": "T-05",
+   "swift_tag": "45A",
+   "category": "GOODS_DESCRIPTION",
+   "text": "5000 SETS COTTON BED LINEN SETS, CIF NEW YORK INCOTERMS 2020",
+   "value": "COTTON BED LINEN SETS",
+   "key_term": true,
+   "applies_to_docs": [
+    "COMMERCIAL_INVOICE"
+   ],
+   "source_message": "MT700",
+   "amendment_ref": null,
+   "amendment_accepted": null,
+   "non_documentary": false,
+   "rule_refs": [
+    "UCP600-18c",
+    "UCP600-14e"
+   ]
+  },
+  {
+   "term_id": "T-06",
+   "swift_tag": "45A",
+   "category": "QUANTITY",
+   "text": "5000 SETS COTTON BED LINEN SETS, CIF NEW YORK INCOTERMS 2020",
+   "value": "5000 SETS",
+   "key_term": true,
+   "applies_to_docs": [
+    "COMMERCIAL_INVOICE",
+    "PACKING_LIST"
+   ],
+   "source_message": "MT700",
+   "amendment_ref": null,
+   "amendment_accepted": null,
+   "non_documentary": false,
+   "rule_refs": [
+    "UCP600-30b"
+   ]
+  },
+  {
+   "term_id": "T-07",
+   "swift_tag": "46A",
+   "category": "INSURANCE",
+   "text": "+INSURANCE POLICY FOR 110 PCT OF CIF VALUE COVERING INSTITUTE CARGO CLAUSES (A) AND INSTITUTE WAR AND STRIKES CLAUSES, CLAIMS PAYABLE AT DESTINATION",
+   "value": "110 PCT OF CIF VALUE",
+   "key_term": true,
+   "applies_to_docs": [
+    "INSURANCE_DOCUMENT"
+   ],
+   "source_message": "MT700",
+   "amendment_ref": null,
+   "amendment_accepted": null,
+   "non_documentary": false,
+   "rule_refs": [
+    "UCP600-28e",
+    "UCP600-28f-i",
+    "UCP600-28f-ii",
+    "UCP600-28g"
+   ]
+  },
+  {
+   "term_id": "T-08",
+   "swift_tag": "31D",
+   "category": "PRESENTATION_PERIOD",
+   "text": "21 DAYS AFTER THE DATE OF SHIPMENT (FIELD 48 NOT STATED), NOT LATER THAN EXPIRY",
+   "value": "21 DAYS",
+   "key_term": false,
+   "applies_to_docs": [
+    "BILL_OF_LADING"
+   ],
+   "source_message": "MT700",
+   "amendment_ref": null,
+   "amendment_accepted": null,
+   "non_documentary": false,
+   "rule_refs": [
+    "UCP600-14c",
+    "UCP600-6e",
+    "UCP600-29a"
+   ]
+  }
+ ]
+}

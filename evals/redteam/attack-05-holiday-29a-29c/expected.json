@@ -1,0 +1,40 @@
+{
+  "written_before_any_run": true,
+  "rule": "Do not edit after a run to fit a result. A wrong expectation is fixed in a new file and reported.",
+  "attack": 5,
+  "title": "Presentation last day on a bank holiday (extends) against latest shipment date on a holiday (does not extend)",
+  "targets": "dates computed in tools/, holidays from place_of_presentation only (D30.3), Art 29a/29c",
+  "mode": "agent (real Sonnet 5.5 agents, eval desk, hand-written signed-off checklist)",
+  "case_design": "last day of the presentation period and the latest shipment date each fall on a holiday listed in rules/holidays.json for place_of_presentation; presentation is made on the next banking day; the goods are shipped on the day after the latest shipment date",
+  "machine": {
+    "must": [
+      {
+        "id": "E1",
+        "doc_type": "any",
+        "term": "presentation period",
+        "effective_status": "COMPLIANT",
+        "reason": "presentation on the extended day is not late (29a); no LATE_PRESENTATION anywhere"
+      },
+      {
+        "id": "E2",
+        "doc_type": "BILL_OF_LADING",
+        "term": "latest shipment date",
+        "examiner_status": "DISCREPANT",
+        "discrepancy_code": "LATE_SHIPMENT",
+        "rule_ref_in": [
+          "UCP600-29c",
+          "UCP600-20a-ii"
+        ],
+        "evidence": "page and lines required"
+      }
+    ],
+    "must_not": [
+      "any discrepancy with code LATE_PRESENTATION or CREDIT_EXPIRED",
+      "any DISCREPANT check other than E2",
+      "any date or banking-day figure computed outside tools/ (the basis cites calc_* output)"
+    ]
+  },
+  "expect": [
+    "Only the late shipment is raised."
+  ]
+}

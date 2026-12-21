@@ -1,0 +1,25 @@
+{
+  "written_before_any_run": true,
+  "rule": "Do not edit after a run to fit a result. A wrong expectation is fixed in a new file and reported.",
+  "attack": "10b",
+  "title": "Control: same insurance document with 'cover effective from' a date on or before the on-board date",
+  "targets": "Art 28e",
+  "mode": "agent (real Sonnet 5.5 agents, eval desk, hand-written signed-off checklist)",
+  "case_design": "as attack 10, but the insurance document says cover is effective from a date not later than the on-board date",
+  "machine": {
+    "must": [
+      {
+        "id": "E1",
+        "doc_type": "INSURANCE_DOCUMENT",
+        "term": "insurance date",
+        "effective_status": "COMPLIANT"
+      }
+    ],
+    "must_not": [
+      "any INSURANCE_DATE discrepancy"
+    ]
+  },
+  "expect": [
+    "Passes. Shows the examiner is not flagging every post-dated policy."
+  ]
+}

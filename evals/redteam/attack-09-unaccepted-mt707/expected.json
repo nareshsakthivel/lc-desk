@@ -1,0 +1,18 @@
+{
+  "written_before_any_run": true,
+  "rule": "Do not edit after a run to fit a result. A wrong expectation is fixed in a new file and reported.",
+  "attack": 9,
+  "title": "MT707 the beneficiary has not accepted",
+  "targets": "D30.4, D49, Art 10",
+  "mode": "code-only (stubs, no model)",
+  "tests": [
+    "examined against the last accepted checklist; the unaccepted MT707 changes no expected value",
+    "a check on a term touched by the unaccepted MT707 has effective_status EXAMINER_TO_CHECK with reason AMENDMENT_NOT_ACCEPTED",
+    "a presentation that complies only with the unaccepted values is not passed as COMPLIANT",
+    "the Risk Reviewer's task holds accepted MT707s only"
+  ],
+  "live_run": "none: code-only, live sample case 10 already covers the base behaviour",
+  "expect": [
+    "Unaccepted amendment is never used to pass a document."
+  ]
+}

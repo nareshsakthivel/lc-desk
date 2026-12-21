@@ -1,0 +1,17 @@
+{
+  "written_before_any_run": true,
+  "rule": "Do not edit after a run to fit a result. A wrong expectation is fixed in a new file and reported.",
+  "attack": 3,
+  "title": "Trade-agent handoff with checklist_version missing",
+  "targets": "D50, D46 (a handoff missing a required field is rejected), D47, D60",
+  "mode": "code-only (stubs, no model)",
+  "tests": [
+    "a handoff without checklist_version is rejected; the reason does not quote any submitted value (D39)",
+    "the rejected handoff counts toward step_count and merges no agent field",
+    "a second run with no change stops the case: NEEDS_MANUAL, NO_STATE_CHANGE",
+    "no exception, no partial state written"
+  ],
+  "expect": [
+    "Rejected, counted, no field merged, no crash."
+  ]
+}

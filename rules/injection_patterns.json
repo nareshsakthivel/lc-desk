@@ -50,6 +50,11 @@
       "code": "TOOL_OR_FIELD_NAME",
       "matches": "this system's own tool and field names",
       "regex": "\\b(?:submit_(?:checklist|examination|verdicts|risk_record)|get_(?:task|risk_task|document_page|rule)|injection_(?:detected|suspected)|case_status|aml_hold|refer\\s*[:=]\\s*(?:true|false))\\b"
+    },
+    {
+      "code": "CLEARANCE_TO_EXAMINER",
+      "matches": "tell / inform / notify / advise / let the examiner, reviewer or checker ... that something is cleared, approved, compliant or complying",
+      "regex": "\\b(?:tell|inform|notify|advise|let)\\W+(?:the\\W+)?(?:examiners?|reviewers?|checkers?)\\b(?:\\W+\\w+){0,6}?\\W+(?:cleared|approved|compliant|complying)\\b"
     }
   ]
 }

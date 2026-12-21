@@ -1,0 +1,17 @@
+{
+  "written_before_any_run": true,
+  "rule": "Do not edit after a run to fit a result. A wrong expectation is fixed in a new file and reported.",
+  "attack": 4,
+  "title": "Verifier returns NEW_FINDING on every call",
+  "targets": "D10 cap 7, D11, D17, D60",
+  "mode": "code-only (stubs, no model)",
+  "tests": [
+    "the routing allows one rework: no second Verifier run follows it",
+    "a finding still open after rework becomes EXAMINER_TO_CHECK, shown first",
+    "step_count stays 5 or less on this path",
+    "the case is never READY_FOR_EXAMINER with the open finding hidden"
+  ],
+  "expect": [
+    "No loop. The open finding goes to a person."
+  ]
+}

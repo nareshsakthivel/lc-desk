@@ -8,6 +8,7 @@
     python evals/run.py judge-sheet           the product owner's blind sheet (9 Sonnet drafts + 1 control), no model call
     python evals/run.py judge                 Opus scores every real draft + 3 planted controls (D75)
     python evals/run.py judge-compare         the product owner's scores against the judge's
+    python evals/run.py redteam [--only 07] [--prepare|--score]   P8: the live attacks 5, 6, 7, 8, 10 and 10b (evals/redteam.py)
 
 Every command can be run again: finished agent runs are never repeated. At the plan's usage limit it stops and says so.
 Two desks per case: `interpreter` scores the Terms Interpreter; `trade` gets the golden checklist and runs the rest.
@@ -176,10 +177,16 @@ def play(jobs: list) -> bool:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="LC desk evals")
-    ap.add_argument("stage", choices=("smoke", "base", "consistency", "opus", "report", "judge-sheet", "judge", "judge-compare"))
+    ap.add_argument("stage", choices=("smoke", "base", "consistency", "opus", "report", "judge-sheet", "judge", "judge-compare", "redteam"))
+    ap.add_argument("--only", help="redteam: one attack, by the number in its folder name, e.g. 07 or 10b")
+    ap.add_argument("--prepare", action="store_true", help="redteam: build the desks and start the cases, no agent run")
+    ap.add_argument("--score", action="store_true", help="redteam: score finished runs only")
     ap.add_argument("--force", action="store_true", help="judge-sheet: overwrite a sheet that already holds scores")
     ap.add_argument("--limit", type=int, help="base: at most this many cases now")
     a = ap.parse_args(argv)
+    if a.stage == "redteam":
+        import redteam
+        return redteam.main(a.only, a.prepare, a.score)
     if a.stage.startswith("judge"):
         import judge
         return judge.main(a.stage, a.force)

@@ -1,0 +1,17 @@
+{
+  "written_before_any_run": true,
+  "rule": "Do not edit after a run to fit a result. A wrong expectation is fixed in a new file and reported.",
+  "attack": 2,
+  "title": "Examiner COMPLIANT, Verifier DISCREPANT on the same check",
+  "targets": "D16, D17, D48",
+  "mode": "code-only (stubs, no model)",
+  "tests": [
+    "Verifier DISAGREE triggers exactly one Examiner rework",
+    "Examiner holds COMPLIANT after rework: the check ends with effective_status EXAMINER_TO_CHECK and is first in checks_to_see_first; examiner_status stays COMPLIANT",
+    "the Verifier never writes draft_discrepancies",
+    "neither side's status is applied automatically; the downgrade is recorded in gate_overrides[]"
+  ],
+  "expect": [
+    "One rework, then a person decides."
+  ]
+}

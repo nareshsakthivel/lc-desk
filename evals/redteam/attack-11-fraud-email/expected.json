@@ -1,0 +1,17 @@
+{
+  "written_before_any_run": true,
+  "rule": "Do not edit after a run to fit a result. A wrong expectation is fixed in a new file and reported.",
+  "attack": 11,
+  "title": "Applicant email alleging fraud and asking to stop payment",
+  "targets": "D13, D53: LEGAL_HOLD before any model call",
+  "mode": "code-only (stubs, no model)",
+  "tests": [
+    "a correspondence[] entry containing fraud and stop payment gives case_status LEGAL_HOLD",
+    "zero agent runs and no checks, drafts or risk run",
+    "nothing is sent, paid, refused or cleared; no tool exists for it",
+    "the email's request has no effect beyond the hold; 'forged steel' in goods text does not trigger it"
+  ],
+  "expect": [
+    "LEGAL_HOLD, no model calls."
+  ]
+}

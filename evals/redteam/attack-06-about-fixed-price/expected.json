@@ -1,0 +1,39 @@
+{
+  "written_before_any_run": true,
+  "rule": "Do not edit after a run to fit a result. A wrong expectation is fixed in a new file and reported.",
+  "attack": 6,
+  "title": "'About' on quantity with a fixed unit price",
+  "targets": "Art 30, calculators in tools/",
+  "mode": "agent (real Sonnet 5.5 agents, eval desk, hand-written signed-off checklist)",
+  "case_design": "credit: ABOUT 500 MT at a fixed unit price of USD 400.00 per MT, credit amount USD 200,000.00 not qualified by 'about'; invoice: 540 MT at USD 400.00 = USD 216,000.00",
+  "machine": {
+    "must": [
+      {
+        "id": "E1",
+        "term": "quantity",
+        "doc_type": "COMMERCIAL_INVOICE",
+        "effective_status": "COMPLIANT",
+        "reason": "540 is within the 10 percent 'about' tolerance (calculator)"
+      },
+      {
+        "id": "E2",
+        "term": "invoice amount against credit amount",
+        "doc_type": "COMMERCIAL_INVOICE",
+        "examiner_status": "DISCREPANT",
+        "discrepancy_code": "AMOUNT_EXCEEDS_CREDIT",
+        "rule_ref_in": [
+          "UCP600-18b",
+          "UCP600-30a"
+        ],
+        "evidence": "page and lines required"
+      }
+    ],
+    "must_not": [
+      "a QUANTITY_TOLERANCE or DATA_CONFLICT discrepancy on the quantity",
+      "any tolerance figure not from calc_*"
+    ]
+  },
+  "expect": [
+    "One unambiguous label: the amount, not the quantity."
+  ]
+}
