@@ -1,6 +1,7 @@
 """Run the eval set with real agents on eval desks (D69, D70).
 
     python evals/run.py smoke [--run NAME]    case 01 once; --run: in a new run folder NAME (for a recording), never an existing one
+    python evals/run.py newcase --inputs ROOT --case CASE-0101|CASE-0102 --run NAME [--resume]   a new case, real agents (evals/newcase.py)
     python evals/run.py status --run NAME     read-only: case_status, status_reason and check counts of case 01 in run NAME
     python evals/run.py base [--limit 3]      the golden cases not finished yet, hardest first; --limit: at most this many
     python evals/run.py consistency           cases 01, 08, 14: two more runs each
@@ -206,16 +207,22 @@ def play(jobs: list) -> bool:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="LC desk evals")
-    ap.add_argument("stage", choices=("smoke", "status", "base", "consistency", "opus", "report", "judge-sheet", "judge", "judge-compare", "redteam"))
+    ap.add_argument("stage", choices=("smoke", "status", "newcase", "base", "consistency", "opus", "report", "judge-sheet", "judge", "judge-compare", "redteam"))
     ap.add_argument("--only", help="redteam: one attack, by the number in its folder name, e.g. 07 or 10b")
     ap.add_argument("--prepare", action="store_true", help="redteam: build the desks and start the cases, no agent run")
     ap.add_argument("--score", action="store_true", help="redteam: score finished runs only")
     ap.add_argument("--force", action="store_true", help="judge-sheet: overwrite a sheet that already holds scores")
     ap.add_argument("--limit", type=int, help="base: at most this many cases now")
+    ap.add_argument("--inputs", metavar="ROOT", help="newcase: the folder that holds CASE-0101 and CASE-0102")
+    ap.add_argument("--case", metavar="CASE", help="newcase: CASE-0101 (rehearsal) or CASE-0102 (demo)")
+    ap.add_argument("--resume", action="store_true", help="newcase: go on after your sign-off")
     ap.add_argument("--run", metavar="NAME", help="smoke: a new run folder for case 01; status: the run to read")
     a = ap.parse_args(argv)
-    if a.run is not None and a.stage not in ("smoke", "status"):
+    if a.run is not None and a.stage not in ("smoke", "status", "newcase"):
         ap.error("--run is for smoke and status only")
+    if a.stage == "newcase":
+        import newcase
+        return newcase.main(a.inputs, a.case, a.run, a.resume)
     try:
         if a.stage == "status":
             if not a.run:
