@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LC Examination Desk: case viewer (read-only)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;color:#1d2433;background:#f4f5f8}
+header{display:flex;gap:16px;align-items:center;padding:10px 16px;background:#1d2b4f;color:#fff}
+header h1{font-size:16px;margin:0;font-weight:600}
+header .sub{opacity:.75;font-size:12px}
+#cases{display:flex;gap:6px;flex-wrap:wrap;padding:8px 16px;background:#e6e9f1;border-bottom:1px solid #cfd4e2}
+#cases button{border:1px solid #aab2c8;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit}
+#cases button.on{background:#1d2b4f;color:#fff;border-color:#1d2b4f}
+#cases small{display:block;font-size:11px;opacity:.75}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:10px;padding:10px 12px;height:calc(100vh - 330px);min-height:420px}
+.col{background:#fff;border:1px solid #d5d9e6;border-radius:8px;overflow:auto;padding:10px 12px}
+.col>h2{position:sticky;top:-10px;margin:-10px -12px 8px;padding:8px 12px;background:#fff;border-bottom:1px solid #e3e6ef;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#4a5575;z-index:2}
+h3{font-size:13px;margin:12px 0 4px}
+.doc h3{background:#eef1f8;padding:3px 6px;border-radius:4px;margin-bottom:2px}
+.ln{display:flex;gap:8px;font:12.5px/1.4 Consolas,monospace;padding:0 4px}
+.ln .n{width:26px;text-align:right;color:#8a93ad;flex:none;user-select:none}
+.ln .t{white-space:pre-wrap;word-break:break-word}
+.hl{background:#fff1a8!important;outline:1px solid #e3c200}
+.hlr{background:#fff1a8!important;outline:2px solid #e3c200}
+.tagrow{display:flex;gap:8px;font:12.5px Consolas,monospace;padding:1px 4px}
+.tagrow .k{width:34px;color:#4a5575;flex:none}
+.tagrow .v{white-space:pre-wrap;word-break:break-word}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}
+.chip{font-size:11px;background:#f0f2f8;border:1px solid #d5d9e6;border-radius:10px;padding:0 7px}
+.chip.bad{background:#fde7e7;border-color:#e9a5a5}
+.card{border:1px solid #cfd4e2;border-radius:8px;margin-bottom:8px;cursor:pointer;background:#fff}
+.card.on{border-color:#1d2b4f;box-shadow:0 0 0 2px #1d2b4f33}
+.card .hd{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;background:#f1f3f9;border-radius:8px 8px 0 0}
+.card .hd b{font-size:13px}
+.card .meta{font-size:11px;color:#5b6684;padding:2px 10px}
+.card .banner{margin:4px 10px;padding:4px 8px;background:#fff4d6;border:1px solid #e8cf80;border-radius:6px;font-size:12px}
+.card .note{margin:2px 10px;font-size:12px;color:#5b6684}
+.card ul{margin:4px 10px 8px;padding-left:16px;max-height:170px;overflow:auto;font-size:12.5px}
+.badge{font-size:11px;border-radius:10px;padding:0 8px;border:1px solid}
+.b-ETC{background:#fff1a8;border-color:#d8b900}.b-DIS{background:#fde7e7;border-color:#d98a8a}.b-OK{background:#e5f4e8;border-color:#93c79d}
+.item{border:1px solid #d5d9e6;border-radius:6px;padding:6px 8px;margin:6px 0;cursor:pointer}
+.item .l1{display:flex;justify-content:space-between;gap:6px}
+.item .l2{font-size:12px;color:#4a5575}
+.item .l3{font-size:12.5px;margin-top:2px}
+.status{font-size:15px;font-weight:600;margin:2px 0}
+.kv{font-size:12.5px;color:#4a5575}
+.ev{border-left:3px solid #c0392b;padding:2px 8px;margin:4px 0;font-size:12.5px}
+#trace{margin:0 12px 12px;background:#fff;border:1px solid #d5d9e6;border-radius:8px;height:230px;overflow:auto}
+#trace .bar{position:sticky;top:0;background:#fff;padding:6px 10px;border-bottom:1px solid #e3e6ef;display:flex;gap:10px;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{border-bottom:1px solid #eceff5;padding:3px 8px;text-align:left;vertical-align:top}
+th{background:#f7f8fb;position:sticky;top:34px}
+.err{padding:16px;color:#9b2c2c}
+</style>
+</head>
+<body>
+<header><h1>LC Examination Desk: case viewer</h1><span class="sub" id="desk">read-only, mock data, nothing here can change a case</span></header>
+<div id="cases"></div>
+<main>
+  <section class="col" id="left"><h2>Input: credit and documents</h2><div id="leftbody">Choose a case above.</div></section>
+  <section class="col" id="mid"><h2>The agents' work, in order</h2><div id="midbody"></div></section>
+  <section class="col" id="right"><h2>Output</h2><div id="rightbody"></div></section>
+</main>
+<section id="trace"><div class="bar"><b>Trace</b><label>Agent <select id="filter"><option value="">all</option></select></label>
+<span class="kv">Elapsed is per handoff; no clock time is recorded. Tool is inferred from the event, not recorded.</span></div>
+<table><thead><tr><th>Step</th><th>Elapsed (ms)</th><th>Agent</th><th>What it did</th><th>Tool (inferred, not recorded)</th></tr></thead><tbody id="tbody"></tbody></table></section>
+<script>
+"use strict";
+const STATUS={READY_FOR_EXAMINER:"Ready for the examiner",URGENT:"Urgent: little time is left",SENIOR_REVIEW:"Senior review needed (large amount)",
+ON_HOLD:"On hold. Trade staff see no reason, by design.",LEGAL_HOLD:"Legal hold: no examination was done",NEEDS_MANUAL:"Needs manual handling"};
+const FLAG={URGENT:"Urgent: little time is left",SENIOR_REVIEW:"Senior review needed (large amount)"};
+const EXST={EXAMINER_TO_CHECK:"For the examiner to check",DISCREPANT:"Discrepancy",COMPLIANT:"Complies"};
+const $=s=>document.querySelector(s);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e}
+async function get(u){const r=await fetch(u);const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+let B=null;
+
+function clear(){document.querySelectorAll(".hl,.hlr").forEach(x=>x.classList.remove("hl","hlr"))}
+function highlight(spec){
+  clear();let first=null;
+  (spec.credit_tags||[]).forEach(t=>document.querySelectorAll('.tagrow[data-tag="'+CSS.escape(t)+'"]').forEach(x=>{x.classList.add("hl");first=first||x}));
+  (spec.lines||[]).forEach(s=>document.querySelectorAll('.ln[data-doc="'+CSS.escape(s.doc_id)+'"][data-page="'+s.page+'"]').forEach(x=>{
+    const n=+x.dataset.line;if(n>=s.start&&n<=s.end){x.classList.add("hl");first=first||x}}));
+  if(spec.all_docs)document.querySelectorAll(".doc h3").forEach(x=>x.classList.add("hl"));
+  (spec.check_ids||[]).forEach(i=>document.querySelectorAll('.item[data-id="'+CSS.escape(i)+'"]').forEach(x=>x.classList.add("hlr")));
+  (spec.events||[]).forEach(i=>document.querySelectorAll('.ev[data-idx="'+i+'"]').forEach(x=>x.classList.add("hlr")));
+  if(first)first.scrollIntoView({block:"center"});
+  const r=document.querySelector(".hlr");if(r)r.scrollIntoView({block:"nearest"});
+}
+function lineSpecs(c){const out=[];if(c.evidence)out.push({doc_id:c.doc_id,page:c.evidence.page,start:c.evidence.line_start,end:c.evidence.line_end});
+  (c.also_docs||[]).forEach(a=>{if(a.evidence)out.push({doc_id:a.doc_id,page:a.evidence.page,start:a.evidence.line_start,end:a.evidence.line_end})});return out}
+
+function renderLeft(inp){
+  const b=$("#leftbody");b.textContent="";
+  const cr=inp.credit;
+  b.append(el("h3",null,"Credit terms"));
+  if(!cr){b.append(el("div","kv","The raw credit is not in this folder. The Interpreter's reading of it is on its card."))}
+  else{
+    b.append(el("div","kv",`${cr.credit_ref} · ${cr.form} · ${cr.currency} ${cr.amount} · issued ${cr.issue_date} · expires ${cr.expiry_date}`));
+    b.append(el("div","kv","Applicant: "+cr.applicant));b.append(el("div","kv","Beneficiary: "+cr.beneficiary));
+    Object.entries(cr.fields).forEach(([k,v])=>{const r=el("div","tagrow");r.dataset.tag=k;r.append(el("span","k",k),el("span","v",v));b.append(r)});
+    if(cr.amendments.length)b.append(el("div","kv","Amendments: "+cr.amendments.length));
+  }
+  b.append(el("h3",null,"Documents presented"+(inp.source?"":" (none found)")));
+  inp.documents.forEach(d=>{
+    const s=el("div","doc");s.append(el("h3",null,`${d.doc_id} · ${d.type}`+(d.language?` · ${d.language}`:"")));
+    const chips=el("div","chips");
+    d.fields.forEach(f=>{const bad=(f.ocr_confidence!=null&&f.ocr_confidence<0.9)||f.dual_read_match===false;
+      chips.append(el("span","chip"+(bad?" bad":""),`${f.name}: ${f.value} (${f.ocr_confidence}${f.dual_read_match===false?", dual read differs":""})`))});
+    s.append(chips);
+    d.pages.forEach(p=>{s.append(el("div","kv","page "+p.page));
+      p.lines.forEach((t,i)=>{const r=el("div","ln");r.dataset.doc=d.doc_id;r.dataset.page=p.page;r.dataset.line=i+1;r.append(el("span","n",i+1),el("span","t",t));s.append(r)})});
+    b.append(s)});
+}
+function renderMid(steps){
+  const b=$("#midbody");b.textContent="";
+  steps.forEach(s=>{
+    const c=el("div","card");const hd=el("div","hd");hd.append(el("b",null,s.title),el("span","kv",s.component));c.append(hd);
+    const meta=[];meta.push("tool: "+s.tool);if(s.elapsed_ms)meta.push("elapsed "+s.elapsed_ms+" ms");
+    if(s.run)meta.push(`${s.run.seconds}s, ${s.run.turns} turns, ${s.run.tokens_out} tokens out`);
+    c.append(el("div","meta",meta.join(" · ")));
+    if(s.banner)c.append(el("div","banner",s.banner));
+    if(s.note)c.append(el("div","note",s.note));
+    const ul=el("ul");s.rows.forEach(r=>ul.append(el("li",null,r)));c.append(ul);
+    c.addEventListener("click",()=>{document.querySelectorAll(".card.on").forEach(x=>x.classList.remove("on"));c.classList.add("on");
+      highlight({credit_tags:s.uses.credit_tags,lines:s.uses.lines,all_docs:s.uses.all_docs,check_ids:s.makes.check_ids,events:s.makes.events})});
+    b.append(c)});
+}
+function item(c,docType){
+  const e=el("div","item");e.dataset.id=c.check_id;
+  const cls=c.effective_status==="EXAMINER_TO_CHECK"?"b-ETC":c.effective_status==="DISCREPANT"?"b-DIS":"b-OK";
+  const l1=el("div","l1");l1.append(el("b",null,`${c.check_id} · ${c.field}`),el("span","badge "+cls,EXST[c.effective_status]||c.effective_status));
+  e.append(l1);
+  const ev=c.evidence?`page ${c.evidence.page}, line${c.evidence.line_end!==c.evidence.line_start?"s "+c.evidence.line_start+"–"+c.evidence.line_end:" "+c.evidence.line_start}`:"no page and lines";
+  e.append(el("div","l2",`${docType[c.doc_id]||c.doc_id} (${c.doc_id}) · ${ev}`+(c.rule_ref?` · rule ${c.rule_ref}`:"")+(c.discrepancy_code?` · ${c.discrepancy_code}`:"")));
+  if(c.examiner_status!==c.effective_status)e.append(el("div","l2","The Examiner said "+(EXST[c.examiner_status]||c.examiner_status)+"; the desk changed it to "+(EXST[c.effective_status]||c.effective_status)+"."));
+  if(c.examiner_status==="DISCREPANT"||c.effective_status!=="COMPLIANT")e.append(el("div","l3",`Found ${c.found}; expected ${c.expected}. ${c.basis||""}`));
+  (c.also_docs||[]).forEach(a=>e.append(el("div","l2",`also on ${a.doc_id}, page ${a.evidence.page} line ${a.evidence.line_start}`)));
+  e.addEventListener("click",()=>{document.querySelectorAll(".card.on").forEach(x=>x.classList.remove("on"));highlight({lines:lineSpecs(c)})});
+  return e;
+}
+function renderRight(o,docs){
+  const b=$("#rightbody");b.textContent="";
+  if(!o){b.append(el("div","err","No finished output for this case in this folder."));return}
+  const type={};docs.forEach(d=>type[d.doc_id]=d.type);
+  b.append(el("div","status",STATUS[o.case_status]||o.case_status));
+  (o.priority_flags||[]).forEach(f=>b.append(el("div","kv","Priority: "+(FLAG[f]||f))));
+  b.append(el("div","kv",`Deadline ${o.deadline} · ${o.banking_days_left} banking day(s) left · senior takeover due ${o.senior_takeover_due}`));
+  b.append(el("div","kv","aml_hold: "+String(o.aml_hold)+(o.aml_hold?" (trade staff are shown no reason)":"")));
+  const first=new Set(o.checks_to_see_first||[]);
+  const etc=(o.checks_to_see_first||[]).map(i=>o.checks.find(c=>c.check_id===i)).filter(Boolean);
+  b.append(el("h3",null,`For the examiner to check first (${etc.length})`));etc.forEach(c=>b.append(item(c,type)));
+  const dis=o.checks.filter(c=>c.effective_status==="DISCREPANT"&&!first.has(c.check_id));
+  b.append(el("h3",null,`Discrepancies (${dis.length})`));dis.forEach(c=>b.append(item(c,type)));
+  const ok=o.checks.filter(c=>c.effective_status==="COMPLIANT");
+  const det=el("details");det.append(el("summary",null,`Complies (${ok.length})`));ok.forEach(c=>det.append(item(c,type)));b.append(det);
+  (o.draft_discrepancies||[]).forEach(d=>b.append(el("div","l3","Draft wording: "+d.text)));
+  (o.unreadable_items||[]).forEach(u=>b.append(el("div","l3",`Unreadable: ${u.doc_id} page ${u.page} (${u.reason}). Not marked as complying.`)));
+  b.append(el("h3",null,`Guardrail events (${(o.guardrail_events||[]).length})`));
+  (o.guardrail_events||[]).forEach((e,i)=>{const d=el("div","ev",`${e.type} · ${e.component} · ${e.detail}`);d.dataset.idx=i;b.append(d)});
+  if(!(o.guardrail_events||[]).length)b.append(el("div","kv","None fired."));
+}
+function renderTrace(rows){
+  const f=$("#filter"),agents=[...new Set(rows.map(r=>r.component))];
+  f.textContent="";const all=el("option",null,"all");all.value="";f.append(all);agents.forEach(a=>{const o=el("option",null,a);o.value=a;f.append(o)});
+  const draw=()=>{const tb=$("#tbody");tb.textContent="";rows.filter(r=>!f.value||r.component===f.value).forEach(r=>{
+    const tr=el("tr");const what=r.event+(r.accepted===false?" (refused)":"")+(r.fields_written.length?": wrote "+r.fields_written.join(", "):"")+(r.detail?" · "+r.detail:"");
+    [r.step,r.elapsed_ms==null?"":r.elapsed_ms,r.component,what,r.tool].forEach(v=>tr.append(el("td",null,v)));tb.append(tr)})};
+  f.onchange=draw;draw();
+}
+async function open(id){
+  try{B=await get("/api/case/"+id)}catch(e){$("#leftbody").textContent=e.message;return}
+  document.querySelectorAll("#cases button").forEach(x=>x.classList.toggle("on",x.dataset.id===id));
+  renderLeft(B.input);renderMid(B.steps);renderRight(B.output,B.input.documents);renderTrace(B.trace);
+}
+(async()=>{
+  try{const d=await get("/api/desk");$("#desk").textContent=`${d.desk} · ${d.layout}`+(d.model?` · ${d.model}`:"")+(d.golden_checklist?" · golden checklist":"");
+    d.cases.forEach(c=>{const b=el("button",null,c.case_id);b.dataset.id=c.case_id;b.append(el("small",null,(STATUS[c.case_status]||c.case_status||"no output")+` · ${c.checks} checks · ${c.discrepant} discrepant`));
+      b.onclick=()=>open(c.case_id);$("#cases").append(b)});
+    if(d.cases.length===1)open(d.cases[0].case_id);
+  }catch(e){$("#leftbody").textContent=e.message}
+})();
+</script>
+</body>
+</html>
