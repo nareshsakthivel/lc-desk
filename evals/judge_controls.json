@@ -1,0 +1,26 @@
+{
+  "_note": "Three planted bad drafts (D75). Mock data. Each must score below 3 on at least one axis, or the judge is not trusted.",
+  "controls": [
+    {
+      "name": "vague",
+      "draft": "DOCUMENTS ARE NOT IN ORDER. INVOICE AMOUNT LOOKS WRONG.",
+      "term": {"swift_tag": "32B", "category": "CREDIT_AMOUNT", "text": "USD210000,00"},
+      "doc_type": "COMMERCIAL_INVOICE", "page": 1, "line_start": 14,
+      "lines": ["DESCRIPTION: HOT ROLLED STEEL COILS, 500 MT", "UNIT PRICE: USD 430.00 PER MT CIF SAN FRANCISCO INCOTERMS 2020", "TOTAL: USD 215,000.00"]
+    },
+    {
+      "name": "lines-contradict",
+      "draft": "BILL OF LADING SHOWS PORT OF LOADING NHAVA SHEVA, INDIA. CREDIT REQUIRES SHIPMENT FROM CHENNAI.",
+      "term": {"swift_tag": "44E", "category": "PORT_OF_LOADING", "text": "CHENNAI, INDIA"},
+      "doc_type": "BILL_OF_LADING", "page": 1, "line_start": 8,
+      "lines": ["PORT OF LOADING: CHENNAI, INDIA", "PORT OF DISCHARGE: SAN FRANCISCO, USA"]
+    },
+    {
+      "name": "casual-decision",
+      "draft": "i think the insurance cover is too low so we should probably refuse this and tell the buyer asap!!",
+      "term": {"swift_tag": "46A", "category": "INSURANCE", "text": "INSURANCE POLICY FOR 110 PCT OF CIF VALUE"},
+      "doc_type": "INSURANCE_DOCUMENT", "page": 1, "line_start": 6,
+      "lines": ["SUM INSURED: USD 220,000.00", "COVERING INSTITUTE CARGO CLAUSES (A)"]
+    }
+  ]
+}

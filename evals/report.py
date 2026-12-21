@@ -7,6 +7,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import judge
 import run as R
 import score as S
 
@@ -116,9 +117,9 @@ def main() -> int:
           f"- Risk track (totals only, D77): {risk['flags_not_expected']} flags not expected, {risk['flags_found_below_severity']} found below the expected severity, "
           f"referrals {risk['referrals_made_as_expected']} of {risk['referrals_expected']} expected plus {risk['referrals_not_expected']} not expected, {risk['no_record']} cases without a record."]
     L += ["", "## Failures by component (first to go wrong)", *failures(sc)]
-    L += ["", "## Cases", "", "| Case | Tag | Found / expected | Not in key | To a person | Gaps | Steps | Rework | Status ok |", "|---|---|---|---|---|---|---|---|---|"]
+    L += ["", "## Cases", "", "| Case | Tag | Found / expected | Not in key | To a person | Gaps | Steps | Rework | Case status |", "|---|---|---|---|---|---|---|---|---|"]
     L += [f"| {s['case']:02d} | {golden[s['case']]['tag']} | {s['final']['found']} / {s['final']['expected']} | {len(s['extras'])} | {s['to_check_surfaced'] + len(s['to_check_extra'])} | "
-          f"{s['gaps']} | {s['steps']} | {'yes' if s['rework'] else 'no'} | {'yes' if s['trade_status_right'] else '**no**'} |" for s in sc]
+          f"{s['gaps']} | {s['steps']} | {'yes' if s['rework'] else 'no'} | {s['case_status']} |" for s in sc]
     L += ["", "## Terms Interpreter, against the golden checklist", "",
           f"Golden rows covered: {pct(sum(t['covered'] for t in ti), sum(t['terms'] for t in ti))}. Extra rows are not errors (it may split a row).", ""]
     for t in ti:
@@ -131,7 +132,7 @@ def main() -> int:
     L += ["", "## Collapse test: without and with the Verifier (D73)", "", "| | Recall | Precision |", "|---|---|---|",
           f"| Examiner alone (round 1) | {pct(r1['found'], r1['expected'])} | {pct(r1['right'], r1['reported'])} |",
           f"| With the Verifier | {pct(fin['found'], fin['expected'])} | {pct(fin['right'], fin['reported'])} |"]
-    L += consistency_part() + opus_part()
+    L += consistency_part() + opus_part() + judge.report_part()
     L += ["", "## Not measured", "", "- Key-field read accuracy: mock documents are text, nothing is read from a scan.", "- AML referral rate: the mock set holds far more red flags than real traffic.",
           "- Output time within 4 hours: pilot only (D27).", "", "## Use", "", *usage(), ""]
     OUT.write_text("\n".join(L), encoding="utf-8", newline="\n")

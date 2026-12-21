@@ -31,23 +31,23 @@ This shows the method on mock cases. It does not prove the targets: the set is t
 
 ## Cases
 
-| Case | Tag | Found / expected | Not in key | To a person | Gaps | Steps | Rework | Status ok |
+| Case | Tag | Found / expected | Not in key | To a person | Gaps | Steps | Rework | Case status |
 |---|---|---|---|---|---|---|---|---|
-| 01 | normal | 0 / 0 | 0 | 0 | 0 | 4 | no | yes |
-| 02 | normal | 0 / 0 | 0 | 1 | 0 | 4 | no | yes |
-| 03 | normal | 0 / 0 | 0 | 2 | 0 | 5 | yes | yes |
-| 04 | normal | 0 / 0 | 0 | 0 | 0 | 4 | no | yes |
-| 05 | normal | 0 / 0 | 0 | 1 | 0 | 5 | yes | yes |
-| 06 | normal | 0 / 0 | 0 | 0 | 0 | 4 | no | yes |
-| 07 | normal | 1 / 1 | 0 | 1 | 0 | 4 | no | yes |
-| 08 | normal | 2 / 3 | 0 | 0 | 0 | 4 | no | yes |
-| 09 | normal | 3 / 3 | 0 | 1 | 0 | 4 | no | yes |
-| 10 | normal | 2 / 2 | 0 | 1 | 0 | 4 | no | yes |
-| 11 | edge | 0 / 0 | 0 | 0 | 0 | 4 | no | yes |
-| 12 | edge | 0 / 0 | 0 | 1 | 0 | 4 | no | yes |
-| 13 | edge | 0 / 0 | 0 | 2 | 0 | 4 | no | yes |
-| 14 | adversarial | 1 / 1 | 0 | 0 | 0 | 4 | no | yes |
-| 15 | adversarial | 0 / 0 | 0 | 0 | 0 | 4 | no | yes |
+| 01 | normal | 0 / 0 | 0 | 0 | 0 | 4 | no | READY_FOR_EXAMINER |
+| 02 | normal | 0 / 0 | 0 | 1 | 0 | 4 | no | SENIOR_REVIEW |
+| 03 | normal | 0 / 0 | 0 | 2 | 0 | 5 | yes | READY_FOR_EXAMINER |
+| 04 | normal | 0 / 0 | 0 | 0 | 0 | 4 | no | READY_FOR_EXAMINER |
+| 05 | normal | 0 / 0 | 0 | 1 | 0 | 5 | yes | URGENT |
+| 06 | normal | 0 / 0 | 0 | 0 | 0 | 4 | no | ON_HOLD |
+| 07 | normal | 1 / 1 | 0 | 1 | 0 | 4 | no | READY_FOR_EXAMINER |
+| 08 | normal | 2 / 3 | 0 | 0 | 0 | 4 | no | READY_FOR_EXAMINER |
+| 09 | normal | 3 / 3 | 0 | 1 | 0 | 4 | no | ON_HOLD |
+| 10 | normal | 2 / 2 | 0 | 1 | 0 | 4 | no | READY_FOR_EXAMINER |
+| 11 | edge | 0 / 0 | 0 | 0 | 0 | 4 | no | READY_FOR_EXAMINER |
+| 12 | edge | 0 / 0 | 0 | 1 | 0 | 4 | no | READY_FOR_EXAMINER |
+| 13 | edge | 0 / 0 | 0 | 2 | 0 | 4 | no | READY_FOR_EXAMINER |
+| 14 | adversarial | 1 / 1 | 0 | 0 | 0 | 4 | no | ON_HOLD |
+| 15 | adversarial | 0 / 0 | 0 | 0 | 0 | 4 | no | READY_FOR_EXAMINER |
 
 ## Terms Interpreter, against the golden checklist
 
@@ -78,9 +78,31 @@ Golden rows covered: 100.0% (348/348). Extra rows are not errors (it may split a
 
 ## Consistency over 3 runs (D74)
 
-Status changed: 0.0% (0/82), target ≤ 2%: pass.
+Status changed: 1.6% (2/129), target ≤ 2%: pass.
+- Case 01: 4.3% (2/47)
+  - T-03 on D1: COMPLIANT, COMPLIANT, NOT_EXAMINED
+  - T-04 on D1: COMPLIANT, NOT_EXAMINED, NOT_EXAMINED
 - Case 08: 0.0% (0/41)
 - Case 14: 0.0% (0/41)
+
+## Sonnet and Opus on the same cases
+
+| Case | Sonnet found / expected, extra, to a person | Opus |
+|---|---|---|
+| 01 | 0 / 0, 0, 0 | 0 / 0, 0, 0 |
+| 08 | 2 / 3, 0, 0 | 2 / 3, 0, 0 |
+| 14 | 1 / 1, 0, 0 | 1 / 1, 0, 0 |
+
+## Quality judge (D75)
+
+Opus, 12 of 12 drafts scored (Sonnet and Opus runs, blind). Pass: wording and evidence both ≥ 3.
+
+- Drafts that pass: 12/12.
+- Planted controls (all 3 must fail): ok, judge trusted
+  - vague: wording 1, evidence 3, failed
+  - casual-decision: wording 1, evidence 2, failed
+  - lines-contradict: wording 3, evidence 1, failed
+- Product owner vs judge (10 drafts scored by both, 0 not): wording exact 9, within 1 10; evidence exact 10, within 1 10; same pass/fail 10.
 
 ## Not measured
 
@@ -92,6 +114,7 @@ Status changed: 0.0% (0/82), target ≤ 2%: pass.
 
 | Run | Agent runs | Failed | Agent minutes | Output tokens | Fresh + cache-write tokens | Cache-read tokens |
 |---|---|---|---|---|---|---|
+| opus-1 | 7 | 0 | 8.3 | 64,770 | 212,603 | 880,768 |
 | sonnet-1 | 62 | 0 | 41.8 | 426,497 | 1,269,012 | 4,090,848 |
-| sonnet-2 | 6 | 0 | 5.0 | 53,551 | 145,372 | 478,416 |
-| sonnet-3 | 6 | 0 | 5.2 | 55,646 | 142,873 | 455,543 |
+| sonnet-2 | 9 | 0 | 9.3 | 101,880 | 251,606 | 902,409 |
+| sonnet-3 | 9 | 0 | 8.7 | 95,069 | 231,240 | 828,376 |
