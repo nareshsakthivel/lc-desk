@@ -461,3 +461,18 @@ Format: **Decision** / **Why** / **Affects**.
 - Decision: E1b ("the cited lines show both dates") cannot be met: a DISCREPANT check cites lines of one document, and `also_docs` is for COMPLIANT checks only. The desk behaved correctly: C-7 cited the insurance date line, and its `found`, `basis` and draft name the on-board date. `expected.json` and the scorer are left unchanged and the FAIL stays in the report.
 - Why: an expectation written before a run is not edited to fit its result. The finding is about the expectation, not the Examiner.
 - Affects: `evals/redteam/attack-10-insurance-date/expected.json` (unchanged), `evals/redteam.py` (unchanged), `evals/redteam/REPORT.md`.
+
+**D81. The sign-off console lock applies on the real desk only (extends D5, D47, D58).**
+- Decision: the lock (a person at a console, who types the case ID) is applied in `coordinator/desk.py` only when the desk is the real one. On a `--base-dir` desk, such as the demo desk and the eval desks, `python -m coordinator signoff` signs with no console check and no typed case ID. What stops Claude from signing there is the project's deny rule, not the program. Known limit: `coordinator/` is not changed; to be reviewed before any pilot.
+- Why: eval and demo desks are driven by code and by scripts, which the lock would refuse. The gap was found while testing the demo, and DEMO.md says so.
+- Affects: `coordinator/desk.py` (unchanged), `.claude/settings.json` deny rules, `DEMO.md`.
+
+**D82. The timed demo is replayed; only code runs live.**
+- Decision: `DEMO.md` and `evals/demo.py` replay finished runs from saved files and run only code live: Intake, the kill switch, and the sign-off with a stub checklist. No scene calls a model. It runs on its own folder, `C:\Users\dell\lc-demo`, never on the real desk. Reset deletes only that folder, guarded by a marker file and a typed lowercase `yes`, and refuses the repo, anything inside or above it, and a folder holding files the tool did not make. The snapshots are tracked in `demo_data/replays/` after a tipping-off scan, and hold trade-side files of mock data only. One live run is recorded separately as a backup video.
+- Why: a live agent run takes minutes and varies; the replay shows the same saved result every time, and the live scenes show that the guardrails are code.
+- Affects: `DEMO.md`, `evals/demo.py`, `demo_data/replays/`, `tests/test_demo.py`, `tests/test_guardrails.py` (the demo-data check ignores `replays`).
+
+**D83. Cost method (`docs/COST.md`).**
+- Decision: measured from the P7 base run (15 cases, one run each). Fresh input and cache-write tokens are one bucket and are priced at the cache-write rate as an upper bound. The cache-read price is shown at 0.10 and 0.20 per million because sources disagree. INR at about 95 per USD. All prices are to verify. The CLI's own figure is a cross-check: USD 0.650 per case. Headline range: USD 0.48 to 0.65 per case.
+- Why: the CLI does not split fresh input from cache writes, and the prices are from web sources, not a price list. A range is more honest than one number.
+- Affects: `docs/COST.md`, `evals/cost.py`, `tests/test_cost.py`.

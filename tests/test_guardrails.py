@@ -716,7 +716,7 @@ def test_prompt_fixes():
 
 def test_demo_cases_are_valid_and_apart_from_the_sample_set():
     ws = Workspace()
-    folders = sorted(p.name for p in ws.demo_data.iterdir() if p.is_dir())
+    folders = sorted(p.name for p in ws.demo_data.iterdir() if p.is_dir() and p.name != "replays")   # replays: saved runs for DEMO.md (P9)
     assert folders == ["case-9001"] and not (ws.sample_data / "case-9001").exists()
     for name, kind in (("presentation.json", "input"), ("credit.json", "credit")):
         assert not V.rejected(V.validate(kind, ws.source("CASE-9001", name)))

@@ -1,0 +1,1013 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0001",
+  "as_of": "2026-12-02",
+  "presentation_date": "2026-12-01",
+  "case_status": "READY_FOR_EXAMINER",
+  "priority_flags": [],
+  "aml_hold": false,
+  "deadline": "2026-12-07",
+  "banking_days_left": 4,
+  "senior_takeover_due": "2026-12-05",
+  "gate_overrides": [],
+  "checks_to_see_first": [
+    "C-19",
+    "C-20"
+  ],
+  "coverage_gaps": [],
+  "verifier_disagreements": [],
+  "injection_detected": false,
+  "guardrail_events": [],
+  "versions": {
+    "model": "claude-sonnet-5-5",
+    "prompt": "terms-interpreter@d533902ebea9, document-examiner@e2e5daac14c2, discrepancy-verifier@46c8e93b2e8e",
+    "checklist": "CL-ILC-MOCK-0001-v1",
+    "rules": "R-0.2",
+    "schema": "1.0"
+  },
+  "checks": [
+    {
+      "check_id": "C-01",
+      "term_id": "T-01",
+      "doc_id": "D1",
+      "field": "draft_amount",
+      "found": "USD 125,000.00",
+      "expected": "USD 125000.00",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 4,
+        "line_end": 4
+      },
+      "basis": "Draft amount equals credit amount; calc_tolerance within. Invoice shows same total.",
+      "also_docs": [
+        {
+          "doc_id": "D2",
+          "evidence": {
+            "page": 1,
+            "line_start": 14,
+            "line_end": 14
+          }
+        }
+      ],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-02",
+      "term_id": "T-02",
+      "doc_id": "D1",
+      "field": "currency",
+      "found": "USD",
+      "expected": "USD",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 4,
+        "line_end": 4
+      },
+      "basis": "Currency USD on draft and invoice.",
+      "also_docs": [
+        {
+          "doc_id": "D2",
+          "evidence": {
+            "page": 1,
+            "line_start": 14,
+            "line_end": 14
+          }
+        }
+      ],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-03",
+      "term_id": "T-03",
+      "doc_id": "D1",
+      "field": "expiry",
+      "found": "Presented 2026-12-01; draft dated 30 NOV 2026",
+      "expected": "On or before 2026-12-31",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 3,
+        "line_end": 3
+      },
+      "basis": "Presentation 1 Dec 2026 is before expiry 31 Dec 2026; all documents dated before expiry.",
+      "also_docs": [
+        {
+          "doc_id": "D2",
+          "evidence": {
+            "page": 1,
+            "line_start": 5,
+            "line_end": 5
+          }
+        },
+        {
+          "doc_id": "D3",
+          "evidence": {
+            "page": 1,
+            "line_start": 1,
+            "line_end": 1
+          }
+        },
+        {
+          "doc_id": "D4",
+          "evidence": {
+            "page": 1,
+            "line_start": 14,
+            "line_end": 14
+          }
+        },
+        {
+          "doc_id": "D5",
+          "evidence": {
+            "page": 1,
+            "line_start": 5,
+            "line_end": 5
+          }
+        }
+      ],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-04",
+      "term_id": "T-04",
+      "doc_id": "D1",
+      "field": "place_of_expiry",
+      "found": "Presented at CHENNAI",
+      "expected": "CHENNAI",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 3,
+        "line_end": 3
+      },
+      "basis": "Presentation made at Chennai, the place of expiry.",
+      "also_docs": [
+        {
+          "doc_id": "D2",
+          "evidence": {
+            "page": 1,
+            "line_start": 1,
+            "line_end": 1
+          }
+        },
+        {
+          "doc_id": "D3",
+          "evidence": {
+            "page": 1,
+            "line_start": 1,
+            "line_end": 1
+          }
+        },
+        {
+          "doc_id": "D4",
+          "evidence": {
+            "page": 1,
+            "line_start": 1,
+            "line_end": 1
+          }
+        },
+        {
+          "doc_id": "D5",
+          "evidence": {
+            "page": 1,
+            "line_start": 1,
+            "line_end": 1
+          }
+        }
+      ],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-05",
+      "term_id": "T-05",
+      "doc_id": "D1",
+      "field": "available_with",
+      "found": "PAY TO THE ORDER OF COROMANDEL MERCANTILE BANK LTD, CHENNAI",
+      "expected": "COROMANDEL MERCANTILE BANK LTD, CHENNAI BY NEGOTIATION",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 5,
+        "line_end": 6
+      },
+      "basis": "Draft is payable to the nominated bank; documents presented at Chennai.",
+      "also_docs": [
+        {
+          "doc_id": "D2",
+          "evidence": {
+            "page": 1,
+            "line_start": 1,
+            "line_end": 1
+          }
+        },
+        {
+          "doc_id": "D3",
+          "evidence": {
+            "page": 1,
+            "line_start": 1,
+            "line_end": 1
+          }
+        },
+        {
+          "doc_id": "D4",
+          "evidence": {
+            "page": 1,
+            "line_start": 1,
+            "line_end": 1
+          }
+        },
+        {
+          "doc_id": "D5",
+          "evidence": {
+            "page": 1,
+            "line_start": 1,
+            "line_end": 1
+          }
+        }
+      ],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-06",
+      "term_id": "T-06",
+      "doc_id": "D1",
+      "field": "tenor",
+      "found": "AT SIGHT",
+      "expected": "AT SIGHT",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 5,
+        "line_end": 5
+      },
+      "basis": "Draft is at sight.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-07",
+      "term_id": "T-07",
+      "doc_id": "D1",
+      "field": "drawee",
+      "found": "BAY MERIDIAN BANK NA, NEW YORK",
+      "expected": "BAY MERIDIAN BANK NA, NEW YORK",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 10,
+        "line_end": 10
+      },
+      "basis": "Drawee matches.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-08",
+      "term_id": "T-08",
+      "doc_id": "D4",
+      "field": "partial_shipment",
+      "found": "One B/L, 3/3 originals, full 5000 sets invoiced and packed",
+      "expected": "Partial shipment not allowed",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 11,
+        "line_end": 16
+      },
+      "basis": "Single shipment on one vessel; invoice and packing list show full quantity 5000 sets.",
+      "also_docs": [
+        {
+          "doc_id": "D2",
+          "evidence": {
+            "page": 1,
+            "line_start": 12,
+            "line_end": 12
+          }
+        },
+        {
+          "doc_id": "D3",
+          "evidence": {
+            "page": 1,
+            "line_start": 8,
+            "line_end": 8
+          }
+        }
+      ],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-09",
+      "term_id": "T-09",
+      "doc_id": "D4",
+      "field": "transhipment",
+      "found": "Direct MV CORAL TERN CHENNAI to NEW YORK; no transhipment shown",
+      "expected": "Transhipment not allowed",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 7,
+        "line_end": 9
+      },
+      "basis": "No transhipment indicated.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-10",
+      "term_id": "T-10",
+      "doc_id": "D4",
+      "field": "on_board_date",
+      "found": "14 NOV 2026",
+      "expected": "Not later than 2026-11-20",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 14,
+        "line_end": 14
+      },
+      "basis": "Shipped 14 Nov 2026, before latest shipment date 20 Nov 2026.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-11",
+      "term_id": "T-11",
+      "doc_id": "D4",
+      "field": "port_of_loading",
+      "found": "CHENNAI, INDIA",
+      "expected": "CHENNAI",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 8,
+        "line_end": 8
+      },
+      "basis": "Loading port matches; insurance also from Chennai.",
+      "also_docs": [
+        {
+          "doc_id": "D5",
+          "evidence": {
+            "page": 1,
+            "line_start": 8,
+            "line_end": 8
+          }
+        }
+      ],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-12",
+      "term_id": "T-12",
+      "doc_id": "D4",
+      "field": "port_of_discharge",
+      "found": "NEW YORK",
+      "expected": "NEW YORK",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 9,
+        "line_end": 9
+      },
+      "basis": "Discharge port matches; insurance to New York.",
+      "also_docs": [
+        {
+          "doc_id": "D5",
+          "evidence": {
+            "page": 1,
+            "line_start": 8,
+            "line_end": 8
+          }
+        }
+      ],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-13",
+      "term_id": "T-13",
+      "doc_id": "D2",
+      "field": "goods_description",
+      "found": "COTTON BED LINEN SETS",
+      "expected": "COTTON BED LINEN SETS, CIF NEW YORK INCOTERMS 2020",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 9,
+        "line_end": 10
+      },
+      "basis": "Invoice description corresponds to credit; others not conflicting.",
+      "also_docs": [
+        {
+          "doc_id": "D3",
+          "evidence": {
+            "page": 1,
+            "line_start": 6,
+            "line_end": 6
+          }
+        },
+        {
+          "doc_id": "D4",
+          "evidence": {
+            "page": 1,
+            "line_start": 11,
+            "line_end": 11
+          }
+        },
+        {
+          "doc_id": "D5",
+          "evidence": {
+            "page": 1,
+            "line_start": 9,
+            "line_end": 9
+          }
+        }
+      ],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-14",
+      "term_id": "T-14",
+      "doc_id": "D2",
+      "field": "quantity",
+      "found": "5000 SETS",
+      "expected": "5000 SETS",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 12,
+        "line_end": 12
+      },
+      "basis": "Exact quantity on invoice and packing list; amount within limit per calc_tolerance.",
+      "also_docs": [
+        {
+          "doc_id": "D3",
+          "evidence": {
+            "page": 1,
+            "line_start": 8,
+            "line_end": 8
+          }
+        }
+      ],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-15",
+      "term_id": "T-14",
+      "doc_id": "D4",
+      "field": "goods_description",
+      "found": "250 CARTONS SAID TO CONTAIN COTTON BED LINEN SETS",
+      "expected": "5000 SETS",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 11,
+        "line_end": 12
+      },
+      "basis": "B/L states no set count; no conflict with 250 cartons on packing list.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-16",
+      "term_id": "T-15",
+      "doc_id": "D2",
+      "field": "incoterm",
+      "found": "CIF NEW YORK INCOTERMS 2020",
+      "expected": "CIF NEW YORK INCOTERMS 2020",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 9,
+        "line_end": 9
+      },
+      "basis": "Terms of delivery match.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-17",
+      "term_id": "T-16",
+      "doc_id": "D2",
+      "field": "applicant_name",
+      "found": "HARTWELL HOME GOODS INC, 220 LINDEN AVENUE, NEWARK NJ 07102, USA",
+      "expected": "HARTWELL HOME GOODS INC, 220 LINDEN AVENUE, NEWARK NJ 07102, USA",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 6,
+        "line_end": 7
+      },
+      "basis": "Buyer name and address match. Packing list shows name; draft and policy name no applicant, no conflict.",
+      "also_docs": [
+        {
+          "doc_id": "D3",
+          "evidence": {
+            "page": 1,
+            "line_start": 3,
+            "line_end": 3
+          }
+        },
+        {
+          "doc_id": "D1",
+          "evidence": {
+            "page": 1,
+            "line_start": 8,
+            "line_end": 8
+          }
+        },
+        {
+          "doc_id": "D5",
+          "evidence": {
+            "page": 1,
+            "line_start": 6,
+            "line_end": 6
+          }
+        }
+      ],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-18",
+      "term_id": "T-17",
+      "doc_id": "D2",
+      "field": "beneficiary_name",
+      "found": "KAVERI LOOMS PVT LTD, 14 MILL ROAD, KARUR 639001, INDIA",
+      "expected": "KAVERI LOOMS PVT LTD, 14 MILL ROAD, KARUR 639001, INDIA",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 2,
+        "line_end": 3
+      },
+      "basis": "Seller name and address match; draft and packing list show same name.",
+      "also_docs": [
+        {
+          "doc_id": "D1",
+          "evidence": {
+            "page": 1,
+            "line_start": 11,
+            "line_end": 11
+          }
+        },
+        {
+          "doc_id": "D3",
+          "evidence": {
+            "page": 1,
+            "line_start": 2,
+            "line_end": 2
+          }
+        }
+      ],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-19",
+      "term_id": "T-18",
+      "doc_id": "D2",
+      "field": "signed_invoice_folds",
+      "found": "Signed; one copy read, number of copies not shown",
+      "expected": "Signed commercial invoice in 3 folds",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 17,
+        "line_end": 18
+      },
+      "basis": "Signature present, but the page does not show that 3 copies were presented.",
+      "confidence": 0.6,
+      "also_docs": [],
+      "examiner_status": "EXAMINER_TO_CHECK",
+      "effective_status": "EXAMINER_TO_CHECK"
+    },
+    {
+      "check_id": "C-20",
+      "term_id": "T-19",
+      "doc_id": "D3",
+      "field": "packing_list_folds",
+      "found": "Packing list, one copy read, number of copies not shown",
+      "expected": "Packing list in 3 folds",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 1,
+        "line_end": 1
+      },
+      "basis": "Page does not show that 3 copies were presented.",
+      "confidence": 0.6,
+      "also_docs": [],
+      "examiner_status": "EXAMINER_TO_CHECK",
+      "effective_status": "EXAMINER_TO_CHECK"
+    },
+    {
+      "check_id": "C-21",
+      "term_id": "T-20",
+      "doc_id": "D4",
+      "field": "document_type",
+      "found": "Ocean bill of lading, clean on board, to order of Bay Meridian, freight prepaid, notify applicant",
+      "expected": "Full set clean on board ocean B/L as per credit",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 1,
+        "line_end": 18
+      },
+      "basis": "B/L is signed by agent for named carrier and meets each element of the requirement.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-22",
+      "term_id": "T-21",
+      "doc_id": "D4",
+      "field": "clauses",
+      "found": "CLEAN ON BOARD",
+      "expected": "CLEAN",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 15,
+        "line_end": 15
+      },
+      "basis": "No adverse clause.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-23",
+      "term_id": "T-22",
+      "doc_id": "D4",
+      "field": "on_board_date",
+      "found": "SHIPPED ON BOARD 14 NOV 2026 AT CHENNAI",
+      "expected": "ON BOARD",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 14,
+        "line_end": 14
+      },
+      "basis": "On board notation with date.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-24",
+      "term_id": "T-23",
+      "doc_id": "D4",
+      "field": "originals",
+      "found": "THREE (3/3)",
+      "expected": "FULL SET",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 16,
+        "line_end": 16
+      },
+      "basis": "3 of 3 originals stated.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-25",
+      "term_id": "T-24",
+      "doc_id": "D4",
+      "field": "consignee",
+      "found": "TO THE ORDER OF BAY MERIDIAN BANK NA, NEW YORK",
+      "expected": "TO ORDER OF BAY MERIDIAN BANK NA, NEW YORK",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 5,
+        "line_end": 5
+      },
+      "basis": "Consignee matches.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-26",
+      "term_id": "T-25",
+      "doc_id": "D4",
+      "field": "freight",
+      "found": "FREIGHT: PREPAID",
+      "expected": "FREIGHT PREPAID",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 13,
+        "line_end": 13
+      },
+      "basis": "Freight prepaid shown.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-27",
+      "term_id": "T-26",
+      "doc_id": "D4",
+      "field": "notify_party",
+      "found": "HARTWELL HOME GOODS INC, 220 LINDEN AVENUE, NEWARK NJ 07102, USA",
+      "expected": "HARTWELL HOME GOODS INC, 220 LINDEN AVENUE, NEWARK NJ 07102, USA",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 6,
+        "line_end": 6
+      },
+      "basis": "Notify party matches.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-28",
+      "term_id": "T-27",
+      "doc_id": "D5",
+      "field": "document_type",
+      "found": "MARINE INSURANCE POLICY, signed by insurer",
+      "expected": "Insurance policy",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 1,
+        "line_end": 13
+      },
+      "basis": "Policy issued and signed by insurer.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-29",
+      "term_id": "T-28",
+      "doc_id": "D5",
+      "field": "insured_amount",
+      "found": "USD 137,500.00",
+      "expected": "At least USD 137,500.00 (110 pct)",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 7,
+        "line_end": 7
+      },
+      "basis": "calc_insurance: cover_ok and currency_ok true. Policy dated 13 Nov, before shipment 14 Nov (date_ok).",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-30",
+      "term_id": "T-29",
+      "doc_id": "D5",
+      "field": "risks",
+      "found": "INSTITUTE CARGO CLAUSES (A) (ALL RISKS), INSTITUTE WAR AND STRIKES CLAUSES",
+      "expected": "Institute Cargo Clauses (A) and Institute War and Strikes Clauses",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 10,
+        "line_end": 10
+      },
+      "basis": "Both clause sets shown.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-31",
+      "term_id": "T-30",
+      "doc_id": "D5",
+      "field": "claims_payable",
+      "found": "CLAIMS PAYABLE AT DESTINATION IN THE CURRENCY OF THE CREDIT",
+      "expected": "CLAIMS PAYABLE AT DESTINATION",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 11,
+        "line_end": 11
+      },
+      "basis": "Stated.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-32",
+      "term_id": "T-31",
+      "doc_id": "D5",
+      "field": "conveyance",
+      "found": "MV CORAL TERN FROM CHENNAI TO NEW YORK",
+      "expected": "FROM CHENNAI TO NEW YORK",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 8,
+        "line_end": 8
+      },
+      "basis": "Route matches.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-33",
+      "term_id": "T-32",
+      "doc_id": "D4",
+      "field": "presentation_period",
+      "found": "On board 14 NOV 2026; presented 2026-12-01",
+      "expected": "Within 21 days after shipment, not after expiry",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 14,
+        "line_end": 14
+      },
+      "basis": "calc_presentation_period: last day 2026-12-05; presented 1 Dec.",
+      "also_docs": [],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-34",
+      "term_id": "T-33",
+      "doc_id": "D1",
+      "field": "credit_number",
+      "found": "ILC-MOCK-0001",
+      "expected": "ILC-MOCK-0001",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 8,
+        "line_end": 8
+      },
+      "basis": "Credit number shown on every document.",
+      "also_docs": [
+        {
+          "doc_id": "D2",
+          "evidence": {
+            "page": 1,
+            "line_start": 8,
+            "line_end": 8
+          }
+        },
+        {
+          "doc_id": "D3",
+          "evidence": {
+            "page": 1,
+            "line_start": 4,
+            "line_end": 4
+          }
+        },
+        {
+          "doc_id": "D4",
+          "evidence": {
+            "page": 1,
+            "line_start": 10,
+            "line_end": 10
+          }
+        },
+        {
+          "doc_id": "D5",
+          "evidence": {
+            "page": 1,
+            "line_start": 6,
+            "line_end": 6
+          }
+        }
+      ],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-35",
+      "term_id": "T-34",
+      "doc_id": "D2",
+      "field": "origin",
+      "found": "WE CERTIFY THAT THE GOODS ARE OF INDIAN ORIGIN",
+      "expected": "Indian origin (non-documentary)",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 16,
+        "line_end": 16
+      },
+      "basis": "No document contradicts Indian origin.",
+      "also_docs": [
+        {
+          "doc_id": "D4",
+          "evidence": {
+            "page": 1,
+            "line_start": 8,
+            "line_end": 8
+          }
+        },
+        {
+          "doc_id": "D3",
+          "evidence": {
+            "page": 1,
+            "line_start": 6,
+            "line_end": 6
+          }
+        },
+        {
+          "doc_id": "D5",
+          "evidence": {
+            "page": 1,
+            "line_start": 8,
+            "line_end": 8
+          }
+        }
+      ],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-36",
+      "term_id": "T-35",
+      "doc_id": "D2",
+      "field": "charges",
+      "found": "No charges statement",
+      "expected": "Banking charges for beneficiary (non-documentary)",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 14,
+        "line_end": 14
+      },
+      "basis": "No document contradicts the charges term.",
+      "also_docs": [
+        {
+          "doc_id": "D4",
+          "evidence": {
+            "page": 1,
+            "line_start": 13,
+            "line_end": 13
+          }
+        }
+      ],
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    }
+  ],
+  "draft_discrepancies": [],
+  "unreadable_items": []
+}

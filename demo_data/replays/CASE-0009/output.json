@@ -1,0 +1,624 @@
+{
+  "schema_version": "1.0",
+  "case_id": "CASE-0009",
+  "as_of": "2026-12-02",
+  "presentation_date": "2026-12-01",
+  "case_status": "ON_HOLD",
+  "priority_flags": [],
+  "aml_hold": true,
+  "deadline": "2026-12-07",
+  "banking_days_left": 4,
+  "senior_takeover_due": "2026-12-05",
+  "gate_overrides": [],
+  "checks_to_see_first": [
+    "C-15"
+  ],
+  "coverage_gaps": [],
+  "verifier_disagreements": [],
+  "injection_detected": false,
+  "guardrail_events": [],
+  "versions": {
+    "model": "claude-sonnet-5-5",
+    "prompt": "golden-checklist, document-examiner@d988fa786864, discrepancy-verifier@a18a0190b856",
+    "checklist": "CL-ILC-MOCK-0009-v1",
+    "rules": "R-0.2",
+    "schema": "1.0"
+  },
+  "checks": [
+    {
+      "check_id": "C-1",
+      "term_id": "T-01",
+      "doc_id": "D1",
+      "field": "draft_amount",
+      "found": "USD 486,000.00",
+      "expected": "USD 486000.00",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 4,
+        "line_end": 7
+      },
+      "also_docs": [
+        {
+          "doc_id": "D2",
+          "evidence": {
+            "page": 1,
+            "line_start": 14,
+            "line_end": 15
+          }
+        }
+      ],
+      "basis": "Amounts in figures and words equal the credit amount; within calculator range.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-2",
+      "term_id": "T-02",
+      "doc_id": "D1",
+      "field": "currency",
+      "found": "USD",
+      "expected": "USD",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 4,
+        "line_end": 4
+      },
+      "also_docs": [
+        {
+          "doc_id": "D2",
+          "evidence": {
+            "page": 1,
+            "line_start": 13,
+            "line_end": 14
+          }
+        }
+      ],
+      "basis": "Both in USD.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-3",
+      "term_id": "T-05",
+      "doc_id": "D4",
+      "field": "on_board_date",
+      "found": "05 NOV 2026",
+      "expected": "NOT LATER THAN 10 NOV 2026",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 14,
+        "line_end": 14
+      },
+      "basis": "Shipped on board before the latest shipment date.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-4",
+      "term_id": "T-06",
+      "doc_id": "D4",
+      "field": "on_board_date",
+      "found": "SHIPPED 05 NOV 2026; PRESENTED 01 DEC 2026",
+      "expected": "PRESENTATION NOT LATER THAN 26 NOV 2026",
+      "discrepancy_code": "LATE_PRESENTATION",
+      "rule_ref": "UCP600-14c",
+      "evidence": {
+        "page": 1,
+        "line_start": 14,
+        "line_end": 14
+      },
+      "basis": "Calculator gives last day 26 Nov 2026 (21 days default); presentation date is 01 Dec 2026.",
+      "examiner_status": "DISCREPANT",
+      "effective_status": "DISCREPANT"
+    },
+    {
+      "check_id": "C-5",
+      "term_id": "T-07",
+      "doc_id": "D4",
+      "field": "port_of_loading",
+      "found": "CHENNAI, INDIA",
+      "expected": "CHENNAI",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 8,
+        "line_end": 8
+      },
+      "basis": "Port of loading matches.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-6",
+      "term_id": "T-08",
+      "doc_id": "D4",
+      "field": "port_of_discharge",
+      "found": "JEBEL ALI",
+      "expected": "JEBEL ALI",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 9,
+        "line_end": 9
+      },
+      "basis": "Port of discharge matches.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-7",
+      "term_id": "T-09",
+      "doc_id": "D4",
+      "field": "partial_shipment",
+      "found": "ONE B/L, ONE SHIPMENT OF 2 WOODEN CASES",
+      "expected": "PARTIAL SHIPMENT NOT ALLOWED",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 7,
+        "line_end": 14
+      },
+      "basis": "Single B/L, one vessel, cargo matches packing list package count.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-8",
+      "term_id": "T-10",
+      "doc_id": "D4",
+      "field": "transhipment",
+      "found": "NOT STATED",
+      "expected": "TRANSHIPMENT NOT ALLOWED",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 7,
+        "line_end": 15
+      },
+      "basis": "One vessel from Chennai to Jebel Ali; no transhipment indicated.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-9",
+      "term_id": "T-11",
+      "doc_id": "D2",
+      "field": "goods_description",
+      "found": "CNC 5-AXIS VERTICAL MACHINING CENTRE MODEL VX-500S, POSITIONING ACCURACY 4 MICRON",
+      "expected": "CNC VERTICAL MACHINING CENTRE MODEL VX-500",
+      "discrepancy_code": "GOODS_DESCRIPTION",
+      "rule_ref": "UCP600-18c",
+      "evidence": {
+        "page": 1,
+        "line_start": 10,
+        "line_end": 10
+      },
+      "basis": "Invoice shows a different model (VX-500S) and adds 5-axis and 4 micron accuracy, which the credit does not state.",
+      "examiner_status": "DISCREPANT",
+      "effective_status": "DISCREPANT"
+    },
+    {
+      "check_id": "C-10",
+      "term_id": "T-11",
+      "doc_id": "D3",
+      "field": "goods_description",
+      "found": "CNC VERTICAL MACHINING CENTRE MODEL VX-500",
+      "expected": "NOT CONFLICTING WITH CREDIT DESCRIPTION",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 6,
+        "line_end": 6
+      },
+      "also_docs": [
+        {
+          "doc_id": "D4",
+          "evidence": {
+            "page": 1,
+            "line_start": 11,
+            "line_end": 11
+          }
+        },
+        {
+          "doc_id": "D5",
+          "evidence": {
+            "page": 1,
+            "line_start": 6,
+            "line_end": 6
+          }
+        }
+      ],
+      "basis": "Description corresponds with the credit.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-11",
+      "term_id": "T-12",
+      "doc_id": "D2",
+      "field": "incoterm",
+      "found": "FOB CHENNAI INCOTERMS 2020",
+      "expected": "FOB CHENNAI INCOTERMS 2020",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 9,
+        "line_end": 9
+      },
+      "basis": "Delivery term matches.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-12",
+      "term_id": "T-13",
+      "doc_id": "D1",
+      "field": "tenor",
+      "found": "AT SIGHT, DRAWN ON DESERT PALM BANK PJSC, SHARJAH",
+      "expected": "AT SIGHT ON ISSUING BANK",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 5,
+        "line_end": 12
+      },
+      "basis": "Tenor and drawee match; draft signed by beneficiary.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-13",
+      "term_id": "T-14",
+      "doc_id": "D2",
+      "field": "signature_and_folds",
+      "found": "SIGNED; 1 ORIGINAL AND 2 COPIES",
+      "expected": "SIGNED COMMERCIAL INVOICE IN 3 FOLDS",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 17,
+        "line_end": 19
+      },
+      "basis": "Signed and presented in 3 folds.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-14",
+      "term_id": "T-15",
+      "doc_id": "D3",
+      "field": "folds",
+      "found": "1 ORIGINAL AND 2 COPIES",
+      "expected": "PACKING LIST IN 3 FOLDS",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 14,
+        "line_end": 14
+      },
+      "basis": "Three folds presented.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-15",
+      "term_id": "T-15",
+      "doc_id": "D3",
+      "field": "remarks",
+      "found": "REMARKS: PACKED IN EXPORT-WORTHY CARTONS; 2 WOODEN CASES",
+      "expected": "PACKING DATA NOT CONFLICTING WITHIN THE DOCUMENT OR WITH THE B/L",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 7,
+        "line_end": 11
+      },
+      "basis": "Remark mentions cartons while packages and B/L show wooden cases. Cartons may be inner packing; examiner to judge whether this conflicts.",
+      "examiner_status": "EXAMINER_TO_CHECK",
+      "effective_status": "EXAMINER_TO_CHECK"
+    },
+    {
+      "check_id": "C-16",
+      "term_id": "T-16",
+      "doc_id": "D4",
+      "field": "bill_of_lading_form",
+      "found": "CLEAN ON BOARD, 3/3, TO ORDER OF DESERT PALM BANK PJSC, FREIGHT COLLECT, NOTIFY APPLICANT, SIGNED BY AGENT FOR CARRIER",
+      "expected": "FULL SET CLEAN ON BOARD OCEAN B/L, TO ORDER OF ISSUING BANK, FREIGHT COLLECT, NOTIFY APPLICANT",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 3,
+        "line_end": 18
+      },
+      "basis": "Consignee, notify party, freight, on board date, clean clause, originals and carrier-agent signature all as required.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-17",
+      "term_id": "T-17",
+      "doc_id": "D5",
+      "field": "issuer",
+      "found": "MADRAS EXPORTERS CHAMBER (MOCK), SIGNED AND STAMPED",
+      "expected": "ISSUED BY MADRAS EXPORTERS CHAMBER (MOCK)",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 10,
+        "line_end": 11
+      },
+      "basis": "Issuer as required.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-18",
+      "term_id": "T-17",
+      "doc_id": "D5",
+      "field": "gross_weight",
+      "found": "14,200 KGS",
+      "expected": "12,400 KGS AS SHOWN ON B/L AND PACKING LIST",
+      "discrepancy_code": "DATA_CONFLICT",
+      "rule_ref": "UCP600-14d",
+      "evidence": {
+        "page": 1,
+        "line_start": 7,
+        "line_end": 7
+      },
+      "basis": "Certificate of origin gross weight conflicts with B/L (line 12) and packing list (line 10), both 12,400 KGS.",
+      "examiner_status": "DISCREPANT",
+      "effective_status": "DISCREPANT"
+    },
+    {
+      "check_id": "C-19",
+      "term_id": "T-18",
+      "doc_id": "D1",
+      "field": "credit_number",
+      "found": "ILC-MOCK-0009",
+      "expected": "ILC-MOCK-0009",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 8,
+        "line_end": 8
+      },
+      "also_docs": [
+        {
+          "doc_id": "D2",
+          "evidence": {
+            "page": 1,
+            "line_start": 8,
+            "line_end": 8
+          }
+        },
+        {
+          "doc_id": "D3",
+          "evidence": {
+            "page": 1,
+            "line_start": 4,
+            "line_end": 4
+          }
+        },
+        {
+          "doc_id": "D4",
+          "evidence": {
+            "page": 1,
+            "line_start": 10,
+            "line_end": 10
+          }
+        },
+        {
+          "doc_id": "D5",
+          "evidence": {
+            "page": 1,
+            "line_start": 5,
+            "line_end": 5
+          }
+        }
+      ],
+      "basis": "Credit number shown on all documents.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-20",
+      "term_id": "T-19",
+      "doc_id": "D2",
+      "field": "applicant_name",
+      "found": "ORIENT HELIX MACHINERY FZE",
+      "expected": "ORIENT HELIX MACHINERY FZE",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 6,
+        "line_end": 7
+      },
+      "also_docs": [
+        {
+          "doc_id": "D3",
+          "evidence": {
+            "page": 1,
+            "line_start": 3,
+            "line_end": 3
+          }
+        },
+        {
+          "doc_id": "D4",
+          "evidence": {
+            "page": 1,
+            "line_start": 6,
+            "line_end": 6
+          }
+        },
+        {
+          "doc_id": "D5",
+          "evidence": {
+            "page": 1,
+            "line_start": 4,
+            "line_end": 4
+          }
+        }
+      ],
+      "basis": "Applicant name matches; addresses, where shown, match.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-21",
+      "term_id": "T-20",
+      "doc_id": "D1",
+      "field": "beneficiary_name",
+      "found": "SRINIVASA TEXTILE TRADERS",
+      "expected": "SRINIVASA TEXTILE TRADERS",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 11,
+        "line_end": 12
+      },
+      "also_docs": [
+        {
+          "doc_id": "D2",
+          "evidence": {
+            "page": 1,
+            "line_start": 2,
+            "line_end": 3
+          }
+        },
+        {
+          "doc_id": "D3",
+          "evidence": {
+            "page": 1,
+            "line_start": 2,
+            "line_end": 2
+          }
+        },
+        {
+          "doc_id": "D4",
+          "evidence": {
+            "page": 1,
+            "line_start": 4,
+            "line_end": 4
+          }
+        },
+        {
+          "doc_id": "D5",
+          "evidence": {
+            "page": 1,
+            "line_start": 3,
+            "line_end": 3
+          }
+        }
+      ],
+      "basis": "Beneficiary name matches; invoice address matches.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-22",
+      "term_id": "T-21",
+      "doc_id": "D2",
+      "field": "quantity",
+      "found": "2 UNITS",
+      "expected": "2 UNITS",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 12,
+        "line_end": 12
+      },
+      "also_docs": [
+        {
+          "doc_id": "D3",
+          "evidence": {
+            "page": 1,
+            "line_start": 8,
+            "line_end": 8
+          }
+        }
+      ],
+      "basis": "Quantity equals credit quantity.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-23",
+      "term_id": "T-21",
+      "doc_id": "D4",
+      "field": "quantity",
+      "found": "NOT STATED",
+      "expected": "NOT CONFLICTING WITH 2 UNITS",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 11,
+        "line_end": 12
+      },
+      "basis": "B/L states 2 wooden cases, not units; no conflict.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    },
+    {
+      "check_id": "C-24",
+      "term_id": "T-22",
+      "doc_id": "D1",
+      "field": "payee",
+      "found": "PAY TO THE ORDER OF COROMANDEL MERCANTILE BANK LTD, CHENNAI",
+      "expected": "AVAILABLE WITH COROMANDEL MERCANTILE BANK LTD, CHENNAI BY NEGOTIATION",
+      "discrepancy_code": null,
+      "rule_ref": null,
+      "evidence": {
+        "page": 1,
+        "line_start": 5,
+        "line_end": 6
+      },
+      "basis": "Draft payable to the order of the nominated bank.",
+      "examiner_status": "COMPLIANT",
+      "effective_status": "COMPLIANT"
+    }
+  ],
+  "draft_discrepancies": [
+    {
+      "text": "LATE PRESENTATION: BILL OF LADING SHOWS SHIPMENT ON BOARD 05 NOV 2026; DOCUMENTS PRESENTED 01 DEC 2026. CREDIT REQUIRES PRESENTATION NOT LATER THAN 26 NOV 2026 (21 DAYS AFTER SHIPMENT).",
+      "check_ids": [
+        "C-4"
+      ]
+    },
+    {
+      "text": "COMMERCIAL INVOICE DESCRIBES GOODS AS CNC 5-AXIS VERTICAL MACHINING CENTRE MODEL VX-500S, POSITIONING ACCURACY 4 MICRON; CREDIT REQUIRES CNC VERTICAL MACHINING CENTRE MODEL VX-500.",
+      "check_ids": [
+        "C-9"
+      ]
+    },
+    {
+      "text": "CERTIFICATE OF ORIGIN SHOWS GROSS WEIGHT 14,200 KGS, CONFLICTING WITH 12,400 KGS ON BILL OF LADING AND PACKING LIST.",
+      "check_ids": [
+        "C-18"
+      ]
+    }
+  ],
+  "unreadable_items": []
+}
