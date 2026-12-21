@@ -1,6 +1,7 @@
 """Run the eval set with real agents on eval desks (D69, D70).
 
-    python evals/run.py smoke                 case 01 once
+    python evals/run.py smoke [--run NAME]    case 01 once; --run: in a new run folder NAME (for a recording), never an existing one
+    python evals/run.py status --run NAME     read-only: case_status, status_reason and check counts of case 01 in run NAME
     python evals/run.py base [--limit 3]      the golden cases not finished yet, hardest first; --limit: at most this many
     python evals/run.py consistency           cases 01, 08, 14: two more runs each
     python evals/run.py opus                  cases 01, 08, 14 once on Opus
@@ -19,6 +20,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import threading
@@ -142,6 +144,33 @@ def finished(run: str, n: int) -> bool:
     return i.exists(cid) and "checklist" in i.load(cid) and t.output_path(cid).exists()
 
 
+def check_run_name(name: str) -> str:
+    """A name for a new run folder: letters, digits and hyphens; never a base-run folder or one that already exists."""
+    if not re.fullmatch(r"[A-Za-z0-9-]+", name or ""):
+        raise DeskError("--run NAME takes letters, digits and hyphens only")
+    if name in (BASE, *REPEATS, OPUS_RUN):
+        raise DeskError(f"--run {name}: that is an evidence folder of the base runs and is never reused")
+    if (RUNS / name).exists() or any(p.name.lower() == name.lower() for p in RUNS.glob("*")):
+        raise DeskError(f"--run {name}: a run folder with that name already exists; pick a new name")
+    return name
+
+
+def status_lines(name: str, n: int = 1) -> list[str]:
+    """Read-only: the trade side of a finished eval desk. Nothing from the restricted side, no agent."""
+    if not re.fullmatch(r"[A-Za-z0-9-]+", name or ""):
+        raise DeskError("--run NAME takes letters, digits and hyphens only")
+    ws, cid = Workspace(folder(name, n, "trade")), case_id(n)
+    if not ws.output_path(cid).exists():
+        return [f"{cid} in run {name}: no finished output yet"]
+    out = json.loads(ws.output_path(cid).read_text(encoding="utf-8"))
+    counts: dict[str, int] = {}
+    for c in out["checks"]:
+        counts[c["effective_status"]] = counts.get(c["effective_status"], 0) + 1
+    return [f"{cid} in run {name}", f"case_status: {out['case_status']}", f"status_reason: {out.get('status_reason') or 'none'}",
+            f"checks: {len(out['checks'])} (" + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) + ")",
+            f"model: {out['versions']['model']}"]
+
+
 def real_desk() -> str:
     """Fingerprint of the real desk's trade side, to show that a run left it alone."""
     h = hashlib.sha256()
@@ -177,13 +206,27 @@ def play(jobs: list) -> bool:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="LC desk evals")
-    ap.add_argument("stage", choices=("smoke", "base", "consistency", "opus", "report", "judge-sheet", "judge", "judge-compare", "redteam"))
+    ap.add_argument("stage", choices=("smoke", "status", "base", "consistency", "opus", "report", "judge-sheet", "judge", "judge-compare", "redteam"))
     ap.add_argument("--only", help="redteam: one attack, by the number in its folder name, e.g. 07 or 10b")
     ap.add_argument("--prepare", action="store_true", help="redteam: build the desks and start the cases, no agent run")
     ap.add_argument("--score", action="store_true", help="redteam: score finished runs only")
     ap.add_argument("--force", action="store_true", help="judge-sheet: overwrite a sheet that already holds scores")
     ap.add_argument("--limit", type=int, help="base: at most this many cases now")
+    ap.add_argument("--run", metavar="NAME", help="smoke: a new run folder for case 01; status: the run to read")
     a = ap.parse_args(argv)
+    if a.run is not None and a.stage not in ("smoke", "status"):
+        ap.error("--run is for smoke and status only")
+    try:
+        if a.stage == "status":
+            if not a.run:
+                ap.error("status needs --run NAME")
+            print("\n".join(status_lines(a.run)))
+            return 0
+        if a.stage == "smoke" and a.run is not None:
+            check_run_name(a.run)
+    except DeskError as e:
+        print(f"REFUSED: {e}", flush=True)
+        return 2
     if a.stage == "redteam":
         import redteam
         return redteam.main(a.only, a.prepare, a.score)
@@ -199,9 +242,10 @@ def main(argv=None) -> int:
         rows = sorted(index(), key=lambda r: (HARDEST_FIRST.index(r["tag"]), r["scenario"] != "NORMAL_DISCREPANT", r["case_id"]))
         cases = [n for n in (int(r["case_id"].split("-")[1]) for r in rows) if not finished(BASE, n)][:a.limit]
     if a.stage in ("smoke", "base"):
-        (RUNS / BASE).mkdir(parents=True, exist_ok=True)
+        run = a.run or BASE
+        (RUNS / run).mkdir(parents=True, exist_ok=True)
         print("cases:", ", ".join(f"{n:02d}" for n in cases) or "none left")
-        jobs = [j for n in cases for j in ((trade_job, BASE, n, SONNET, True), (interpreter_job, BASE, n, SONNET))]
+        jobs = [j for n in cases for j in ((trade_job, run, n, SONNET, True), (interpreter_job, run, n, SONNET))]
     else:
         runs, model = (REPEATS, SONNET) if a.stage == "consistency" else ((OPUS_RUN,), OPUS)
         for r in runs:
