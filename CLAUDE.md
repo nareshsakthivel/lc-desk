@@ -1,4 +1,4 @@
-# CLAUDE.md: LC Examination Desk (capstone build)
+# CLAUDE.md: LC Examination Desk
 
 Sources: `canvas.md` (spec) and `docs/decisions.md` (D1-D78, why). If they differ from this file, flag it.
 

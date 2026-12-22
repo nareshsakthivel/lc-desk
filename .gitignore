@@ -5,3 +5,6 @@ traces/
 aml_store/
 review_queue.json
 evals/runs/
+
+mcp-server/wren_mcp_server.py
+build_prompts.md

@@ -1,6 +1,6 @@
 # Agent Opportunity Canvas: LC Document Checking Agent (v2, build spec)
 
-Naresh Kumar Sakthivel · Agent-driven Automation in Products (IPL), Cohort ICAIPM-2026H · Capstone, December 2026
+Naresh Kumar Sakthivel, December 2026
 
 I picked this use case because I have worked on trade finance and CIB systems in banking, and LC document checking is still a very manual job. Numbers marked (A) are my assumptions. They are not from any bank. The build uses mock data only. No real customer, bank, vessel or SWIFT data.
 
@@ -226,7 +226,7 @@ Other risks:
 | Consistency | ≤ 2% of checks change status across 3 runs | examiners won't trust a list that changes | 3 runs per golden case |
 | Output time | within 4 working hours of scan | it must not eat the 5-day window | pilot data |
 
-**Test data:** 500 old presentations re-checked by two senior examiners, and 100 red-flag cases prepared with the AML team. For the capstone build, a 15+ case mock golden set; I will say clearly on the slide that this is a demonstration of the method, not proof of 98% recall.
+**Test data:** 500 old presentations re-checked by two senior examiners, and 100 red-flag cases prepared with the AML team. For this build, a 15+ case mock golden set; this is a demonstration of the method, not proof of 98% recall.
 
 ### 15. Cost (A)
 Model cost is around US$0.50 to US$1.00 per presentation; ×3 for retries, reflection and guardrails.

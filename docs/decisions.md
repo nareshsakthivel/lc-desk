@@ -32,8 +32,8 @@ Format: **Decision** / **Why** / **Affects**.
 - Affects: orchestrator, state.
 
 **D6. `mcp-server/wren_mcp_server.py` is reference only.**
-- Decision: it is the course's reference MCP server. P4 models `lc_mcp_server.py` on it. Never edit it, never use it at runtime.
-- Why: course material, not part of the product.
+- Decision: it is a reference MCP server. P4 models `lc_mcp_server.py` on it. Never edit it, never use it at runtime.
+- Why: reference material, not part of the product.
 - Affects: P4.
 
 ## Routing and status
@@ -204,7 +204,7 @@ Format: **Decision** / **Why** / **Affects**.
 
 **D37. The MCP server validates with `schemas/validate.py`, not a stdlib-only validator.**
 - Decision: `mcp-server/lc_mcp_server.py` imports `schemas/validate.py` and checks every tool argument, result and error with it. There is no second, hand-written validator. `--check` asserts the server's validator is `validate.validate` itself.
-- Why: a stdlib-only mini validator would cover only part of JSON Schema (no `$ref`, `allOf`/`if-then`, `format`). It would also lack the code checks: rule-ref pairing, decimals per currency, tipping-off terms, GATE severity. It would then quietly accept payloads that validate.py rejects, and the two would drift. One validator means one place to fix. The cost is that the server needs the `requirements.txt` environment (`jsonschema`, already a dependency). The reference server's "standard library only" was a course setup convenience, not a product need.
+- Why: a stdlib-only mini validator would cover only part of JSON Schema (no `$ref`, `allOf`/`if-then`, `format`). It would also lack the code checks: rule-ref pairing, decimals per currency, tipping-off terms, GATE severity. It would then quietly accept payloads that validate.py rejects, and the two would drift. One validator means one place to fix. The cost is that the server needs the `requirements.txt` environment (`jsonschema`, already a dependency). The reference server's "standard library only" was a setup convenience, not a product need.
 - Affects: `mcp-server/`, `--check`, tests.
 
 **D38. Chennai weekly bank closures: Sunday plus the 2nd and 4th Saturday.**
